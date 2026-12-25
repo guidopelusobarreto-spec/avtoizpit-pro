@@ -62,7 +62,7 @@ var BRAIN = (function() {
 
   // ─── Escritura en disco con buffer ────────────────────────────────
   // Antes cada respuesta serializaba TODO el estado y lo escribia en
-  // localStorage. Con 1487 preguntas el JSON crece y esa escritura es
+  // localStorage. Con 1440 preguntas el JSON crece y esa escritura es
   // sincrona: bloquea el hilo justo cuando el usuario pulsa. Ahora
   // marcamos el estado como sucio y volcamos como mucho cada segundo y
   // medio, mas un volcado inmediato en los momentos criticos.

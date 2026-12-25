@@ -1,4 +1,4 @@
-# Auditoría del proyecto — Авто Изпит PRO (2026-12-25, versión 5.6)
+# Auditoría del proyecto — Авто Изпит PRO (2026-12-25, versión 5.7)
 
 Se repite con `node tools/auditoria.js`. Aquí se apunta TODO lo que falta, aunque nadie lo haya pedido. Actualizar en cada sesión.
 
@@ -9,17 +9,17 @@ Se repite con `node tools/auditoria.js`. Aquí se apunta TODO lo que falta, aunq
 - Botones, pantallas y archivos sin conexión: ninguno roto.
 - Una sola traducción por pregunta en todas las copias.
 
+- Explicaciones en un solo párrafo: 0 (quedaban 298; acabadas en la 5.7).
+
 ## Falta
-1. **Leer a mano 974 preguntas.** Solo han pasado controles automáticos.
-   - 209 de 1 punto con la explicación en un solo párrafo: primero estas, son las que más fallan.
-   - 765 con explicación ya estructurada: empezar por las de 3 puntos.
-2. **Explicaciones sin el apartado «EN BÚLGARO» (palabras clave traducidas):** 972. Se añade al leerlas.
+1. **Leer a mano 765 preguntas** (675 ya leídas de 1440). Casi todas llevan imagen o vídeo y hay que verlo antes de escribir. Solo han pasado controles automáticos. Orden: 3 puntos, 2 puntos, 1 punto.
+2. **Explicaciones sin el apartado «EN BÚLGARO» (palabras clave traducidas):** 763 (376 de 3 puntos, 304 de 2 y 83 de 1). Se añade al leerlas.
 3. **Vídeos:** 58 se piden a avtoizpit.com. Sin conexión se ve el fotograma, no el vídeo.
-4. **Leyes con cifras del banco antiguo:** «El semáforo léxico», «Cuántas casillas» y «Dónde están los puntos» se midieron con 1487 preguntas. Hay que volver a medir con 1440.
+4. **Leyes con cifras del banco antiguo:** HECHO en la 5.7 (tools/medir.py). «Dónde están los puntos» sale de 200 exámenes, no del banco, y no se ha vuelto a medir.
 5. **Leyes antiguas:** los 21 temas primeros no se han vuelto a contrastar artículo por artículo con la ley vigente. Los 29 nuevos, sí, donde citan artículo.
 6. **Agentes encadenados** (Coach → Detector → Predictor → Adaptador): no están encadenados de verdad.
 7. **Indicador de confianza:** los botones Seguro, Inseguro y Difícil necesitan revisión.
-8. **Sin probar en el móvil de Guido:** la versión 5.6, la voz y la descarga de imágenes.
+8. **Sin probar en el móvil de Guido:** la versión 5.7, la voz y la descarga de imágenes.
 9. **Archivos que ya no usa la app:** data-mrest.js (1,4 MB) e icon512.png.
 
 ## No comprobado en esta auditoría
