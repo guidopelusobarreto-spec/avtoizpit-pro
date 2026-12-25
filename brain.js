@@ -365,13 +365,16 @@ var BRAIN = (function() {
   // ─── Métricas ─────────────────────────────────────────────────────
   function getMetrics() {
     var now = new Date();
-    var seenArr = Object.entries(STATE.seen||{});
-    var total = (typeof ALL!=='undefined') ? ALL.length : 1487;
+    // Las preguntas retiradas del banco oficial no cuentan en las estadísticas.
+    var _hayMapa = typeof ALL_MAP!=='undefined' && ALL_MAP && Object.keys(ALL_MAP).length>0;
+    var _vigente = function(e){ return !_hayMapa || !!ALL_MAP[e[0]]; };
+    var seenArr = Object.entries(STATE.seen||{}).filter(_vigente);
+    var total = (typeof ALL!=='undefined') ? ALL.length : 1440;
 
     var due       = seenArr.filter(function(e){ return new Date(e[1].due)<=now; }).length;
     var dominated = seenArr.filter(function(e){ return _dominada(e[1], STATE.conf[e[0]]); }).length;
     var dominatedBG = seenArr.filter(function(e){ return isDominatedBG(e[0]); }).length;
-    var unsure    = Object.entries(STATE.conf||{}).filter(function(e){ return e[1]==='unsure'||e[1]==='doubt'; }).length;
+    var unsure    = Object.entries(STATE.conf||{}).filter(_vigente).filter(function(e){ return e[1]==='unsure'||e[1]==='doubt'; }).length;
 
     var exams     = (STATE.exams||[]).filter(function(e){ return e.max>0; });
     var avgScore  = exams.length ? Math.round(exams.reduce(function(s,e){return s+e.score/e.max*100;},0)/exams.length) : 0;

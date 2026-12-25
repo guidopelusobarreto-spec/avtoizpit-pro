@@ -571,13 +571,13 @@ function mod(m) {
     title = 'Prueba Rapida'; sub = '10 preg \u2022 5 min'; timed=true; timeLimit=300;
   } else if (m === 'pts3') {
     qs = BRAIN.shA(BRAIN.interleave(BRAIN.shuffle([].concat(PTS3)).slice(0,45)));
-    title = '3 Puntos'; sub = '508 preg de maximo valor';
+    title = '3 Puntos'; sub = PTS3.length + ' preg de maximo valor';
   } else if (m === 'traps') {
     qs = BRAIN.shA(BRAIN.interleave(BRAIN.shuffle([].concat(TRAPS)).slice(0,30)));
     title = 'Trampas'; sub = 'Respuestas casi identicas';
   } else if (m === 'multi') {
     qs = BRAIN.shA(BRAIN.interleave(BRAIN.shuffle([].concat(MULTI)).slice(0,30)));
-    title = 'Multirespuesta'; sub = '259 preg con varias correctas';
+    title = 'Multirespuesta'; sub = MULTI.length + ' preg con varias correctas';
   } else if (m === 'video') {
     if (!VIDS.length) { toast('Sin preguntas de video'); return; }
     qs = BRAIN.shA(BRAIN.shuffle([].concat(VIDS)));
@@ -648,7 +648,7 @@ function mod(m) {
       });
     qs = BRAIN.shA(f4pool.slice(0,40));
     if (!qs.length) { toast('Sin preguntas F4'); return; }
-    title = '📚 F4: Banco Completo'; sub = '911 preg • cobertura total • priorizando débiles';
+    title = '📚 F4: Banco Completo'; sub = f4pool.length + ' preg • cobertura total • priorizando débiles';
     explain=true; exam=false; timed=false;
   } else if (m === 'flash') {
     qs = AGENTS.buildFlash(ALL);

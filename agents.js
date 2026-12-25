@@ -761,6 +761,26 @@ var AGENTS = (function() {
     return _shA(f1);
   }
 
+  // Cambia preguntas (nunca los vídeos) por otras de la misma sección que
+  // valgan un punto más o menos, hasta sumar exactamente `meta`.
+  function _cuadrarPuntos(out, libres, meta) {
+    function sec(q){ return ((q.s||'').match(/[0-9]/)||['0'])[0]; }
+    for (var vuelta=0; vuelta<60; vuelta++) {
+      var falta = meta - out.reduce(function(s,q){ return s+(q.p||1); }, 0);
+      if (!falta) return;
+      var paso = falta>0 ? 1 : -1, hecho = false;
+      for (var i=0; i<out.length && !hecho; i++) {
+        if (out[i].v||out[i].rta_v) continue;
+        for (var j=0; j<libres.length; j++) {
+          if (sec(libres[j])===sec(out[i]) && (libres[j].p||1)===(out[i].p||1)+paso) {
+            out[i] = libres.splice(j,1)[0]; hecho = true; break;
+          }
+        }
+      }
+      if (!hecho) return;
+    }
+  }
+
   // ─── AGENTE 4: Simulacro Real con pesos reales ───────────────────
   function buildRealExam(all, vids) {
     var s = BRAIN.get();
@@ -806,10 +826,14 @@ var AGENTS = (function() {
     out=out.concat(BRAIN.shuffle(vidPool.slice(0,6)).slice(0,2));
 
     while(out.length>45) out.pop();
-    while(out.length<45&&mrestPool.length){
-      var e=mrestPool.shift();
-      if(!out.find(function(o){return o.id===e.id;})) out.push(e);
-    }
+    // Hoy todas las preguntas tienen sección y mrestPool queda vacío: el
+    // examen salía con 42. Se completa a 45 y se ajusta a 97 puntos exactos.
+    var libres=all.filter(function(q){
+      return !(q.v||q.rta_v) && !out.find(function(o){return o.id===q.id;});
+    }).sort(function(a,b){return scoreQ(b)-scoreQ(a);});
+    libres=BRAIN.shuffle(libres.slice(0,60)).concat(libres.slice(60));
+    while(out.length<45&&libres.length) out.push(libres.shift());
+    _cuadrarPuntos(out, libres, 97);
     return _shA(BRAIN.shuffle(out));
   }
 
@@ -929,11 +953,16 @@ var AGENTS = (function() {
   function buildExamFrom(pool, vids, useDist) {
     var dist=useDist||DIST_REAL;
     var byS={};
-    pool.forEach(function(q){var s=+((q.s||'').match(/[0-9]/)||[4])[0];if(!byS[s])byS[s]=[];byS[s].push(q);});
+    pool.forEach(function(q){if(q.v||q.rta_v)return;var s=+((q.s||'').match(/[0-9]/)||[4])[0];if(!byS[s])byS[s]=[];byS[s].push(q);});
     var out=[];
     [1,2,3,4,5,6].forEach(function(s){out=out.concat(BRAIN.shuffle(byS[s]||[]).slice(0,dist[s]));});
     var v2=(vids||[]).filter(function(q){return !out.find(function(o){return o.id===q.id;});});
-    return BRAIN.shuffle(out.concat(BRAIN.shuffle(v2).slice(0,Math.max(0,45-out.length)))).slice(0,45);
+    // Como el oficial: 2 vídeos, 45 preguntas y 97 puntos.
+    out=out.concat(BRAIN.shuffle(v2).slice(0,2));
+    var libres=BRAIN.shuffle(pool.filter(function(q){return !(q.v||q.rta_v)&&out.indexOf(q)<0;}));
+    while(out.length<45&&libres.length) out.push(libres.shift());
+    _cuadrarPuntos(out, libres, 97);
+    return BRAIN.shuffle(out).slice(0,45);
   }
 
   // ─── Análisis completo ────────────────────────────────────────────

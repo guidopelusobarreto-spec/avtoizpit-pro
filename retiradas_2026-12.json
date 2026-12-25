@@ -1,0 +1,1622 @@
+[
+ {
+  "id": 5202,
+  "bg": "Допълнителният контур с жълтозелен флуоресцентен светлоотразителен фон около пътния знак значава, че:",
+  "p": 2,
+  "s": "Раздел 2. ЗАПОЗНАВАНЕ С ПЪТИЩАТА, ПРЕВОЗНИТЕ СРЕДСТВА И УЧАСТНИЦИТЕ В ПЪТНОТО ДВИЖЕНИЕ",
+  "i": "https://rta.government.bg/services/proekt-masiv-2024/B/assets/21456.png",
+  "v": null,
+  "a": [
+   {
+    "t": "пешеходната пътека се намира в участък от пътя, на който често стават произшествия",
+    "ok": true,
+    "i": null,
+    "es": "el paso de peatones está en un tramo de vía donde ocurren accidentes con frecuencia"
+   },
+   {
+    "t": "пешеходната пътека не е осветена",
+    "ok": false,
+    "i": null,
+    "es": "el paso de peatones no está iluminado"
+   },
+   {
+    "t": "след пешеходната пътека следва участък от пътя в ремонт",
+    "ok": false,
+    "i": null,
+    "es": "después del paso de peatones sigue un tramo de vía en obras"
+   },
+   {
+    "t": "има интензивно движение на пешеходци",
+    "ok": false,
+    "i": null,
+    "es": "hay un paso intenso de peatones"
+   }
+  ],
+  "es": "El contorno adicional con fondo fluorescente reflectante amarillo-verde alrededor de la señal significa que:",
+  "explain": "EL PASO DE PEATONES ESTÁ EN UN TRAMO DONDE OCURREN ACCIDENTES CON FRECUENCIA. Una sola correcta.\n\nLA SEÑAL. La cuadrada AZUL de paso de peatones con un marco AMARILLO-VERDE fluorescente alrededor.\n\nEL CONTORNO AMARILLO-VERDE FLUORESCENTE no cambia el significado de la señal: solo la hace más visible porque ese tramo es un PUNTO NEGRO, con accidentes frecuentes.\n\n«NO ESTÁ ILUMINADO», «SIGUEN OBRAS» y «MUCHOS PEATONES» son cebos que inventan un significado para el marco.\n\nCLAVE: compárala con la 5205 y la 5207 (el mismo fondo detrás de otras señales). Ver Leyes → «Señales verticales: la forma manda sobre el dibujo»."
+ },
+ {
+  "id": 5205,
+  "bg": "Допълнителният контур с жълтозелен флуоресцентен светлоотразителен фон около пътния знак значава, че:",
+  "p": 2,
+  "s": "Раздел 2. ЗАПОЗНАВАНЕ С ПЪТИЩАТА, ПРЕВОЗНИТЕ СРЕДСТВА И УЧАСТНИЦИТЕ В ПЪТНОТО ДВИЖЕНИЕ",
+  "i": "https://rta.government.bg/services/proekt-masiv-2024/B/assets/21477.png",
+  "v": null,
+  "a": [
+   {
+    "t": "в този участък от пътя често стават произшествия",
+    "ok": true,
+    "i": null,
+    "es": "en ese tramo de vía ocurren accidentes con frecuencia"
+   },
+   {
+    "t": "знакът е валиден само при мокър път",
+    "ok": false,
+    "i": null,
+    "es": "la señal es válida solo con la vía mojada"
+   },
+   {
+    "t": "следва участък от пътя в ремонт",
+    "ok": false,
+    "i": null,
+    "es": "sigue un tramo de vía en obras"
+   },
+   {
+    "t": "ограничението се отнася само за товарните автомобили",
+    "ok": false,
+    "i": null,
+    "es": "la restricción se aplica solo a los camiones"
+   }
+  ],
+  "es": "El contorno adicional con fondo fluorescente reflectante amarillo-verde alrededor de la señal significa que:",
+  "explain": "EN ESE TRAMO OCURREN ACCIDENTES CON FRECUENCIA. Una sola correcta.\n\nLA SEÑAL. Límite de velocidad «50» con un anillo AMARILLO-VERDE fluorescente alrededor.\n\nEL CONTORNO AMARILLO-VERDE FLUORESCENTE no cambia el significado de la señal: solo la hace más visible porque ese tramo es un PUNTO NEGRO, con accidentes frecuentes.\n\n«SOLO CON LA VÍA MOJADA» y «SOLO PARA CAMIONES» serían placas complementarias, no un contorno de color.\n\n«TRAMO EN OBRAS» confunde el amarillo-verde con el amarillo de las señales temporales.\n\nCLAVE: compárala con la 5202 y la 5207. Ver Leyes → «Señales verticales: la forma manda sobre el dibujo»."
+ },
+ {
+  "id": 5229,
+  "bg": "Този пътен знак:",
+  "p": 2,
+  "s": "Раздел 2. ЗАПОЗНАВАНЕ С ПЪТИЩАТА, ПРЕВОЗНИТЕ СРЕДСТВА И УЧАСТНИЦИТЕ В ПЪТНОТО ДВИЖЕНИЕ",
+  "i": "https://rta.government.bg/services/proekt-masiv-2024/B/assets/23174.png",
+  "v": null,
+  "a": [
+   {
+    "t": "предупреждава за място, където на пътя излизат велосипедисти",
+    "ok": true,
+    "i": null,
+    "es": "advierte de un lugar donde salen ciclistas a la vía"
+   },
+   {
+    "t": "сигнализира участък от пътя, по който е забранено движението на велосипедисти",
+    "ok": false,
+    "i": null,
+    "es": "señaliza un tramo de vía donde está prohibida la circulación de ciclistas"
+   },
+   {
+    "t": "указва начало на велосипедна алея",
+    "ok": false,
+    "i": null,
+    "es": "indica el inicio de un carril bici"
+   },
+   {
+    "t": "указва начало на път само за велосипедисти",
+    "ok": false,
+    "i": null,
+    "es": "indica el inicio de una vía solo para ciclistas"
+   }
+  ],
+  "es": "Esta señal:",
+  "explain": "ADVIERTE DE UN LUGAR DONDE SALEN CICLISTAS A LA VÍA. Una sola correcta.\n\nLA SEÑAL. TRIÁNGULO de peligro con un CICLISTA.\n\nES UN TRIÁNGULO: AVISA de que pueden aparecer ciclistas cruzando o incorporándose (por ejemplo, desde un carril bici).\n\n«PROHIBIDA LA CIRCULACIÓN DE CICLISTAS» sería un círculo rojo con una bicicleta. «INICIO DE UN CARRIL BICI» y «VÍA SOLO PARA CICLISTAS» serían señales azules.\n\nCLAVE: la misma bicicleta cambia de significado según la forma: triángulo = aviso, círculo rojo = prohibido, azul = para ellos. Ver Leyes → «Señales verticales: la forma manda sobre el dibujo»."
+ },
+ {
+  "id": 5273,
+  "bg": "На пътя пешеходни пътеки са:",
+  "p": 2,
+  "s": "Раздел 2. ЗАПОЗНАВАНЕ С ПЪТИЩАТА, ПРЕВОЗНИТЕ СРЕДСТВА И УЧАСТНИЦИТЕ В ПЪТНОТО ДВИЖЕНИЕ",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "продълженията на тротоарите и пътните банкети върху платното за движение",
+    "ok": true,
+    "i": null,
+    "es": "las prolongaciones de las aceras y los arcenes sobre la calzada"
+   },
+   {
+    "t": "очертаните с пътна маркировка места за преминаване на пешеходците през платното за движение",
+    "ok": true,
+    "i": null,
+    "es": "los lugares marcados con marcas viales para el cruce de peatones por la calzada"
+   },
+   {
+    "t": "сигнализираните с пътен знак места за преминаване на пешеходците",
+    "ok": true,
+    "i": null,
+    "es": "los lugares señalizados con señal de tráfico para el cruce de peatones"
+   },
+   {
+    "t": "само местата обозначени с пътна маркировка тип „Зебра”",
+    "ok": false,
+    "i": null,
+    "es": "solo los lugares marcados con marca vial tipo \"cebra\""
+   }
+  ],
+  "es": "En la carretera los pasos de peatones son: (3 correctas)",
+  "explain": "Son pasos de peatones: las prolongaciones de aceras y arcenes sobre la calzada (¡aunque no estén pintadas!), los lugares marcados y los señalizados con señal. 'Solo la cebra' es falso: el paso existe por definición legal, no solo por pintura."
+ },
+ {
+  "id": 5345,
+  "bg": "Водач, който е участник в ПТП, при което има пострадали хора:",
+  "p": 1,
+  "s": "Раздел 6. ЗАДЪЛЖЕНИЯ И ОТГОВОРНОСТИ НА ВОДАЧИТЕ НА ПРЕВОЗНИТЕ СРЕДСТВА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "трябва да изчака на мястото на произшествието представител на полицията",
+    "ok": true,
+    "i": null,
+    "es": "debe esperar en el lugar del accidente a un representante de la policía"
+   },
+   {
+    "t": "трябва да вземе мерки следите от произшествието да бъдат запазени до тяхното фиксиране или описване от компетентните служби",
+    "ok": true,
+    "i": null,
+    "es": "debe tomar medidas para que las huellas del accidente se conserven hasta que los servicios competentes las registren o describan"
+   },
+   {
+    "t": "не трябва да консумира алкохолни напитки до пристигането на контролните органи",
+    "ok": true,
+    "i": null,
+    "es": "no debe consumir bebidas alcohólicas hasta la llegada de las autoridades de control"
+   },
+   {
+    "t": "може да напусне местопроизшествието, след като установи какви са последиците от него",
+    "ok": false,
+    "i": null,
+    "es": "puede abandonar el lugar del accidente después de comprobar cuáles son sus consecuencias"
+   }
+  ],
+  "es": "El conductor implicado en un accidente en el que hay personas heridas: (3 correctas)",
+  "explain": "Con heridos, el implicado: espera a la policía en el lugar, conserva las huellas y NO consume alcohol hasta que lleguen las autoridades (impediría el control fiable). Marcharse tras 'comprobar las consecuencias' es fuga."
+ },
+ {
+  "id": 5356,
+  "bg": "Автомобилният път е предназначен за движение на:",
+  "p": 2,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "автомобили",
+    "ok": true,
+    "i": null,
+    "es": "automóviles"
+   },
+   {
+    "t": "мотоциклети",
+    "ok": true,
+    "i": null,
+    "es": "motocicletas"
+   },
+   {
+    "t": "МПС с изключение на самоходните машини",
+    "ok": false,
+    "i": null,
+    "es": "vehículos de motor, excepto las máquinas autopropulsadas"
+   },
+   {
+    "t": "МПС с изключение на мотопедите",
+    "ok": false,
+    "i": null,
+    "es": "vehículos de motor, excepto los ciclomotores"
+   }
+  ],
+  "f": 6,
+  "es": "El camino de automóviles está destinado a la circulación de: (2 correctas)",
+  "explain": "La vía rápida (camino de automóviles) admite automóviles y motocicletas: vehículos capaces de mantener velocidad alta. Las opciones con 'excepto' están mal formuladas respecto a la definición legal, que se enuncia en positivo."
+ },
+ {
+  "id": 5505,
+  "bg": "Разрешено ли е използването на мобилен телефон по време на управление на превозното средство?",
+  "p": 1,
+  "s": "Раздел 6. ЗАДЪЛЖЕНИЯ И ОТГОВОРНОСТИ НА ВОДАЧИТЕ НА ПРЕВОЗНИТЕ СРЕДСТВА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "не, освен при наличие на устройство, позволяващо използването на телефона без участието на ръцете",
+    "ok": true,
+    "i": null,
+    "es": "no, salvo que haya un dispositivo que permita usar el teléfono sin las manos"
+   },
+   {
+    "t": "да, без ограничение",
+    "ok": false,
+    "i": null,
+    "es": "sí, sin restricciones"
+   },
+   {
+    "t": "не, забранено е във всички случаи",
+    "ok": false,
+    "i": null,
+    "es": "no, está prohibido en todos los casos"
+   },
+   {
+    "t": "да, извън населените места",
+    "ok": false,
+    "i": null,
+    "es": "sí, fuera de poblado"
+   }
+  ],
+  "es": "¿Está permitido usar el teléfono móvil mientras se conduce el vehículo?",
+  "explain": "El móvil solo con dispositivo MANOS LIBRES: esa es la única forma legal en marcha. Ni libertad total, ni prohibición absoluta (el manos libres existe), ni excepción fuera de poblado."
+ },
+ {
+  "id": 5507,
+  "bg": "Ако няма устройство, позволяващо използването на мобилен телефон без участие на ръцете му, за да отговори на повикване по телефона водачът:",
+  "p": 1,
+  "s": "Раздел 6. ЗАДЪЛЖЕНИЯ И ОТГОВОРНОСТИ НА ВОДАЧИТЕ НА ПРЕВОЗНИТЕ СРЕДСТВА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "трябва да намери безопасно място, където да спре",
+    "ok": true,
+    "i": null,
+    "es": "debe encontrar un lugar seguro donde detenerse"
+   },
+   {
+    "t": "може да държи кормилното колело с една ръка и да разговаря",
+    "ok": false,
+    "i": null,
+    "es": "puede sujetar el volante con una mano y hablar"
+   },
+   {
+    "t": "достатъчно е да намали скоростта, след което да използва телефона",
+    "ok": false,
+    "i": null,
+    "es": "basta con reducir la velocidad y después usar el teléfono"
+   },
+   {
+    "t": "трябва незабавно да спре",
+    "ok": false,
+    "i": null,
+    "es": "debe detenerse inmediatamente"
+   }
+  ],
+  "es": "Si no hay un dispositivo que permita usar el teléfono móvil sin las manos, para responder una llamada el conductor:",
+  "explain": "Sin manos libres: busca un lugar SEGURO donde detenerte y entonces responde. Sujetar el volante con una mano es la infracción misma, y 'detenerse inmediatamente' donde sea crea un peligro nuevo."
+ },
+ {
+  "id": 6250,
+  "bg": "Коя линия указва правилната траектория за движение при завиване наляво?",
+  "p": 3,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": "https://rta.government.bg/services/proekt-masiv-2024/B/assets/69851.png",
+  "v": null,
+  "a": [
+   {
+    "t": "синята",
+    "ok": true,
+    "i": null,
+    "es": "la azul"
+   },
+   {
+    "t": "червената",
+    "ok": false,
+    "i": null,
+    "es": "la roja"
+   },
+   {
+    "t": "и двете",
+    "ok": false,
+    "i": null,
+    "es": "las dos"
+   }
+  ],
+  "es": "¿Qué línea indica la trayectoria correcta para girar a la izquierda?",
+  "explain": "LA AZUL. Una sola correcta.\n\nQUÉ VES. Un coche VERDE con el intermitente IZQUIERDO. La calle a la que gira tiene DOS carriles en su nuevo sentido. La flecha AZUL gira más corto y entra en el primero, el que está junto a la línea central. La ROJA se abre más y entra en el segundo, el más alejado.\n\nAL GIRAR A LA IZQUIERDA, POR EL CAMINO MÁS CORTO HASTA EL CARRIL MÁS CERCANO DE TU SENTIDO (чл. 36, ал. 2 ЗДвП). Ese es el de la flecha azul.\n\n«LA ROJA» y «LAS DOS» fallan porque la roja se salta el carril más cercano y acaba en el de la derecha.\n\nCLAVE: giro a la izquierda = carril izquierdo de tu nuevo sentido; giro a la derecha = pegado a la derecha. Compárala con la 6245.\n\nNOTA: esta pregunta no aparece en el banco oficial del 01.12.2026."
+ },
+ {
+  "id": 6265,
+  "bg": "При тази ситуация трябва да пропусна пешеходеца.",
+  "p": 3,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": "https://rta.government.bg/services/proekt-masiv-2024/B/assets/70084.png",
+  "v": null,
+  "a": [
+   {
+    "t": "неправилно",
+    "ok": false,
+    "i": null,
+    "es": "INCORRECTO"
+   },
+   {
+    "t": "правилно",
+    "ok": true,
+    "i": null,
+    "es": "CORRECTO"
+   }
+  ],
+  "es": "En esta situación debo dejar pasar al peatón. Esto es:",
+  "explain": "CORRECTO.\n\nQUÉ VES. Llevas el intermitente DERECHO y vas a girar a la derecha. El semáforo da VERDE con flechas (izquierda; recto y derecha). En la calle a la que vas a entrar, una PEATONA está cruzando. De frente viene un coche rojo.\n\nAL GIRAR, CEDES A LOS PEATONES QUE CRUZAN LA CALLE A LA QUE ENTRAS. El verde te deja girar, pero no pasar por delante de quien cruza.\n\n«INCORRECTO» es el cebo de quien cree que el verde le da paso libre.\n\nCLAVE: es la misma escena que la 13509. Ver Leyes → «Paso de peatones»."
+ },
+ {
+  "id": 6318,
+  "bg": "При тази ситуация разрешено ли е пресичането на маркировката, за да се извърши указаната със стрелка маневра?",
+  "p": 2,
+  "s": "Раздел 3. СРЕДСТВА ЗА ОРГАНИЗАЦИЯ И РЕГУЛИРАНЕ НА ДВИЖЕНИЕТО",
+  "i": "https://rta.government.bg/services/proekt-masiv-2024/B/assets/60067.png",
+  "v": null,
+  "a": [
+   {
+    "t": "не",
+    "ok": true,
+    "i": null,
+    "es": "no"
+   },
+   {
+    "t": "да",
+    "ok": false,
+    "i": null,
+    "es": "sí"
+   }
+  ],
+  "es": "En esta situación, ¿está permitido cruzar la marca vial para realizar la maniobra indicada por la flecha?",
+  "explain": "NO.\n\nQUÉ VES. Calle de varios carriles con un pórtico de SEÑALES LUMINOSAS sobre cada carril: sobre el carril IZQUIERDO, una X ROJA; sobre los otros, una flecha VERDE hacia abajo. El coche AZUL, en el carril central, lleva el intermitente IZQUIERDO y la flecha dibuja que quiere pasarse al carril de la izquierda.\n\nLA X ROJA CIERRA ESE CARRIL para tu sentido: no puedes entrar en él, así que no puedes cruzar la marca para pasarte allí.\n\n«SÍ» es el cebo de quien solo mira si la línea es discontinua.\n\nCLAVE: X roja = carril cerrado; flecha verde = carril abierto. Compárala con la 6319. Ver Leyes → «Señales verticales: la forma manda sobre el dibujo»."
+ },
+ {
+  "id": 6319,
+  "bg": "При тази ситуация разрешено ли е пресичането на маркировката, за да извършите указаната със стрелка маневра?",
+  "p": 2,
+  "s": "Раздел 3. СРЕДСТВА ЗА ОРГАНИЗАЦИЯ И РЕГУЛИРАНЕ НА ДВИЖЕНИЕТО",
+  "i": "https://rta.government.bg/services/proekt-masiv-2024/B/assets/60117.png",
+  "v": null,
+  "a": [
+   {
+    "t": "да",
+    "ok": true,
+    "i": null,
+    "es": "sí"
+   },
+   {
+    "t": "не",
+    "ok": false,
+    "i": null,
+    "es": "no"
+   }
+  ],
+  "es": "En esta situación, ¿está permitido cruzar la marca vial para realizar la maniobra indicada por la flecha?",
+  "explain": "SÍ.\n\nQUÉ VES. El mismo pórtico de SEÑALES LUMINOSAS que la 6318: X ROJA sobre el carril izquierdo y flechas VERDES sobre los otros. Llevas el intermitente DERECHO y la flecha dibuja que te pasas a un carril de la derecha.\n\nEL CARRIL AL QUE VAS TIENE FLECHA VERDE: está abierto para tu sentido. Puedes cruzar la marca discontinua para pasarte a él.\n\n«NO» es el cebo de quien cree que la X roja cierra todos los carriles.\n\nCLAVE: compárala con la 6318."
+ },
+ {
+  "id": 6362,
+  "bg": "Когато при недостатъчна широчина на платното за движение завиването в обратна посока започва от дясната пътна лента, водачът на завиващото ППС:",
+  "p": 3,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": "https://rta.government.bg/services/proekt-masiv-2024/B/assets/71077.png",
+  "v": null,
+  "a": [
+   {
+    "t": "трябва да пропусне насрещно движещите се ППС",
+    "ok": true,
+    "i": null,
+    "es": "ceder al tráfico de frente"
+   },
+   {
+    "t": "трябва да пропусне попътно движещите се от лявата му страна ППС",
+    "ok": true,
+    "i": null,
+    "es": "ceder al tráfico que viene por su izquierda"
+   },
+   {
+    "t": "е с предимство пред насрещно движещите се ППС",
+    "ok": false,
+    "i": null,
+    "es": "tiene prioridad sobre el tráfico de frente"
+   },
+   {
+    "t": "е с предимство пред попътно движещите се от лявата му страна ППС",
+    "ok": false,
+    "i": null,
+    "es": "tiene prioridad sobre el que viene por su izquierda"
+   }
+  ],
+  "sim": 0.53,
+  "es": "Cuando se da la vuelta desde la derecha por falta de anchura, el conductor debe: (2 correctas)",
+  "explain": "CEDER AL TRÁFICO DE FRENTE Y CEDER AL TRÁFICO QUE VIENE POR SU IZQUIERDA EN SU MISMO SENTIDO. Dos correctas.\n\nQUÉ VES. Un CAMIÓN en el carril DERECHO con el intermitente IZQUIERDO: por falta de anchura, va a dar la vuelta (cambio de sentido) empezando desde el carril derecho. Por el carril izquierdo, en su mismo sentido, va un coche ROJO.\n\nEL QUE HACE EL CAMBIO DE SENTIDO CEDE A TODOS. Al dar la vuelta desde la derecha atraviesa el carril de su izquierda (por donde va el rojo) y luego el carril contrario. Tiene que ceder a los que van en su sentido por la izquierda y a los que vienen de frente.\n\n«TIENE PRIORIDAD SOBRE LOS DE FRENTE» y «TIENE PRIORIDAD SOBRE LOS DE SU IZQUIERDA» son los cebos: el cambio de sentido no da prioridad sobre nadie.\n\nCLAVE: cambio de sentido = la maniobra que más cruza, y la que más cede. Compárala con la 6363 (la misma escena). Ver Leyes → «Cambio de sentido o media vuelta»."
+ },
+ {
+  "id": 6363,
+  "bg": "При тази ситуация с предимство е:",
+  "p": 3,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": "https://rta.government.bg/services/proekt-masiv-2024/B/assets/71077.png",
+  "v": null,
+  "a": [
+   {
+    "t": "водачът на лекия автомобил",
+    "ok": true,
+    "i": null,
+    "es": "el conductor del TURISMO"
+   },
+   {
+    "t": "водачът на товарния автомобил",
+    "ok": false,
+    "i": null,
+    "es": "el conductor del CAMIÓN"
+   }
+  ],
+  "sim": 0.6,
+  "es": "En esta situación tiene prioridad:",
+  "explain": "EL CONDUCTOR DEL TURISMO. Una sola correcta.\n\nQUÉ VES. La misma escena que la 6362: un CAMIÓN en el carril derecho, con el intermitente izquierdo, va a dar la vuelta desde ese carril; por el carril izquierdo, en el mismo sentido, va un turismo ROJO.\n\nEL QUE DA LA VUELTA CEDE. El camión, para cambiar de sentido, tiene que cruzar el carril del turismo. El turismo sigue recto por su carril: tiene preferencia.\n\n«EL CAMIÓN» es el cebo de quien piensa que el camión, por estar a la derecha o por haber señalizado, pasa primero.\n\nCLAVE: cambio de sentido = cede a todos. Ver Leyes → «Cambio de sentido o media vuelta»."
+ },
+ {
+  "id": 6423,
+  "bg": "При тази ситуация, когато пешеходецът напуска платното за движение и имам видимост към пешеходната пътека, е разрешено да продължа изпреварването.",
+  "p": 3,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": "https://rta.government.bg/services/proekt-masiv-2024/B/assets/71919.png",
+  "v": null,
+  "a": [
+   {
+    "t": "неправилно",
+    "ok": true,
+    "i": null,
+    "es": "INCORRECTO"
+   },
+   {
+    "t": "правилно",
+    "ok": false,
+    "i": null,
+    "es": "correcto"
+   }
+  ],
+  "es": "En esta situación, cuando el peatón abandona la calzada y tengo visibilidad, puedo adelantar. Esto es:",
+  "explain": "INCORRECTO.\n\nQUÉ VES. Calle urbana. Llevas el intermitente IZQUIERDO y estás adelantando a un coche ROJO. Delante hay un PASO DE PEATONES. Un peatón está terminando de cruzar por la derecha.\n\nQUE ESE PEATÓN SALGA NO CAMBIA LA REGLA. ANTES DE UN PASO DE PEATONES NO SE ADELANTA. Está prohibido adelantar sobre el paso de peatones e inmediatamente antes de él: el vehículo al que adelantas puede estar tapándote a alguien que cruza. Aunque el peatón que ves ya esté saliendo y tengas visibilidad, la prohibición sigue en pie.\n\n«CORRECTO» es el cebo: la frase suena razonable («ya no hay nadie, ya veo»), pero la norma no depende de eso.\n\nCLAVE: compárala con la 6421: la prohibición de adelantar junto al paso de peatones es absoluta. Ver Leyes → «Adelantar y colocarse antes de una maniobra»."
+ },
+ {
+  "id": 6424,
+  "bg": "При тази ситуация:",
+  "p": 3,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": "https://rta.government.bg/services/proekt-masiv-2024/B/assets/71954.png",
+  "v": null,
+  "a": [
+   {
+    "t": "прекратявам изпреварването",
+    "ok": true,
+    "i": null,
+    "es": "abandono el adelantamiento"
+   },
+   {
+    "t": "продължавам изпреварването, за да премина преди пешеходците да са навлезли в лявата лента",
+    "ok": false,
+    "i": null,
+    "es": "continúo para pasar antes que los peatones entren en el carril izquierdo"
+   },
+   {
+    "t": "продължавам изпреварването, като предупреждавам пешеходците със звуков сигнал",
+    "ok": false,
+    "i": null,
+    "es": "continúo avisando a los peatones con el claxon"
+   }
+  ],
+  "es": "En esta situación:",
+  "explain": "ABANDONO EL ADELANTAMIENTO. Una sola correcta.\n\nQUÉ VES. Calle urbana. Llevas el intermitente IZQUIERDO y estás adelantando a un coche AZUL. Delante hay un PASO DE PEATONES y dos personas están cruzando.\n\nANTES DE UN PASO DE PEATONES NO SE ADELANTA. Está prohibido adelantar sobre el paso de peatones e inmediatamente antes de él: el vehículo al que adelantas puede estar tapándote a alguien que cruza. Con peatones ya cruzando, lo único correcto es renunciar a la maniobra y volver detrás del azul.\n\n«CONTINÚO PARA PASAR ANTES DE QUE LOS PEATONES LLEGUEN AL CARRIL IZQUIERDO» es el cebo de la carrera contra el peatón.\n\n«CONTINÚO AVISANDO CON EL CLAXON» es el otro cebo: el claxon no da preferencia sobre los peatones.\n\nCLAVE: peatones en el paso = se cancela el adelantamiento. Ver Leyes → «Adelantar y colocarse antes de una maniobra»."
+ },
+ {
+  "id": 8301,
+  "bg": "В кои случаи компетентните органи не издават дубликат на свидетелство за управление на МПС?",
+  "p": 1,
+  "s": "Раздел 6. ЗАДЪЛЖЕНИЯ И ОТГОВОРНОСТИ НА ВОДАЧИТЕ НА ПРЕВОЗНИТЕ СРЕДСТВА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "когато водачът не е заплатил изцяло дължимите глоби",
+    "ok": true,
+    "i": null,
+    "es": "cuando el conductor no ha pagado íntegramente las multas debidas"
+   },
+   {
+    "t": "когато свидетелството е загубено",
+    "ok": false,
+    "i": null,
+    "es": "cuando el permiso se ha perdido"
+   },
+   {
+    "t": "когато свидетелството е откраднато",
+    "ok": false,
+    "i": null,
+    "es": "cuando el permiso ha sido robado"
+   }
+  ],
+  "es": "¿En qué casos las autoridades competentes no emiten un duplicado del permiso de conducción?",
+  "explain": "No emiten duplicado del permiso a quien tiene multas pendientes de pago íntegro: el duplicado se usa como palanca de cobro. La pérdida y el robo son precisamente los motivos NORMALES para pedir duplicado."
+ },
+ {
+  "id": 11360,
+  "bg": "Кой от изброените документи е задължен да носи водачът, когато управлява МПС?",
+  "p": 1,
+  "s": "Раздел 6. ЗАДЪЛЖЕНИЯ И ОТГОВОРНОСТИ НА ВОДАЧИТЕ НА ПРЕВОЗНИТЕ СРЕДСТВА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "знак за първоначален технически преглед или удостоверение за периодичен преглед за техническа изправност",
+    "ok": true,
+    "i": null,
+    "es": "el distintivo de la inspección técnica inicial o el certificado de la inspección técnica periódica"
+   },
+   {
+    "t": "свидетелство за регистрация на МПС",
+    "ok": true,
+    "i": null,
+    "es": "permiso de circulación del vehículo"
+   },
+   {
+    "t": "документ за сключена застраховка „Гражданска отговорност” на автомобилиста",
+    "ok": true,
+    "i": null,
+    "es": "el documento del seguro de responsabilidad civil del automovilista contratado"
+   },
+   {
+    "t": "документ за платен данък МПС",
+    "ok": false,
+    "i": null,
+    "es": "documento del impuesto de vehículos pagado"
+   }
+  ],
+  "es": "¿Cuál de los documentos indicados está obligado a llevar el conductor cuando conduce? (3 correctas)",
+  "explain": "A bordo: distintivo/certificado de la inspección técnica, permiso de circulación y seguro de responsabilidad civil. El impuesto de vehículos pagado no se acredita en el control de tráfico: mismo distractor tributario de la familia."
+ },
+ {
+  "id": 11394,
+  "bg": "За административни нарушения, които са установени в момента на извършването им, може да бъде наложена глоба с фиш, когато:",
+  "p": 1,
+  "s": "Раздел 6. ЗАДЪЛЖЕНИЯ И ОТГОВОРНОСТИ НА ВОДАЧИТЕ НА ПРЕВОЗНИТЕ СРЕДСТВА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "за нарушението не е предвидено лишаване от право да управлява моторно превозно средство",
+    "ok": true,
+    "i": null,
+    "es": "para la infracción no está prevista la privación del derecho a conducir"
+   },
+   {
+    "t": "за нарушението не е предвидено отнемане на контролни точки",
+    "ok": true,
+    "i": null,
+    "es": "no tiene previsto retirada de puntos"
+   },
+   {
+    "t": "за нарушението не е предвидено служебно прекратяване на регистрацията на превозното средство",
+    "ok": false,
+    "i": null,
+    "es": "para la infracción no está prevista la baja de oficio de la matriculación del vehículo"
+   },
+   {
+    "t": "за нарушението не е предвидено спиране от движение на превозното средство",
+    "ok": false,
+    "i": null,
+    "es": "para la infracción no está prevista la inmovilización del vehículo"
+   }
+  ],
+  "es": "Por infracciones administrativas detectadas en el momento de cometerse puede imponerse una multa con boletín cuando: (2 correctas)",
+  "explain": "La multa con boletín (procedimiento rápido) cabe cuando la infracción NO conlleva privación del permiso NI retirada de puntos: solo las leves. Las que tocan permiso o puntos exigen acta y procedimiento completo."
+ },
+ {
+  "id": 11499,
+  "bg": "Контролните органи временно спират от движение моторно превозно средство на собственик, който:",
+  "p": 1,
+  "s": "Раздел 6. ЗАДЪЛЖЕНИЯ И ОТГОВОРНОСТИ НА ВОДАЧИТЕ НА ПРЕВОЗНИТЕ СРЕДСТВА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "управлява МПС, без да притежава съответното свидетелство за управление",
+    "ok": false,
+    "i": null,
+    "es": "conduzca un vehículo sin poseer el permiso de conducción correspondiente"
+   },
+   {
+    "t": "не изпълни предписанието за медицинско изследване на концентрацията на алкохол в кръвта му",
+    "ok": false,
+    "i": null,
+    "es": "no cumpla la orden de someterse al examen médico de concentración de alcohol en sangre"
+   },
+   {
+    "t": "управлява МПС в участък от пътната мрежа с въведена временна забрана за движение извън населените места",
+    "ok": true,
+    "i": null,
+    "es": "conduzca por un tramo de la red viaria con prohibición temporal de circulación fuera de poblado"
+   },
+   {
+    "t": "предоставя управлението на МПС на лице, което е с концентрация алкохол в кръвта над 0,5 на хиляда",
+    "ok": true,
+    "i": null,
+    "es": "ceda la conducción del vehículo a una persona con más de 0,5 por mil de alcohol en sangre"
+   }
+  ],
+  "es": "Las autoridades de control inmovilizan temporalmente el vehículo de motor del propietario que: (2 correctas)",
+  "explain": "Inmovilización temporal del vehículo del propietario que: circula por tramo con prohibición temporal fuera de poblado, o cede el volante a alguien con más de 0,5‰. Conducir sin permiso o negarse al examen acarrean otras medidas (contra la persona o la matrícula)."
+ },
+ {
+  "id": 11500,
+  "bg": "За административно нарушение, установено и заснето с автоматизирано техническо средство може да бъде наложена глоба с електронен фиш, когато:",
+  "p": 1,
+  "s": "Раздел 6. ЗАДЪЛЖЕНИЯ И ОТГОВОРНОСТИ НА ВОДАЧИТЕ НА ПРЕВОЗНИТЕ СРЕДСТВА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "за нарушението не е предвидено лишаване от право да управлява МПС",
+    "ok": true,
+    "i": null,
+    "es": "no tiene previsto privación del permiso"
+   },
+   {
+    "t": "за нарушението не е предвидено отнемане на контролни точки",
+    "ok": true,
+    "i": null,
+    "es": "no tiene previsto retirada de puntos"
+   },
+   {
+    "t": "за нарушението не е предвидено служебно прекратяване на регистрацията на МПС",
+    "ok": false,
+    "i": null,
+    "es": "no tiene previsto cancelación del registro del vehículo"
+   },
+   {
+    "t": "за нарушението не е предвидено спиране от движение на МПС",
+    "ok": false,
+    "i": null,
+    "es": "no tiene previsto inmovilización del vehículo"
+   }
+  ],
+  "sim": 0.5,
+  "es": "Una infracción captada por cámara automática puede sancionarse con multa electrónica si: (2 correctas)",
+  "explain": "⚠️ TRAMPA: la multa electrónica (sin presencia del agente) solo puede aplicarse cuando la infracción NO lleva privación del permiso Y NO lleva retirada de puntos. Las otras condiciones no son criterios."
+ },
+ {
+  "id": 11619,
+  "bg": "При движение по автомагистрала на водача е забранено:",
+  "p": 2,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "да се движи или спира в лентата за принудително спиране, освен при повреда на пътното превозно средство, както и при здравословни проблеми на водача или пътниците в превозното средство",
+    "ok": true,
+    "i": null,
+    "es": "circular o detenerse en el carril de parada de emergencia, salvo avería del vehículo o problemas de salud del conductor o de los pasajeros"
+   },
+   {
+    "t": "да спира пътното превозно средство за престой или за паркиране извън специално обозначените за това места",
+    "ok": true,
+    "i": null,
+    "es": "detener el vehículo para parada o estacionamiento fuera de los lugares especialmente señalizados"
+   },
+   {
+    "t": "да управлява моторно превозно средство с прикачено ремарке",
+    "ok": false,
+    "i": null,
+    "es": "conducir un vehículo de motor con remolque enganchado"
+   }
+  ],
+  "es": "Al circular por autopista al conductor le está prohibido: (2 correctas)",
+  "explain": "En autopista está prohibido: usar el carril de emergencia salvo avería o problema de salud, y parar o estacionar fuera de los lugares señalizados. Circular CON remolque está permitido (a 100 km/h): el distractor eterno de esta familia."
+ },
+ {
+  "id": 11644,
+  "bg": "Контролните органи временно спират от движение моторно превозно средство на собственик, който:",
+  "p": 1,
+  "s": "Раздел 6. ЗАДЪЛЖЕНИЯ И ОТГОВОРНОСТИ НА ВОДАЧИТЕ НА ПРЕВОЗНИТЕ СРЕДСТВА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "предоставя управлението на МПС на лице за участие в нерегламентирани състезания по пътищата, отворени за обществено ползване",
+    "ok": true,
+    "i": null,
+    "es": "ceda la conducción del vehículo a una persona para participar en carreras ilegales en vías abiertas al uso público"
+   },
+   {
+    "t": "при управление на МПС в населено място превиши максимално разрешената скорост с повече от 50 кm/h",
+    "ok": true,
+    "i": null,
+    "es": "conduciendo en poblado supere la velocidad máxima permitida en más de 50 km/h"
+   },
+   {
+    "t": "няма задължителната застраховка &quot;Гражданска отговорност&quot; на автомобилистите",
+    "ok": true,
+    "i": null,
+    "es": "no tiene el seguro obligatorio de responsabilidad civil de los automovilistas"
+   },
+   {
+    "t": "който поради незнание е извършил немаловажно нарушение на правилата за движение",
+    "ok": false,
+    "i": null,
+    "es": "que por desconocimiento haya cometido una infracción no menor de las normas de circulación"
+   }
+  ],
+  "es": "Las autoridades de control inmovilizan temporalmente el vehículo de motor del propietario que: (3 correctas)",
+  "explain": "Inmovilización temporal del vehículo: ceder el coche para carreras ilegales, superar en poblado el límite en más de 50 km/h y carecer del seguro obligatorio. La infracción 'por desconocimiento' retira el PERMISO, no inmoviliza el vehículo: cada medida tiene su diana."
+ },
+ {
+  "id": 11645,
+  "bg": "За административни нарушения установени в момента на извършването им, може да бъде наложена глоба с фиш, като размерът на глобата:",
+  "p": 1,
+  "s": "Раздел 6. ЗАДЪЛЖЕНИЯ И ОТГОВОРНОСТИ НА ВОДАЧИТЕ НА ПРЕВОЗНИТЕ СРЕДСТВА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "е в минималния размер, или в размера, посочен в административнонаказателната разпоредба за съответното нарушение",
+    "ok": true,
+    "i": null,
+    "es": "es del importe mínimo, o del importe fijado en la disposición sancionadora para la infracción correspondiente"
+   },
+   {
+    "t": "се определя от контролния орган",
+    "ok": false,
+    "i": null,
+    "es": "la determina el agente de control"
+   },
+   {
+    "t": "е в максималния размер от предвидените за съответното нарушение",
+    "ok": false,
+    "i": null,
+    "es": "es del importe máximo de los previstos para la infracción correspondiente"
+   },
+   {
+    "t": "е в осреднена стойност от предвидените за съответното нарушение",
+    "ok": false,
+    "i": null,
+    "es": "es de un valor medio de los previstos para la infracción correspondiente"
+   }
+  ],
+  "es": "Por infracciones administrativas detectadas en el momento de cometerse puede imponerse una multa con boletín, y el importe de la multa:",
+  "explain": "La multa del boletín es la MÍNIMA (o la fijada expresamente para esa infracción): el boletín es el procedimiento rápido y benigno. El agente no la 'decide' a ojo, ni se aplica el máximo ni la media: quien discute, pasa al acta."
+ },
+ {
+  "id": 11647,
+  "bg": "Контролните органи временно прекратяват регистрацията на моторно превозно средство на собственик, който управлява моторно превозно средство:",
+  "p": 1,
+  "s": "Раздел 6. ЗАДЪЛЖЕНИЯ И ОТГОВОРНОСТИ НА ВОДАЧИТЕ НА ПРЕВОЗНИТЕ СРЕДСТВА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "с концентрация на алкохол в кръвта над 0,5 на хиляда",
+    "ok": true,
+    "i": null,
+    "es": "con una concentración de alcohol en sangre superior a 0,5 por mil"
+   },
+   {
+    "t": "не изпълни предписанието за медицинско изследване за установяване на концентрацията на алкохол в кръвта или употреба на наркотични вещества или техни аналози",
+    "ok": true,
+    "i": null,
+    "es": "no cumpla la orden de someterse al examen médico para determinar la concentración de alcohol en sangre o el consumo de estupefacientes o sus análogos"
+   },
+   {
+    "t": "откаже да му бъде извършена проверка с техническо средство за установяване на концентрацията на алкохол в кръвта или употребата на наркотични вещества или техни аналози",
+    "ok": true,
+    "i": null,
+    "es": "se niegue al control con dispositivo técnico para determinar la concentración de alcohol en sangre o el consumo de estupefacientes o sus análogos"
+   },
+   {
+    "t": "и превиши максимално разрешената скорост в населено място с повече от 50 km/h",
+    "ok": false,
+    "i": null,
+    "es": "y supere la velocidad máxima permitida en poblado en más de 50 km/h"
+   }
+  ],
+  "es": "Las autoridades de control dan de baja temporalmente la matriculación del vehículo del propietario que conduce el vehículo de motor: (3 correctas)",
+  "explain": "Baja temporal de matriculación por: más de 0,5‰ de alcohol, incumplir la orden del examen médico o negarse al control técnico (de alcohol o drogas): el trío del alcohol/drogas golpea también al vehículo. La velocidad tiene sus propias sanciones, no esta."
+ },
+ {
+  "id": 11694,
+  "bg": "Когато няма други ограничения, водачът на мотоциклет при движение извън населено място не трябва да превишава:",
+  "p": 3,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "80 km/h",
+    "ok": true,
+    "i": null,
+    "es": "80 km/h"
+   },
+   {
+    "t": "60 km/h",
+    "ok": false,
+    "i": null,
+    "es": "60 km/h"
+   },
+   {
+    "t": "70 km/h",
+    "ok": false,
+    "i": null,
+    "es": "70 km/h"
+   },
+   {
+    "t": "90 km/h",
+    "ok": false,
+    "i": null,
+    "es": "90 km/h"
+   }
+  ],
+  "es": "Sin otras restricciones, el conductor de moto fuera de población no debe superar:",
+  "explain": "80 km/h — las motos fuera de ciudad tienen límite de 80 km/h (no 90 como los turismos). Esta diferencia es importante para el examen."
+ },
+ {
+  "id": 11695,
+  "bg": "Когато няма други ограничения, водачът на триколесно МПС от категория А при движение извън населено място не трябва да превишава:",
+  "p": 3,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "80 km/h",
+    "ok": true,
+    "i": null,
+    "es": "80 km/h"
+   },
+   {
+    "t": "60 km/h",
+    "ok": false,
+    "i": null,
+    "es": "60 km/h"
+   },
+   {
+    "t": "70 km/h",
+    "ok": false,
+    "i": null,
+    "es": "70 km/h"
+   },
+   {
+    "t": "90 km/h",
+    "ok": false,
+    "i": null,
+    "es": "90 km/h"
+   }
+  ],
+  "es": "Sin otras restricciones, el conductor de vehículo de tres ruedas categoría A fuera de población no debe superar:",
+  "explain": "80 km/h — igual que las motos. Los vehículos de tres ruedas de categoría A tienen el mismo límite que las motocicletas fuera de ciudad."
+ },
+ {
+  "id": 11700,
+  "bg": "Когато няма други ограничения, водачът на автомобил от категория В1 при движение извън населено място не трябва да превишава:",
+  "p": 3,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "90 km/h",
+    "ok": true,
+    "i": null,
+    "es": "90 km/h"
+   },
+   {
+    "t": "80 km/h",
+    "ok": false,
+    "i": null,
+    "es": "80 km/h"
+   },
+   {
+    "t": "100 km/h",
+    "ok": false,
+    "i": null,
+    "es": "100 km/h"
+   },
+   {
+    "t": "70 km/h",
+    "ok": false,
+    "i": null,
+    "es": "70 km/h"
+   }
+  ],
+  "es": "Sin otras restricciones, el conductor de turismo categoría B1 fuera de población no debe superar:",
+  "explain": "90 km/h — los vehículos B1 (cuadriciclos pesados) tienen el mismo límite que los turismos normales fuera de ciudad: 90 km/h."
+ },
+ {
+  "id": 11702,
+  "bg": "Когато няма други ограничения, водачът на състав от ППС от категория ВЕ при движение извън населено място не трябва да превишава:",
+  "p": 3,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "70 km/h",
+    "ok": true,
+    "i": null,
+    "es": "70 km/h"
+   },
+   {
+    "t": "60 km/h",
+    "ok": false,
+    "i": null,
+    "es": "60 km/h"
+   },
+   {
+    "t": "80 km/h",
+    "ok": false,
+    "i": null,
+    "es": "80 km/h"
+   },
+   {
+    "t": "90 km/h",
+    "ok": false,
+    "i": null,
+    "es": "90 km/h"
+   }
+  ],
+  "es": "Sin otras restricciones, el conductor de convoy categoría BE fuera de población no debe superar:",
+  "explain": "70 km/h — el convoy (turismo + remolque) fuera de ciudad tiene el límite reducido de 70 km/h (vs 90 del turismo solo). El remolque reduce el límite permitido."
+ },
+ {
+  "id": 11705,
+  "bg": "След този пътен знак разрешената максимална скорост за движение извън населено място е:",
+  "p": 3,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": "https://rta.government.bg/services/proekt-masiv-2024/B/assets/54016.png",
+  "v": null,
+  "a": [
+   {
+    "t": "в зависимост от категорията на превозното средство",
+    "ok": true,
+    "i": null,
+    "es": "según la categoría del vehículo"
+   },
+   {
+    "t": "130 km/h",
+    "ok": false,
+    "i": null,
+    "es": "130 km/h"
+   },
+   {
+    "t": "60 km/h",
+    "ok": false,
+    "i": null,
+    "es": "60 km/h"
+   },
+   {
+    "t": "90 km/h",
+    "ok": false,
+    "i": null,
+    "es": "90 km/h"
+   }
+  ],
+  "es": "Después de esta señal la velocidad máxima permitida fuera de población es:",
+  "explain": "SEGÚN LA CATEGORÍA DEL VEHÍCULO. Una sola correcta.\n\nQUÉ VES. Carretera fuera de población. A la derecha, la señal de FIN DE LA LIMITACIÓN de 40 km/h. De frente viene un camión.\n\nDESPUÉS DE LA SEÑAL VUELVE EL LÍMITE GENERAL, y ese límite depende del tipo de vehículo: no es el mismo para un turismo que para un camión o un autobús.\n\n«90 km/h» es el cebo más tentador: es el límite general fuera de población para un TURISMO, pero la pregunta habla de cualquier vehículo.\n\n«130 km/h» y «60 km/h» no corresponden a esta vía.\n\nCLAVE: fin de limitación = vuelve el límite general de cada categoría. Ver Leyes → «Señales verticales: la forma manda sobre el dibujo»."
+ },
+ {
+  "id": 11707,
+  "bg": "Каква трябва да бъде скоростта на движение, когато широчината на пътя не позволява разминаване без допълнителни мерки за сигурност?",
+  "p": 3,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "такава, че водачът да може да спре на половината от дължината на пътя, който вижда",
+    "ok": true,
+    "i": null,
+    "es": "tal que el conductor pueda parar en la MITAD de la distancia que ve"
+   },
+   {
+    "t": "не по-голяма от 50 km/h",
+    "ok": false,
+    "i": null,
+    "es": "no superior a 50 km/h"
+   },
+   {
+    "t": "такава, че водачът да може да спре в зоната на пътя, който вижда",
+    "ok": false,
+    "i": null,
+    "es": "tal que pueda parar en toda la distancia que ve"
+   }
+  ],
+  "sim": 0.67,
+  "es": "¿Qué velocidad usar cuando la anchura de la vía no permite el cruce sin retroceder?",
+  "explain": "⚠️ TRAMPA: la velocidad debe ser tal que puedas frenar en la MITAD de lo que ves (para dejar margen al otro). No toda la distancia visible ni un límite fijo de 50 km/h."
+ },
+ {
+  "id": 11708,
+  "bg": "Когато няма други ограничения, водачът на МПС от категория “В” при движение по автомагистрала не трябва да превишава:",
+  "p": 2,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "140 km/h",
+    "ok": true,
+    "i": null,
+    "es": "140 km/h"
+   },
+   {
+    "t": "100 km/h",
+    "ok": false,
+    "i": null,
+    "es": "100 km/h"
+   },
+   {
+    "t": "110 km/h",
+    "ok": false,
+    "i": null,
+    "es": "110 km/h"
+   },
+   {
+    "t": "120 km/h",
+    "ok": false,
+    "i": null,
+    "es": "120 km/h"
+   }
+  ],
+  "es": "Cuando no hay otras restricciones, el conductor de categoría B en autopista no debe superar:",
+  "explain": "140 km/h: turismos categoría B en autopista búlgara. La escalera del B: 50 poblado, 90 fuera, 120 vía rápida, 140 autopista: cuatro números que hay que recitar dormido."
+ },
+ {
+  "id": 11710,
+  "bg": "Когато няма други ограничения, водачът на състав от ППС от категория ВЕ, при движение по скоростен път не трябва да превишава:",
+  "p": 2,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "90 km/h",
+    "ok": true,
+    "i": null,
+    "es": "90 km/h"
+   },
+   {
+    "t": "100 km/h",
+    "ok": false,
+    "i": null,
+    "es": "100 km/h"
+   },
+   {
+    "t": "110 km/h",
+    "ok": false,
+    "i": null,
+    "es": "110 km/h"
+   },
+   {
+    "t": "120 km/h",
+    "ok": false,
+    "i": null,
+    "es": "120 km/h"
+   }
+  ],
+  "es": "Cuando no hay otras restricciones, el conductor de un tren de vehículos BE en vía rápida no debe superar:",
+  "explain": "90 km/h: el conjunto BE en vía rápida. Su escalera propia: 70 fuera de poblado, 90 en vía rápida, 100 en autopista: siempre por debajo del turismo solo."
+ },
+ {
+  "id": 11713,
+  "bg": "Когато няма други ограничения, водачът на мотоциклет при движение по автомагистрала не трябва да превишава:",
+  "p": 2,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "100 km/h",
+    "ok": true,
+    "i": null,
+    "es": "100 km/h"
+   },
+   {
+    "t": "110 km/h",
+    "ok": false,
+    "i": null,
+    "es": "110 km/h"
+   },
+   {
+    "t": "120 km/h",
+    "ok": false,
+    "i": null,
+    "es": "120 km/h"
+   },
+   {
+    "t": "130 km/h",
+    "ok": false,
+    "i": null,
+    "es": "130 km/h"
+   }
+  ],
+  "es": "Cuando no hay otras restricciones, el conductor de motocicleta en autopista no debe superar:",
+  "explain": "100 km/h: las motocicletas en autopista: 40 menos que los turismos (140). La escalera de la moto: 50 poblado, 80 fuera, 90 vía rápida, 100 autopista."
+ },
+ {
+  "id": 11714,
+  "bg": "Когато няма други ограничения, на водача на мотоциклет, при движение извън населено място, по автомобилен път, е забранено да се движи със скорост по-висока от:",
+  "p": 2,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "80 km/h",
+    "ok": true,
+    "i": null,
+    "es": "80 km/h"
+   },
+   {
+    "t": "120 km/h",
+    "ok": false,
+    "i": null,
+    "es": "120 km/h"
+   },
+   {
+    "t": "100 km/h",
+    "ok": false,
+    "i": null,
+    "es": "100 km/h"
+   },
+   {
+    "t": "90 km/h",
+    "ok": false,
+    "i": null,
+    "es": "90 km/h"
+   }
+  ],
+  "es": "Cuando no hay otras restricciones, al conductor de motocicleta fuera de población por carretera de automóviles le está prohibido superar:",
+  "explain": "80 km/h: 'carretera de automóviles' aquí se refiere al régimen general fuera de población para la moto, cuyo límite es 80. Aprende la respuesta literal del banco: moto fuera de poblado = 80."
+ },
+ {
+  "id": 11715,
+  "bg": "Когато няма други ограничения, водачът на МПС от категория А при движение по скоростен път не трябва да превишава:",
+  "p": 2,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "90 km/h",
+    "ok": true,
+    "i": null,
+    "es": "90 km/h"
+   },
+   {
+    "t": "100 km/h",
+    "ok": false,
+    "i": null,
+    "es": "100 km/h"
+   },
+   {
+    "t": "110 km/h",
+    "ok": false,
+    "i": null,
+    "es": "110 km/h"
+   },
+   {
+    "t": "120 km/h",
+    "ok": false,
+    "i": null,
+    "es": "120 km/h"
+   }
+  ],
+  "es": "Cuando no hay otras restricciones, el conductor de categoría A en vía rápida no debe superar:",
+  "explain": "90 km/h: la categoría A (motos) en vía rápida. Un escalón por debajo de su límite de autopista (100) y uno por encima del de fuera de poblado (80): la escalera de la moto sube de 10 en 10."
+ },
+ {
+  "id": 11716,
+  "bg": "Навлизането по автомагистрала е забранено:",
+  "p": 2,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "при теглене на МПС с гъвкава връзка",
+    "ok": true,
+    "i": null,
+    "es": "cuando se remolca con cable FLEXIBLE"
+   },
+   {
+    "t": "когато поради повреда МПС не може да се движи със скорост по-висока от 50 km/h",
+    "ok": true,
+    "i": null,
+    "es": "cuando por avería el vehículo no puede superar 50 km/h"
+   },
+   {
+    "t": "при превоз на животни",
+    "ok": false,
+    "i": null,
+    "es": "al transportar animales"
+   },
+   {
+    "t": "при теглене с твърда връзка",
+    "ok": false,
+    "i": null,
+    "es": "cuando se remolca con barra RÍGIDA"
+   }
+  ],
+  "sim": 0.5,
+  "es": "La entrada en autopista está PROHIBIDA: (2 correctas)",
+  "explain": "⚠️ TRAMPA: prohibido entrar a autopista remolcando con cable flexible (muy peligroso a alta velocidad) Y si no puedes superar 50 km/h. Con barra rígida SÍ está permitido entrar.\n\nOJO, LA LEY HA CAMBIADO: desde el 07.09.2025 el mínimo por construcción en autopista es de MÁS DE 70 km/h (чл. 55, ал. 1 ЗДвП). Esta pregunta usa el límite antiguo de 50 y no aparece en el banco oficial del 01.12.2026."
+ },
+ {
+  "id": 11717,
+  "bg": "Какво трябва да предприемете, ако при движение по автомагистрала в превозното средство възникне повреда и то не може да се движи със скорост по-висока от 50 km/h?",
+  "p": 2,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "трябва да напусна автомагистралата на най-близкото разрешено място",
+    "ok": true,
+    "i": null,
+    "es": "debo abandonar la autopista en el lugar permitido más cercano"
+   },
+   {
+    "t": "мога да продължа движението в лентата за принудително спиране",
+    "ok": false,
+    "i": null,
+    "es": "puedo continuar la marcha por el carril de parada de emergencia"
+   },
+   {
+    "t": "задължен съм да спра в лентата за принудително спиране",
+    "ok": false,
+    "i": null,
+    "es": "estoy obligado a detenerme en el carril de parada de emergencia"
+   }
+  ],
+  "es": "¿Qué debes hacer si al circular por autopista el vehículo sufre una averia y no puede superar los 50 km/h?",
+  "explain": "Si la avería no te deja superar 50 km/h: abandona la autopista por el lugar permitido más cercano. El carril de emergencia no es un carril lento (ni para circular ni de parada obligatoria si aún puedes salir): es para emergencias detenidas."
+ },
+ {
+  "id": 11721,
+  "bg": "На автомобилен път е забранено движението на:",
+  "p": 2,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "автомобили с конструктивна максимална скорост по-малка от 50 km/h",
+    "ok": true,
+    "i": null,
+    "es": "automóviles con velocidad máxima por construcción inferior a 50 km/h"
+   },
+   {
+    "t": "мотоциклети с конструктивна максимална скорост по-малка от 50 km/h",
+    "ok": true,
+    "i": null,
+    "es": "motocicletas con velocidad máxima por construcción inferior a 50 km/h"
+   },
+   {
+    "t": "мотопеди",
+    "ok": true,
+    "i": null,
+    "es": "ciclomotores"
+   },
+   {
+    "t": "леки автомобили с ремаркета",
+    "ok": false,
+    "i": null,
+    "es": "turismos con remolque"
+   }
+  ],
+  "es": "En carretera de automóviles esta prohibida la circulación de: (3 correctas)",
+  "explain": "En carretera de automóviles no circulan: automóviles ni motos que por construcción no superan 50 km/h, ni ciclomotores (45 km/h de fábrica). Los turismos con remolque sí: el remolque no convierte al coche en lento."
+ },
+ {
+  "id": 11722,
+  "bg": "На скоростен път е забранено движението на:",
+  "p": 2,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "автомобили с конструктивна максимална скорост по-малка от 50 km/h",
+    "ok": true,
+    "i": null,
+    "es": "automóviles con velocidad máxima por construcción inferior a 50 km/h"
+   },
+   {
+    "t": "мотоциклети с конструктивна максимална скорост по-малка от 50 km/h",
+    "ok": true,
+    "i": null,
+    "es": "motocicletas con velocidad máxima por construcción inferior a 50 km/h"
+   },
+   {
+    "t": "мотопеди",
+    "ok": true,
+    "i": null,
+    "es": "ciclomotores"
+   },
+   {
+    "t": "съчленени пътни превозни средства",
+    "ok": false,
+    "i": null,
+    "es": "vehículos articulados"
+   }
+  ],
+  "es": "En vía rápida esta prohibida la circulación de: (3 correctas)",
+  "explain": "En vía rápida, misma tríada prohibida: automóviles y motos de menos de 50 km/h constructivos y ciclomotores. Los vehículos articulados circulan legalmente: tamaño no es lentitud."
+ },
+ {
+  "id": 11723,
+  "bg": "На автомобилен път е забранено движението на:",
+  "p": 2,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "автомобили с конструктивна максимална скорост по-малка от 50 km/h",
+    "ok": true,
+    "i": null,
+    "es": "automóviles con velocidad máxima por construcción inferior a 50 km/h"
+   },
+   {
+    "t": "мотоциклети с конструктивна максимална скорост по-малка от 50 km/h",
+    "ok": true,
+    "i": null,
+    "es": "motocicletas con velocidad máxima por construcción inferior a 50 km/h"
+   },
+   {
+    "t": "съчленени пътни превозни средства",
+    "ok": false,
+    "i": null,
+    "es": "vehículos articulados"
+   },
+   {
+    "t": "автомобили с товар над 10 t",
+    "ok": false,
+    "i": null,
+    "es": "automóviles con carga superior a 10 t"
+   }
+  ],
+  "es": "En carretera de automóviles esta prohibida la circulación de: (2 correctas)",
+  "explain": "Variante de la misma regla: prohibidos los de velocidad constructiva inferior a 50 km/h (coches y motos). Ni los articulados ni la carga de 10 t están vetados: el criterio es VELOCIDAD, nunca tamaño o peso."
+ },
+ {
+  "id": 11724,
+  "bg": "На автомобилен път е забранено движението на:",
+  "p": 2,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "автомобили с конструктивна максимална скорост по-малка от 50 km/h",
+    "ok": true,
+    "i": null,
+    "es": "automóviles con velocidad máxima por construcción inferior a 50 km/h"
+   },
+   {
+    "t": "трактори",
+    "ok": true,
+    "i": null,
+    "es": "tractores"
+   },
+   {
+    "t": "автомобили с товар над 10 t",
+    "ok": false,
+    "i": null,
+    "es": "automóviles con carga superior a 10 t"
+   },
+   {
+    "t": "автомобили превозващи живи животни",
+    "ok": false,
+    "i": null,
+    "es": "vehículos transportando animales vivos"
+   }
+  ],
+  "es": "En carretera de automóviles esta prohibida la circulación de: (2 correctas)",
+  "explain": "Prohibidos: los automóviles de menos de 50 km/h constructivos y los TRACTORES (lentos por definición). La carga pesada y los animales vivos viajan legalmente: el filtro de la vía rápida es solo la velocidad."
+ },
+ {
+  "id": 11725,
+  "bg": "На автомагистрала е разрешено движението на автомобили и мотоциклети, чиято конструктивна максимална скорост е по-висока от:",
+  "p": 2,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "50 km/h",
+    "ok": true,
+    "i": null,
+    "es": "50 km/h"
+   },
+   {
+    "t": "30 km/h",
+    "ok": false,
+    "i": null,
+    "es": "30 km/h"
+   },
+   {
+    "t": "40 km/h",
+    "ok": false,
+    "i": null,
+    "es": "40 km/h"
+   },
+   {
+    "t": "45 km/h",
+    "ok": false,
+    "i": null,
+    "es": "45 km/h"
+   }
+  ],
+  "es": "En autopista esta permitida la circulación de automóviles y motocicletas cuya velocidad máxima constructiva sea superior a:",
+  "explain": "Superior a 50 km/h: es el umbral constructivo de entrada a la autopista. El vehículo debe PODER mantener el ritmo del flujo: 50 es la línea que separa al tráfico rápido del obstáculo.\n\nOJO, LA LEY HA CAMBIADO: desde el 07.09.2025 el mínimo por construcción en autopista es de MÁS DE 70 km/h (чл. 55, ал. 1 ЗДвП). Esta pregunta usa el límite antiguo de 50 y no aparece en el banco oficial del 01.12.2026."
+ },
+ {
+  "id": 11726,
+  "bg": "На автомобилен път е забранено движението на МПС с конструктивна максимална скорост по-малка от:",
+  "p": 2,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "50 km/h",
+    "ok": true,
+    "i": null,
+    "es": "50 km/h"
+   },
+   {
+    "t": "55 km/h",
+    "ok": false,
+    "i": null,
+    "es": "55 km/h"
+   },
+   {
+    "t": "60 km/h",
+    "ok": false,
+    "i": null,
+    "es": "60 km/h"
+   }
+  ],
+  "es": "En carretera de automóviles esta prohibida la circulación de vehículos con velocidad máxima constructiva inferior a:",
+  "explain": "Inferior a 50 km/h: el mismo umbral formulado desde la prohibición. 50 km/h constructivos es el número mágico de acceso a autopista y carretera de automóviles: cae en ambas direcciones."
+ },
+ {
+  "id": 12006,
+  "bg": "При тази ситуация трябва да намалите скоростта и да управлявате с готовност за спиране, защото:",
+  "p": 2,
+  "s": "Раздел 2. ЗАПОЗНАВАНЕ С ПЪТИЩАТА, ПРЕВОЗНИТЕ СРЕДСТВА И УЧАСТНИЦИТЕ В ПЪТНОТО ДВИЖЕНИЕ",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "белият автомобил ще се отклони наляво и ще се включи в движението",
+    "ok": false,
+    "i": null,
+    "es": "el automóvil blanco se desviará a la izquierda y se incorporará al tráfico"
+   },
+   {
+    "t": "автомобилът пред вас подава десен пътепоказател",
+    "ok": true,
+    "i": null,
+    "es": "el automóvil de delante señaliza con el intermitente derecho"
+   },
+   {
+    "t": "на пътното платно има деца",
+    "ok": true,
+    "i": null,
+    "es": "hay niños en la plataforma vial"
+   }
+  ],
+  "es": "En esta situación debes reducir la velocidad y circular con disposicion de frenar porque: (2 correctas)",
+  "explain": "Reduce y prepárate para frenar por DOS señales de peligro: el de delante señaliza con el intermitente derecho (va a maniobrar) y hay NIÑOS en la plataforma vial: imprevisibles por definición. Nota: el coche blanco incorporándose NO es la razón marcada: no anticipes maniobras que nadie ha señalizado."
+ },
+ {
+  "id": 12063,
+  "bg": "Какво трябва да направите при тази ситуация?",
+  "p": 2,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "веднага се отклонявам наляво и навлизам в лявата лента",
+    "ok": false,
+    "i": null,
+    "es": "me desvío inmediatamente a la izquierda y entro en el carril izquierdo"
+   },
+   {
+    "t": "увеличавам скоростта",
+    "ok": false,
+    "i": null,
+    "es": "aumento la velocidad"
+   },
+   {
+    "t": "пропускам синия автомобил да навлезе пред мен",
+    "ok": true,
+    "i": null,
+    "es": "dejo que el automóvil azul entre delante de mí"
+   }
+  ],
+  "es": "¿Qué debes hacer en esta situación?",
+  "explain": "Deja entrar al azul delante de ti: ceder en la confluencia evita el conflicto. Lanzarte al carril izquierdo sin más es una maniobra brusca sin comprobación, y acelerar para 'ganar' el hueco es la receta del accidente: la cortesía aquí es la norma."
+ },
+ {
+  "id": 12071,
+  "bg": "Тракторът принадлежи към групата на:",
+  "p": 2,
+  "s": "Раздел 2. ЗАПОЗНАВАНЕ С ПЪТИЩАТА, ПРЕВОЗНИТЕ СРЕДСТВА И УЧАСТНИЦИТЕ В ПЪТНОТО ДВИЖЕНИЕ",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "пътните превозни средства",
+    "ok": true,
+    "i": null,
+    "es": "los vehículos"
+   },
+   {
+    "t": "моторните превозни средства",
+    "ok": true,
+    "i": null,
+    "es": "los vehículos de motor"
+   },
+   {
+    "t": "товарните автомобили",
+    "ok": false,
+    "i": null,
+    "es": "los camiones"
+   },
+   {
+    "t": "автомобилите със специално предназначение",
+    "ok": false,
+    "i": null,
+    "es": "los vehículos especiales"
+   }
+  ],
+  "es": "El tractor pertenece al grupo de: (2 correctas)",
+  "explain": "El tractor es VEHÍCULO y VEHÍCULO DE MOTOR: tiene motor propio y circula por la vía. No es camión (no está destinado a transportar carga en caja) ni 'vehículo especial': categoría propia dentro de los de motor."
+ },
+ {
+  "id": 12080,
+  "bg": "На автомагистрала е забранено движението на:",
+  "p": 2,
+  "s": "Раздел 4. ПРАВИЛА ЗА ДВИЖЕНИЕТО ПО ПЪТИЩАТА",
+  "i": null,
+  "v": null,
+  "a": [
+   {
+    "t": "автомобили с конструктивна максимална скорост по-малка от 50 km/h",
+    "ok": true,
+    "i": null,
+    "es": "automóviles con velocidad máxima por construcción inferior a 50 km/h"
+   },
+   {
+    "t": "мотоциклети с конструктивна максимална скорост по-малка от 50 km/h",
+    "ok": true,
+    "i": null,
+    "es": "motocicletas con velocidad máxima por construcción inferior a 50 km/h"
+   },
+   {
+    "t": "автомобили със специално предназначение",
+    "ok": false,
+    "i": null,
+    "es": "automóviles de uso especial"
+   },
+   {
+    "t": "автомобили с товар над 10 t",
+    "ok": false,
+    "i": null,
+    "es": "automóviles con carga superior a 10 t"
+   }
+  ],
+  "es": "En autopista esta prohibida la circulación de: (2 correctas)",
+  "explain": "En autopista no circulan los automóviles ni las motos con velocidad constructiva inferior a 50 km/h: el filtro universal. Los vehículos de uso especial y la carga pesada entran legalmente si alcanzan la velocidad: el criterio nunca es el tipo, siempre la velocidad.\n\nOJO, LA LEY HA CAMBIADO: desde el 07.09.2025 el mínimo por construcción en autopista es de MÁS DE 70 km/h (чл. 55, ал. 1 ЗДвП). Esta pregunta usa el límite antiguo de 50 y no aparece en el banco oficial del 01.12.2026."
+ }
+]
