@@ -70,18 +70,18 @@ var CIFRAS = [
 
 { k:'cif:flexible', t:'Remolcar con cuerda: 4 a 6 m',
   q:'Remolcado con enganche flexible: ¿qué longitud y qué requisitos?',
-  r:'De 4 a 6 m · señalizado con bandera roja al menos en dos puntos · el remolcado con la dirección en buen estado',
+  r:'De 4 a 6 m · señalizado con bandera roja al menos en dos puntos · el remolcado con la dirección Y los frenos en buen estado',
   bg:'дължината на връзката трябва да бъде от 4 до 6 метра · сигнализирана с червен флаг поне на две места',
   bges:'la longitud del enganche debe ser de 4 a 6 metros · señalizado con bandera roja al menos en dos puntos',
-  nota:'Menos de 4 m está prohibido: es la respuesta correcta de otra pregunta del banco.',
-  ids:[5733,6682] },
+  nota:'Con cuerda, el remolcado frena por su cuenta: necesita dirección y frenos (5742). Con barra basta la dirección. Menos de 4 m está prohibido (6682).',
+  ids:[5733,5742,6682] },
 
 { k:'cif:rigida', t:'Remolcar con barra: 2 a 4 m',
   q:'Remolcado con barra rígida: ¿qué longitud y cómo va pintada?',
   r:'De 2 a 4 m · pintada con franjas rojas y blancas · el remolcado con la dirección en buen estado',
   bg:'тегличът трябва да е с дължина от 2 до 4 метра · оцветен напречно с червени и бели ивици',
   bges:'la barra debe medir de 2 a 4 metros · pintada transversalmente con franjas rojas y blancas',
-  nota:'Barra 2-4, cuerda 4-6. Se confunden entre sí: la rígida es más corta porque no se pliega.',
+  nota:'Barra 2-4, cuerda 4-6. Con barra el remolcado puede tener los frenos averiados (5745); con cuerda, no.',
   ids:[5730] },
 
 { k:'cif:vis50', t:'Remolcar: visibilidad 50 m',
