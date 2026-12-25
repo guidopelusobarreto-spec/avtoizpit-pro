@@ -10,9 +10,36 @@
 //   - Imágenes/videos → Cache First con fallback offline
 // ═══════════════════════════════════════════════════════════════════
 
-var BUILD_ID = '2026-12-26T07-00';   // se regenera automáticamente en cada build
+var BUILD_ID = '2026-12-26T08-00';   // se regenera automáticamente en cada build
 var CACHE_STATIC = 'avtoizpit-static-' + BUILD_ID;
-var CACHE_IMG    = 'avtoizpit-img';   // las imágenes no cambian, no necesitan versión
+var CACHE_IMG    = 'avtoizpit-img';   // no se borra al publicar
+
+// Fotogramas sustituidos. CACHE_IMG no caduca, así que un teléfono que ya
+// guardó el antiguo no vería nunca el nuevo. Al activarse, el worker vuelve
+// a pedir SOLO estos. Si falla la red, conserva el antiguo y lo reintenta
+// en la siguiente versión. Al cambiar más fotos: ampliar IDS y cambiar MARCA.
+var FOTOS_MARCA = 'fotos-6.2';
+var FOTOS_IDS   = [12003, 12009, 12030, 12040, 12042, 12048, 12052, 12062];
+function renovarFotos() {
+  return caches.open(CACHE_IMG).then(function(cache) {
+    var marca = new URL(FOTOS_MARCA, self.location.href).href;
+    return cache.match(marca).then(function(hecho) {
+      if (hecho) return;
+      return Promise.all(FOTOS_IDS.map(function(id) {
+        var u = new URL('vidjpg/' + id + '.jpg', self.location.href).href;
+        return cache.match(u).then(function(vieja) {
+          if (!vieja) return true;           // no la tenía: bajará la nueva
+          return fetch(u, {cache: 'no-store'}).then(function(r) {
+            if (!r.ok) return false;
+            return cache.put(u, r).then(function() { return true; });
+          });
+        }).catch(function() { return false; });
+      })).then(function(ok) {
+        if (ok.every(Boolean)) return cache.put(marca, new Response('ok'));
+      });
+    });
+  }).catch(function() {});
+}
 
 // Archivos core que siempre deben estar en cache
 var STATIC_FILES = [
@@ -80,7 +107,7 @@ self.addEventListener('activate', function(e) {
       );
     }).then(function() {
       return self.clients.claim(); // tomar control de las pestañas abiertas ya mismo
-    })
+    }).then(renovarFotos)
   );
 });
 
