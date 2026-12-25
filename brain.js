@@ -227,14 +227,45 @@ var BRAIN = (function() {
 
     STATE.cal[td] = (STATE.cal[td]||0)+1;
 
-    var y = new Date(); y.setDate(y.getDate()-1);
-    if (STATE.lastDay !== td) {
-      STATE.streak = STATE.lastDay===y.toDateString() ? STATE.streak+1 : 1;
-      STATE.lastDay = td;
-    }
+    _actividad();
 
     _checkAchievements();
     save();
+  }
+
+  // ─── Meta diaria y racha ──────────────────────────────────────────
+  // Cuenta TODO lo que es estudiar: preguntas, léxico, cifras y frases.
+  // Antes la racha solo subía con preguntas, así que en la etapa de
+  // aprender a leer se quedaba en cero aunque estudiaras cada día.
+  function _actividad() {
+    var hoy = new Date().toDateString();
+    var y = new Date(); y.setDate(y.getDate()-1);
+    if (!STATE.act) STATE.act = {};
+    STATE.act[hoy] = (STATE.act[hoy]||0) + 1;
+    if (STATE.lastDay !== hoy) {
+      STATE.streak = STATE.lastDay === y.toDateString() ? (STATE.streak||0)+1 : 1;
+      STATE.lastDay = hoy;
+    }
+    if (STATE.streak > (STATE.mejorRacha||0)) STATE.mejorRacha = STATE.streak;
+  }
+
+  function _hechosDia(clave) {
+    return Math.max((STATE.act||{})[clave]||0, (STATE.cal||{})[clave]||0);
+  }
+
+  function setMeta(n) { STATE.meta = n; saveNow(); }
+
+  function getDiario() {
+    var hoy = new Date(), dias = [], meta = STATE.meta || 20;
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(); d.setDate(hoy.getDate() - i);
+      dias.push({ letra: 'DLMXJVS'[d.getDay()], n: _hechosDia(d.toDateString()), hoy: i === 0 });
+    }
+    var ayer = new Date(); ayer.setDate(ayer.getDate()-1);
+    // la racha guardada solo vale si estudiaste hoy o ayer
+    var viva = STATE.lastDay === hoy.toDateString() || STATE.lastDay === ayer.toDateString();
+    return { hoy: dias[6].n, meta: meta, dias: dias, racha: viva ? (STATE.streak||0) : 0,
+             mejor: STATE.mejorRacha || STATE.streak || 0, estudiadoHoy: STATE.lastDay === hoy.toDateString() };
   }
 
   // ─── DOMINIO: definicion unica para toda la app ───────────────────
@@ -568,6 +599,7 @@ var BRAIN = (function() {
     else    { r.ko++; r.racha = 0; }
     if (ms > 0) r.ms = (r.ms || []).concat(ms).slice(-8);
     r.dir = dir || r.dir;
+    _actividad();
     // el espaciado del léxico es más corto que el de las preguntas:
     // una palabra que no se usa se pierde en días, no en semanas
     var iv = r.racha >= LEX_RACHA ? 7 : r.racha === 2 ? 3 : r.racha === 1 ? 1 : 0;
@@ -1009,6 +1041,7 @@ var BRAIN = (function() {
     getMetrics, predictReadyDate,
     getSRSQueue, srsScore, getAchievements,
     isDominated, countDominated, resetProgress,
+    getDiario, setMeta,
     recordWrongChoice, getConfusiones, vecesElegidaMal,
     getSkillEstimate, baseAcierto, pAcierto,
     semanaDeEstudio, recordCheckpoint, getCheckpoints, tocaCheckpoint,

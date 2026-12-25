@@ -5,7 +5,7 @@ if(typeof MREST==='undefined')var MREST=[];
 
 // Versión visible en Inicio y en Ajustes. Cambiarla en cada publicación,
 // a la vez que BUILD_ID de sw.js.
-var APP_VERSION = '5.1';
+var APP_VERSION = '5.2';
 var APP_FECHA   = '25.12.2026';   // última actualización de la app
 var BANCO_FECHA = '01.12.2026';   // edición del banco oficial
 
@@ -21,15 +21,26 @@ var FRM_LOC  = 'file:///storage/emulated/0/Download/avtoizpit_offline/vidjpg/';
 // Devuelve un <img> que intenta primero la carpeta local del teléfono y
 // cae a la copia servida por la web. Mismo criterio que loadImg, pero en
 // forma de cadena, para los módulos que pintan HTML de una vez.
+// ¿Está esta imagen en la carpeta img/ de la propia web? Las propias se
+// piden primero: son las únicas que se guardan bien para usar sin conexión.
+var _PROPIAS = {};
+if (typeof IMG_PROPIAS !== 'undefined') IMG_PROPIAS.split(' ').forEach(function(n){ _PROPIAS[n] = 1; });
+function _fuentesImg(id) {
+  var n = _nombreImg(id), propia = 'img/' + n;
+  var remota = (typeof id === 'string' && id.indexOf('http') === 0) ? id : IMG + id + '.png?quality=2';
+  return (_PROPIAS[n] ? [propia, remota] : [remota, propia]).concat(IMG_LOC + n);
+}
+// Pasa a la siguiente fuente cuando una falla. Devuelve false si no quedan.
+function _otraFuente(el, id) {
+  var f = _fuentesImg(id), k = (+el.dataset.k || 0) + 1;
+  if (k >= f.length) return false;
+  el.dataset.k = k; el.src = f[k]; return true;
+}
+window._otraFuente = _otraFuente;
 function imgTag(id, estilo, alt) {
   if (!id) return '';
-  var nombre = _nombreImg(id), propia = 'img/' + nombre, local = IMG_LOC + nombre;
-  var online = (typeof id === 'string' && id.indexOf('http') === 0)
-    ? id : IMG + id + '.png?quality=2';
-  return '<img src="'+online+'" alt="'+(alt||'')+'" loading="lazy" style="'+(estilo||'')+'" '+
-    'onerror="if(this.src===\''+online+'\'){this.src=\''+propia+'\';}'+
-    'else if(this.src.indexOf(\''+propia+'\')>=0){this.src=\''+local+'\';}'+
-    'else{this.style.display=\'none\';}">';
+  return '<img src="'+_fuentesImg(id)[0]+'" alt="'+(alt||'')+'" loading="lazy" style="'+(estilo||'')+'" '+
+    'onerror="if(!_otraFuente(this,\''+id+'\'))this.style.display=\'none\'">';
 }
 
 // Tres sitios donde puede estar el fotograma, en este orden:
@@ -63,33 +74,16 @@ function _nombreImg(id) {
 
 function loadImg(el, id) {
   if (!id) { el.style.display='none'; return; }
-  var nombre = _nombreImg(id);
-  var propia = 'img/' + nombre;          // copia en el propio repositorio
-  var localSrc = IMG_LOC + nombre;
-  var onlineSrc = (typeof id === 'string' && id.startsWith('http'))
-    ? id : IMG + id + '.png?quality=2';
-
-  // EL SERVIDOR ORIGINAL PRIMERO, y no por capricho: el service worker
-  // guarda cada imagen la primera vez que se ve, así que cuando no hay
-  // cobertura esa misma petición se resuelve desde la copia del teléfono
-  // sin salir a la red. Pedir antes una carpeta img/ que hoy no existe
-  // solo gastaría un error por imagen en cada pantalla.
-  // Si algún día subes la carpeta al repositorio, entra sola como
-  // segunda opción, sin tocar una línea.
-  el.src = onlineSrc;
+  el.dataset.k = 0;
   el.onerror = function() {
-    if (this.src === onlineSrc) {
-      this.src = propia;
-    } else if (this.src.indexOf(propia) >= 0) {
-      this.src = localSrc;
-    } else {
-      // Online también falló — mostrar placeholder visible en vez de ocultar
-      this.onerror = null;
-      this.style.display = '';
-      this.alt = '🖼️ Imagen no disponible (ID: ' + id + ')';
-      this.style.cssText += ';min-height:60px;display:flex;align-items:center;justify-content:center;background:var(--bg3);color:var(--fg3);font-size:0.62rem;text-align:center;border:1px dashed var(--bg4)';
-    }
+    if (_otraFuente(el, id)) return;
+    // Ninguna fuente respondió: aviso visible en vez de un hueco
+    this.onerror = null;
+    this.style.display = '';
+    this.alt = '🖼️ Imagen no disponible (ID: ' + id + ')';
+    this.style.cssText += ';min-height:60px;display:flex;align-items:center;justify-content:center;background:var(--bg3);color:var(--fg3);font-size:0.62rem;text-align:center;border:1px dashed var(--bg4)';
   };
+  el.src = _fuentesImg(id)[0];
 }
 
 // loadVid: q.v es siempre un número (48 → av_48.mp4 local)
@@ -452,11 +446,36 @@ function uhome() {
     var el;
     el = document.getElementById('s-seen'); if(el) el.textContent = m.seen;
     el = document.getElementById('s-dom'); if(el) el.textContent = m.dominated;
-    el = document.getElementById('s-str'); if(el) el.textContent = m.streak||0;
+    el = document.getElementById('s-str'); if(el) el.textContent = BRAIN.getDiario().racha;
     el = document.getElementById('gpct'); if(el) el.textContent = m.pct+'%';
     el = document.getElementById('gbar'); if(el) el.style.width = m.pct+'%';
+    pintarDiario();
   } catch(e) { console.warn('[uhome]', e); }
 }
+// Meta de hoy: cuánto llevas, los últimos siete días y la racha.
+function pintarDiario() {
+  var c = document.getElementById('diario'); if (!c) return;
+  var d = BRAIN.getDiario(), falta = Math.max(0, d.meta - d.hoy);
+  var ex = daysToExam();
+  var frase = !falta ? '✅ Meta cumplida. Mañana, otra vez.'
+    : !d.hoy ? (d.racha ? 'Haz una hoy y salvas tu racha de ' + d.racha + (d.racha === 1 ? ' día.' : ' días.') : 'Empieza con una sola. Lo difícil es empezar.')
+    : 'Te faltan ' + falta + ' para la meta de hoy.';
+  if (ex > 0) frase += ' Quedan ' + ex + (ex === 1 ? ' día' : ' días') + ' para el examen.';
+  c.innerHTML = '<div style="background:var(--bg2);border:1px solid '+(falta?'var(--bg4)':'var(--green)')+';border-radius:12px;padding:12px 14px">'+
+    '<div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:800;color:var(--fg)"><span>🎯 Meta de hoy: '+d.hoy+'/'+d.meta+'</span><span>🔥 '+d.racha+'</span></div>'+
+    '<div style="height:9px;background:var(--bg3);border-radius:5px;overflow:hidden;margin:8px 0"><div style="height:100%;width:'+Math.min(100, Math.round(d.hoy/d.meta*100))+'%;background:'+(falta?'var(--acc)':'var(--green)')+'"></div></div>'+
+    '<div style="font-size:0.7rem;color:var(--fg2);line-height:1.4">'+frase+'</div>'+
+    '<div style="display:flex;justify-content:space-between;margin-top:9px">'+d.dias.map(function(x){
+      var ok = x.n >= d.meta, algo = x.n > 0;
+      return '<div style="text-align:center;font-size:0.6rem;color:var(--fg2)"><div style="width:1.35rem;height:1.35rem;line-height:1.35rem;border-radius:50%;font-weight:700;'+
+        'background:'+(ok?'var(--green)':algo?'var(--acc)':'var(--bg3)')+';color:'+(algo?'#fff':'var(--fg3)')+(x.hoy?';outline:2px solid var(--acc)':'')+'">'+(ok?'✓':x.n||'')+'</div>'+x.letra+'</div>';
+    }).join('')+'</div>'+
+    '<div style="display:flex;gap:6px;margin-top:10px">'+[10,20,40].map(function(n){
+      return '<button onclick="cambiarMeta('+n+')" style="flex:1;padding:7px;border-radius:8px;border:1px solid var(--bg4);font-size:0.65rem;font-weight:700;background:'+(d.meta===n?'var(--acc)':'var(--bg3)')+';color:'+(d.meta===n?'#fff':'var(--fg2)')+'">'+n+' al día</button>';
+    }).join('')+'</div></div>';
+}
+function cambiarMeta(n) { BRAIN.setMeta(n); pintarDiario(); }
+window.cambiarMeta = cambiarMeta;
 function doCoach() {
   AGENTS.runCoach(function(res) {
     document.getElementById('coach-msg').innerHTML = res.msg;
@@ -3121,7 +3140,7 @@ function leyEstudiada(id) {
   verLeyes(esLey ? 'leyes' : 'casos');
 }
 window.leyEstudiada = leyEstudiada;
-function openAjustes() { show('s-sett'); actualizarBotonInstalar(); }
+function openAjustes() { show('s-sett'); actualizarBotonInstalar(); estadoOffline(); }
 window.openAjustes = openAjustes;
 window.openLeyes = openLeyes;
 window.verLeyes  = verLeyes;
@@ -3215,31 +3234,40 @@ function checkAndScheduleNotif() {
 }
 
 // ── PRE-CACHEAR IMÁGENES OFFLINE ──────────────────────────────────
+function _urlImg(id) {
+  var u = _fuentesImg(id)[0];
+  return u.indexOf('http') === 0 ? u : new URL(u, location.href).href;
+}
 function _urlsImagenes() {
-  var urls = {}, banco = (typeof ALL !== 'undefined' ? ALL : [])
-    .concat(typeof VIDS !== 'undefined' ? VIDS : []);
-  banco.forEach(function(q){
-    if (q.i) urls[typeof q.i === 'string' && q.i.indexOf('http') === 0
-      ? q.i : 'https://avtoizpit.com/api/pictures/' + q.i + '.png?quality=2'] = 1;
-    (q.a || []).forEach(function(a){
-      if (a.i) urls[typeof a.i === 'string' && a.i.indexOf('http') === 0
-        ? a.i : 'https://avtoizpit.com/api/pictures/' + a.i + '.png?quality=2'] = 1;
-    });
+  var urls = {};
+  (typeof ALL !== 'undefined' ? ALL : []).concat(typeof VIDS !== 'undefined' ? VIDS : []).forEach(function(q){
+    if (q.i) urls[_urlImg(q.i)] = 1;
+    (q.a || []).forEach(function(a){ if (a.i) urls[_urlImg(a.i)] = 1; });
+    if (q.v) urls[new URL('vidjpg/' + q.id + '.jpg', location.href).href] = 1;
+  });
+  (typeof CASOS !== 'undefined' ? CASOS : []).forEach(function(c){
+    (c.im || []).forEach(function(m){ if (m.f) urls[_urlImg(m.f)] = 1; });
   });
   return Object.keys(urls);
 }
+// Cuenta lo que está guardado DE VERDAD en el teléfono, no lo que se pidió.
+function estadoOffline() {
+  var info = document.getElementById('cache-info');
+  if (!info || !window.caches) return Promise.resolve(null);
+  var urls = _urlsImagenes();
+  return caches.open('avtoizpit-img').then(function(c){ return c.keys(); }).then(function(ks){
+    var hay = {}; ks.forEach(function(r){ hay[r.url] = 1; });
+    var n = urls.filter(function(u){ return hay[u]; }).length;
+    info.textContent = (n === urls.length ? '✅ ' : '⚠️ ') + n + ' de ' + urls.length +
+      ' imágenes guardadas en este teléfono para usarlas sin conexión.';
+    return { n: n, total: urls.length };
+  }).catch(function(){ return null; });
+}
+window.estadoOffline = estadoOffline;
 
 // Los fotogramas de vídeo son del propio sitio, así que no pasan por el
 // mensaje al service worker: se piden con un fetch normal y es el propio
 // worker, en su rama de estáticos, quien los guarda en cache-first.
-function _cacheFotogramas(cb) {
-  var ids = (typeof VIDS !== 'undefined' ? VIDS : []).map(function(q){ return q.id; });
-  var hechos = 0;
-  if (!ids.length) return cb(0);
-  Promise.allSettled(ids.map(function(id){
-    return fetch('vidjpg/' + id + '.jpg').then(function(r){ if (r && r.ok) hechos++; });
-  })).then(function(){ cb(hechos); });
-}
 
 function _pedirCache(urls, btn, etiqueta, cb) {
   if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
@@ -3260,16 +3288,12 @@ function _pedirCache(urls, btn, etiqueta, cb) {
 // te quedas sin dibujo justo en las preguntas que más valen.
 function preCacheImages() {
   var btn = document.getElementById('cache-btn');
-  var info = document.getElementById('cache-info');
   var urls = _urlsImagenes();
-  if (btn) { btn.textContent = '⏳ Descargando ' + urls.length + ' imágenes...'; btn.disabled = true; }
-  _pedirCache(urls, btn, 'imágenes', function(n){
-    _cacheFotogramas(function(f){
-      if (btn) { btn.textContent = '✅ ' + n + ' imágenes guardadas'; btn.disabled = false; }
-      if (info) info.textContent = n + ' de ' + urls.length + ' imágenes y ' + f +
-        ' de ' + (typeof VIDS !== 'undefined' ? VIDS.length : 0) +
-        ' fotogramas guardados en el navegador. Ya funcionan sin conexión.';
-      toast('Offline listo: ' + (n + f) + ' archivos');
+  if (btn) { btn.textContent = '⏳ Guardando ' + urls.length + ' imágenes...'; btn.disabled = true; }
+  _pedirCache(urls, btn, 'imágenes', function(){
+    estadoOffline().then(function(e){
+      if (btn) { btn.disabled = false; btn.textContent = e && e.n === e.total ? '✅ Imágenes guardadas' : '⬇️ Reintentar las que faltan'; }
+      if (e) toast('Sin conexión: ' + e.n + ' de ' + e.total + ' imágenes');
     });
   });
 }
@@ -3328,8 +3352,7 @@ function _mapaLocal() {
   banco.forEach(function(q){
     function reg(v){
       if (!v) return;
-      if (typeof v === 'string' && v.indexOf('http') === 0) mapa[v.split('/').pop()] = v;
-      else mapa[v + '.png'] = 'https://avtoizpit.com/api/pictures/' + v + '.png?quality=2';
+      mapa[_nombreImg(v)] = _urlImg(v);
     }
     reg(q.i);
     (q.a || []).forEach(function(a){ reg(a.i); });
@@ -3377,7 +3400,6 @@ function importarCarpeta(inp) {
       var destino = cache;
       if (!url && _esFotograma(f.name)) {
         url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'vidjpg/' + f.name;
-        destino = _cacheEstatica || cache;
       }
       if (!url) { sinSitio++; return siguiente(); }
       var ext = (f.name.split('.').pop() || '').toLowerCase();

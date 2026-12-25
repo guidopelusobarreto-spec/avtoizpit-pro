@@ -269,6 +269,7 @@ window.onerror = function(msg, src, line, col, err) {
  <div class="scr">
   <div class="coach"><div class="coach-ttl">&#x1F3AF; Coach Diario</div><div class="coach-msg" id="coach-msg">Calculando...</div><div class="coach-acts" id="coach-acts"></div></div>
   <div id="exam-countdown" onclick="show('s-sett')" style="display:none;margin:10px 0;padding:10px 14px;border-radius:10px;background:var(--bg2);border:1px solid var(--bg4);font-size:0.75rem;cursor:pointer"></div>
+  <div id="diario" style="margin:0 16px 8px"></div>
   <div class="predict-box" id="predict-box"></div>
   <div class="stats">
    <div class="stat"><div class="stat-n" id="s-seen">0</div><div class="stat-l">Vistas</div></div>
@@ -662,8 +663,8 @@ window.onerror = function(msg, src, line, col, err) {
   <div class="sett-row">
    <div class="sett-lbl">📴 Cache offline</div>
    <div class="sett-sub">Descarga el material dentro del navegador para que la app siga funcionando sin cobertura. Se hace una vez, con wifi. Primero intenta la red y, si no hay, tira de aqu&iacute;.</div>
-   <button id="cache-btn" class="sett-btn" style="margin-top:8px" onclick="preCacheImages()">&#11015;&#65039; Todas las im&aacute;genes (~25-30 MB)</button>
-   <button id="cache-vid-btn" class="sett-btn" style="margin-top:8px" onclick="preCacheVideos()">&#127916; Los 56 v&iacute;deos (pesado, solo con wifi)</button>
+   <button id="cache-btn" class="sett-btn" style="margin-top:8px" onclick="preCacheImages()">&#11015;&#65039; Guardar todas las im&aacute;genes (usa wifi)</button>
+   <button id="cache-vid-btn" class="sett-btn" style="margin-top:8px" onclick="preCacheVideos()">&#127916; Los 58 v&iacute;deos (pesado, solo con wifi)</button>
    <button class="sett-btn" style="margin-top:8px" onclick="abrirImportador()">&#128241; Importar la carpeta del tel&eacute;fono (sin descargar nada)</button>
    <input id="imp-dir" type="file" webkitdirectory directory multiple accept="image/*,video/mp4" style="display:none" onchange="importarCarpeta(this)">
    <div id="cache-info" class="sett-sub" style="margin-top:6px"></div>
@@ -737,6 +738,7 @@ window.onerror = function(msg, src, line, col, err) {
 <script src="data-lex.js"></script>
 <script src="data-cifras.js"></script>
 <script src="data-verif.js"></script>
+<script src="data-img.js"></script>
 <script src="data-traps.js"></script>
 <script src="data-pts3.js"></script>
 <script src="data-multi.js"></script>

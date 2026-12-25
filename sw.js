@@ -10,7 +10,7 @@
 //   - Imágenes/videos → Cache First con fallback offline
 // ═══════════════════════════════════════════════════════════════════
 
-var BUILD_ID = '2026-12-25T20-00';   // se regenera automáticamente en cada build
+var BUILD_ID = '2026-12-25T22-00';   // se regenera automáticamente en cada build
 var CACHE_STATIC = 'avtoizpit-static-' + BUILD_ID;
 var CACHE_IMG    = 'avtoizpit-img';   // las imágenes no cambian, no necesitan versión
 
@@ -36,6 +36,7 @@ var STATIC_FILES = [
   './data-vocab.js',
   './data-verif.js',
   './data-cifras.js',
+  './data-img.js',
 ];
 
 // Extensiones que SIEMPRE deben ir Network First (código/datos que cambian)
@@ -142,6 +143,24 @@ self.addEventListener('fetch', function(e) {
     return;
   }
 
+  // ── Imágenes propias (img/ y vidjpg/) ──────────────────────────
+  // Van en CACHE_IMG, que NO se borra al publicar una versión nueva:
+  // antes iban con el código y cada actualización obligaba a bajarlas.
+  if (url.indexOf(self.location.origin) === 0 && /\/(img|vidjpg)\/[^\/]+\.(png|jpe?g)$/i.test(url.split('?')[0])) {
+    e.respondWith(
+      caches.open(CACHE_IMG).then(function(cache) {
+        return cache.match(e.request.url).then(function(cached) {
+          if (cached) return cached;
+          return fetch(e.request).then(function(r) {
+            if (r && r.ok) cache.put(e.request.url, r.clone());
+            return r;
+          }).catch(function() { return new Response('', {status: 503}); });
+        });
+      })
+    );
+    return;
+  }
+
   // ── Archivos estáticos de la app (JS/HTML/JSON) ───────────────────
   // NETWORK FIRST: siempre intenta traer la versión más reciente del
   // servidor. Si lo consigue, actualiza el cache y lo sirve.
@@ -192,17 +211,20 @@ self.addEventListener('fetch', function(e) {
 self.addEventListener('message', function(e) {
   if (e.data && e.data.type === 'CACHE_IMAGES') {
     var urls = e.data.urls || [];
-    caches.open(CACHE_IMG).then(function(cache) {
-      var batch = 0;
+    e.waitUntil(caches.open(CACHE_IMG).then(function(cache) {
+      // Seis a la vez, sin repetir las guardadas y contando solo las que
+      // de verdad se han guardado.
+      var pos = 0, bien = 0;
       function next() {
-        if (batch >= urls.length) {
-          e.ports[0] && e.ports[0].postMessage({done:true, cached:batch});
-          return;
-        }
-        cache.add(urls[batch++]).then(next).catch(function(){next();});
+        if (pos >= urls.length) return Promise.resolve();
+        var u = urls[pos++];
+        return cache.match(u).then(function(c) { return c ? null : cache.add(u); })
+          .then(function() { bien++; }).catch(function() {}).then(next);
       }
-      next();
-    });
+      return Promise.all([1,2,3,4,5,6].map(next)).then(function() {
+        e.ports[0] && e.ports[0].postMessage({done:true, cached:bien});
+      });
+    }));
   }
 
   if (e.data && e.data.type === 'CLEAR_IMG_CACHE') {
