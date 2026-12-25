@@ -10,7 +10,7 @@
 //   - Imágenes/videos → Cache First con fallback offline
 // ═══════════════════════════════════════════════════════════════════
 
-var BUILD_ID = '2026-09-06T13-00';   // se regenera automáticamente en cada build
+var BUILD_ID = '2026-12-25T14-30';   // se regenera automáticamente en cada build
 var CACHE_STATIC = 'avtoizpit-static-' + BUILD_ID;
 var CACHE_IMG    = 'avtoizpit-img';   // las imágenes no cambian, no necesitan versión
 
@@ -34,6 +34,8 @@ var STATIC_FILES = [
   './data-vids.js',
   './data-glos.js',
   './data-vocab.js',
+  './data-verif.js',
+  './data-cifras.js',
 ];
 
 // Extensiones que SIEMPRE deben ir Network First (código/datos que cambian)

@@ -339,6 +339,30 @@ function buildAll() {
     ALL.length + ' preg \u2022 4 agentes \u2022 Simulacro Real \u2022 TTS bulgaro';
 }
 
+// Las explicaciones de respuestas con imagen citan las opciones por su
+// orden en el banco («1)», «la segunda»), pero en pantalla salen
+// barajadas. Se guarda ese número en la propia opción, que sobrevive al
+// barajado, y se enseña al corregir. Se hace al cargar y no en buildAll():
+// index.html tiene su propia copia de esa función y es la que se ejecuta.
+[].concat(RANKED, TRAPS, PTS3, MULTI, MREST, VIDS).forEach(function(q) {
+  if (q && q.a && q.a.some(function(a){ return a.i; }))
+    q.a.forEach(function(a, k){ a.num = k + 1; });
+});
+
+// Número de la opción tal como la cita la explicación (solo imágenes).
+function numExp(a) {
+  return (a && a.num) ? '<div class="num-exp" style="font-size:0.72rem;font-weight:700;'+
+    'color:var(--acc);margin-top:4px">N.º '+a.num+' en la explicación</div>' : '';
+}
+// Lee en voz alta la explicación de una pregunta. Recibe el id y no el
+// texto: metido dentro de un onclick, un texto con saltos de línea o
+// comillas rompe el JavaScript y el botón no hacía nada.
+function leerExp(id) {
+  var q = ALL_MAP[id];
+  if (q && q.explain) TTS.speakES(q.explain);
+}
+window.leerExp = leerExp;
+
 // ── UI ────────────────────────────────────────
 // ── Pila de pantallas para el boton ATRAS del movil ──────────────
 // Antes cada show() dejaba el historial del navegador intacto, asi que el
@@ -2099,6 +2123,10 @@ function confA() {
       if(cc&&cs) btns[i].classList.add('ok');
       else if(!cc&&cs) btns[i].classList.add('bad');
       else if(cc&&!cs) btns[i].classList.add('miss');
+      if (esVerificada(q)) {
+        var _at = btns[i].querySelector('.at');
+        if (_at) _at.insertAdjacentHTML('beforeend', numExp((q.a||[])[i]));
+      }
     } else {
       btns[i].classList.add('sel'); // solo marca seleccionada, sin revelar
     }
@@ -2157,7 +2185,7 @@ function confA() {
         ? '<div class="exp-b">'+(q.explain||(isOK?'Bien hecho!':'Repasa esta pregunta.'))+'</div>'
         : _avisoSinRevisar())+
       (esVerificada(q) && q.explain
-        ? '<button class="btn-speak-es" onclick="speakES(\''+esc(q.explain||'')+'\')">🔊 Escuchar</button>' : '');
+        ? '<button class="btn-speak-es" onclick="leerExp('+q.id+')">🔊 Escuchar</button>' : '');
     // PAUSA DE RECUPERACION: 3s para que intentes explicartelo tu antes de leerlo.
     // Recordar por que se falla consolida mucho mas que leer la respuesta.
     // Se salta en examenes y con el modo velocidad; se desactiva en Ajustes.
@@ -2425,10 +2453,11 @@ function openReview(){
       if(!isSel&&!isCorr) return;
       var cls=isCorr?'ok':'bad';
       var lbl=isCorr&&isSel?'✅':isCorr&&!isSel?'⚠️ (correcta)':'❌ (error)';
-      html += '<div class="rev-a '+cls+'">'+lbl+' '+'ABCD'[ai]+'. '+esc(a.t||'')+(a.es?'<br><small>'+esc(a.es)+'</small>':'')+'</div>';
+      html += '<div class="rev-a '+cls+'">'+lbl+' '+'ABCD'[ai]+'. '+esc(a.t||'')+(a.es?'<br><small>'+esc(a.es)+'</small>':'')+
+        (a.i?imgTag(a.i,'max-width:160px;max-height:110px;display:block;margin-top:4px','')+numExp(a):'')+'</div>';
     });
     if (entry.q.explain && esVerificada(entry.q)) html += '<div class="rev-exp">'+esc(entry.q.explain)+
-      '<button class="btn-speak-es" onclick="TTS.speakES(\''+esc(entry.q.explain||'')+'\')">🔊</button></div>';
+      '<button class="btn-speak-es" onclick="leerExp('+entry.q.id+')">🔊</button></div>';
     // Preg lenta: sugerir práctica
     if (t>40 && entry.q.fase<=2) {
       html += '<div style="font-size:0.62rem;color:var(--acc);margin-top:4px">⚡ Esta preg de F'+entry.q.fase+' debería salir en <15s — practica hasta reconocimiento inmediato</div>';
