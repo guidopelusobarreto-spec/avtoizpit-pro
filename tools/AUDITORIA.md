@@ -23,5 +23,6 @@ Se repite con `node tools/auditoria.js`. Aquí se apunta TODO lo que falta, aunq
 9. **Archivos que ya no usa la app:** data-mrest.js (1,4 MB) e icon512.png.
 
 ## No comprobado en esta auditoría
-- Léxico (data-lex.js), glosario, vocabulario y cifras: solo que las palabras sigan en el banco, no su traducción.
+- **Glosario (data-glos.js): revisar entero.** En la 5.7 se corrigieron «спиране», «престой» y «паркиране», que estaban mal definidos por minutos. Puede haber más.
+- Léxico (data-lex.js), vocabulario y cifras: solo que las palabras sigan en el banco, no su traducción.
 - Que el plan del Profesor sea el mejor posible.
