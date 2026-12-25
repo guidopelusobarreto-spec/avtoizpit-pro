@@ -152,12 +152,15 @@ var AGENTS = (function() {
     }
 
     var b = p.bloque;
+    var foco = cadena().focos[0];
+    var debil = foco && b.id !== 'familia'
+      ? '<br><span style="color:var(--fg3)">🔎 Tu punto flojo: ' + fraseFoco(foco) + '</span>' : '';
     var aviso = '';
     if (m.regression)          aviso = '📉 Bajada en las últimas sesiones, lo tengo en cuenta. ';
     else if (m.hotStreak >= 5) aviso = '🔥 ' + m.hotStreak + ' seguidas. ';
 
     var msg = aviso + saludo + '! <b>Paso ' + p.paso + ' de ' + p.total + ': ' + b.t + '.</b> ' +
-      (b.detalle ? b.detalle + '. ' : '') + _recorta(b.porque, 200);
+      (b.detalle ? b.detalle + '. ' : '') + _recorta(b.porque, 200) + debil;
 
     onResult({
       msg: msg,
@@ -313,6 +316,106 @@ var AGENTS = (function() {
     return getFamilias().filter(function(f){ return f.id === id; })[0] || null;
   }
 
+  // ═══════════════════════════════════════════════════════════════
+  // CADENA: Detector → Predictor → Adaptador → Coach
+  // ═══════════════════════════════════════════════════════════════
+  // Cada agente trabaja con lo que le entrega el anterior. Tus respuestas
+  // de la sesión vuelven a entrar por el Detector y el ciclo se repite.
+  //   Detector  : en qué tipos de pregunta flojeas y por qué
+  //   Predictor : cuántos puntos por examen te cuesta cada uno
+  //   Adaptador : la sesión que más puntos recupera
+  //   Coach     : lo mete en el plan de hoy y te lo dice
+
+  var CAUSAS = {
+    falsa:  'crees que la sabes y eliges otra',
+    fallo:  'fallas la regla',
+    suerte: 'aciertas adivinando',
+    duda:   'aciertas con dudas',
+    lenta:  'aciertas, pero tardas demasiado',
+    fresca: 'recién corregida, falta confirmarla'
+  };
+  var PESO_SENAL = { falsa:3, fallo:2, suerte:2, duda:1, lenta:1, fresca:1 };
+
+  function _senal(id) {
+    var r = (BRAIN.get().seen || {})[id];
+    if (!r || BRAIN.isDominated(id)) return null;
+    // Un solo acierto después de fallar no basta: puede ser memoria de hace un minuto.
+    if (r.sn === 'bien') return (r.w || 0) > 0 && (r.streak || 0) < 2 ? 'fresca' : null;
+    if (r.sn) return r.sn;
+    return (r.streak || 0) === 0 && (r.w || 0) > 0 ? 'fallo' : null;  // historial anterior a la 6.7
+  }
+
+  // 1. DETECTOR. Hace falta más de un tropiezo: uno solo puede ser despiste.
+  function detector() {
+    return getFamilias().map(function(f) {
+      var n = {}, ids = [], peso = 0;
+      f.ids.forEach(function(id) {
+        var s = _senal(id); if (!s) return;
+        n[s] = (n[s] || 0) + 1; peso += PESO_SENAL[s]; ids.push(id);
+      });
+      if (ids.length < 2 || peso < 3) return null;
+      var causa = Object.keys(n).sort(function(a, b) {
+        return n[b]*PESO_SENAL[b] - n[a]*PESO_SENAL[a]; })[0];
+      return { fam: f, ids: ids, n: n, causa: causa, porque: CAUSAS[causa] };
+    }).filter(Boolean);
+  }
+
+  // Puntos que vale de media una pregunta en un examen. La frecuencia sale de
+  // los 200 exámenes medidos; a las que no salieron se les da un mínimo. Todo
+  // se escala para que el banco entero sume 97.
+  var _K = null;
+  function _peso(q) { return (BRAIN.getFreq(q.id) / 200 + 0.01) * (q.p || 1); }
+  function _valor(q) {
+    if (!_K) _K = 97 / ALL.reduce(function(a, x){ return a + _peso(x); }, 0);
+    return _K * _peso(q);
+  }
+
+  // 2. PREDICTOR. Puntos por examen que se pierden hoy en cada foco. En las
+  // que no has visto usa tu acierto en esa misma familia.
+  function predictor(focos) {
+    focos.forEach(function(x) {
+      var f = x.fam, base = ((f.acierto || 0) / 100 * f.vistas + 1) / (f.vistas + 2);
+      x.riesgo = 0;
+      f.ids.forEach(function(id) {
+        var q = ALL_MAP[id]; if (!q) return;
+        var p = BRAIN.get().seen[id] ? BRAIN.pAcierto(id) : base;
+        x.riesgo += _valor(q) * Math.max(0, 0.97 - p);
+      });
+      x.riesgo = Math.round(x.riesgo * 10) / 10;
+    });
+    return focos.sort(function(a, b){ return b.riesgo - a.riesgo; });
+  }
+
+  // 3. ADAPTADOR. Primero tus tropiezos, después preguntas nuevas de la MISMA
+  // regla (si las aciertas, has aprendido la regla y no la foto) y al final
+  // unas pocas del segundo foco.
+  function adaptador(focos) {
+    if (!focos.length) return [];
+    function porValor(ids) {
+      return ids.map(function(id){ return ALL_MAP[id]; }).filter(Boolean)
+        .sort(function(a, b){ return _valor(b) - _valor(a); });
+    }
+    var x = focos[0], seen = BRAIN.get().seen;
+    var nuevas = x.fam.ids.filter(function(id){ return !seen[id]; });
+    return porValor(x.ids).slice(0, 10)
+      .concat(porValor(nuevas).slice(0, 5))
+      .concat(focos[1] ? porValor(focos[1].ids).slice(0, 3) : []);
+  }
+
+  function cadena() {
+    if (typeof ALL === 'undefined' || !ALL.length) return { focos: [], sesion: [] };
+    var focos = predictor(detector());
+    return { focos: focos, sesion: adaptador(focos) };
+  }
+
+  function buildFoco() { return _shA(cadena().sesion); }
+
+  function _puntos(n) { return String(n).replace('.', ',') + (n === 1 ? ' punto' : ' puntos'); }
+
+  function fraseFoco(x) {
+    return '«' + x.fam.t + '»: ' + x.porque + '. Te cuesta unos ' + _puntos(x.riesgo) + ' por examen.';
+  }
+
   // Frase de diagnostico lista para mostrar
   function fraseFamilia(f) {
     if (!f) return '';
@@ -382,7 +485,8 @@ var AGENTS = (function() {
     // Prioridad 1: la familia en la que MAS fallas y cuya regla no has leido.
     // Es el diagnostico mas directo que existe: fallas ahi porque no sabes
     // la regla, no porque te despistes.
-    var debiles = familiasDebiles(2).filter(function(f){ return !f.leida; });
+    var debiles = cadena().focos.map(function(x){ return x.fam; })
+      .filter(function(f){ return !f.leida; });
     if (debiles.length) {
       return _leyDeFamilia(debiles[0], 'fallos');
     }
@@ -620,14 +724,14 @@ var AGENTS = (function() {
         min: Math.max(4, Math.round(lote * 0.5)), fn:"mod('destete')" });
     }
 
-    var debil = familiasDebiles(2)[0];
-    if (debil) {
-      b.push({ prio:5, orden:4, id:'familia', emoji:'🧩', t:'Reforzar: ' + debil.t,
-        detalle: 'fallas ' + debil.falladas + ' de sus ' + debil.total + ' · sesión de ' + Math.min(20, debil.total),
-        porque:'No son fallos sueltos: las ' + debil.total + ' dependen de la misma regla. ' +
-               'Arreglar la regla arregla todas de golpe, y es lo que separa aprobar de ir aprobando.',
-        min: Math.max(4, Math.round(Math.min(20, debil.total) * 0.6)), fn: "mod('fam_" + debil.id + "')",
-        familia: debil.id });
+    // El bloque que sale de la cadena de agentes.
+    var cad = cadena(), foco = cad.focos[0];
+    if (foco) {
+      b.push({ prio:5, orden:4, id:'familia', emoji:'🧩', t:'Reforzar: ' + foco.fam.t,
+        detalle: foco.ids.length + ' tropiezos · sesión de ' + cad.sesion.length,
+        porque: fraseFoco(foco) + ' Primero van tus tropiezos y después preguntas nuevas de la misma regla.',
+        min: Math.max(4, Math.round(cad.sesion.length * 0.6)), fn: "mod('foco')",
+        familia: foco.fam.id });
     }
 
     if (confus > 0) {
@@ -855,6 +959,11 @@ var AGENTS = (function() {
   function buildAdaptive(all, vids) {
     var s = BRAIN.get();
     var now = new Date();
+    // lo que señalan el Detector y el Predictor entra antes
+    var extra = {};
+    cadena().focos.slice(0, 3).forEach(function(x, i){
+      x.ids.forEach(function(id){ extra[id] = 30 - i * 8; });
+    });
 
     var scored = all.map(function(q){
       var r=(s.seen||{})[q.id];
@@ -872,6 +981,7 @@ var AGENTS = (function() {
       // Boost por fase (F1 siempre prioritaria)
       var fase = q.fase||4;
       score += (5-fase)*5;
+      score += extra[q.id] || 0;
 
       return {q, score, sec: +((q.s||'').match(/[0-9]/)||[4])[0]};
     }).sort(function(a,b){return b.score-a.score;});
@@ -1097,6 +1207,7 @@ var AGENTS = (function() {
   return {
     planDia, pasoActual, afirmaciones, buildPrueba, leyDeHoy, proyeccion, etapaA, clavesLex: _clavesLex,
     getFamilias, familiasDebiles, familiaPorId, fraseFamilia,
+    cadena, buildFoco, fraseFoco,
     runCoach, getSRSQueue, buildFase1,
     buildRealExam, buildAdaptive, buildUltimaHora,
     buildFlash, buildVideoCrit, buildCorrectiveFeedback, buildExamFrom,

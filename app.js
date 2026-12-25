@@ -5,7 +5,7 @@ if(typeof MREST==='undefined')var MREST=[];
 
 // Versión visible en Inicio y en Ajustes. Cambiarla en cada publicación,
 // a la vez que BUILD_ID de sw.js.
-var APP_VERSION = '6.6';
+var APP_VERSION = '6.7';
 var APP_FECHA   = '25.12.2026';   // última actualización de la app
 var BANCO_FECHA = '01.12.2026';   // edición del banco oficial
 
@@ -543,6 +543,7 @@ function startSet(i) {
     qs:BRAIN.shA(RANKED.slice(i*45,(i+1)*45)), si:i, explain:true, exam:false, timed:false});
 }
 
+var _FOCO = null;   // foco en curso, para comparar al terminar
 // ── MODOS ─────────────────────────────────────
 function mod(m) {
   var qs, title, sub, explain=true, exam=false, timed=false, timeLimit=0, dryRun=false;
@@ -587,6 +588,14 @@ function mod(m) {
     sub = qs.length + ' preg de la misma regla · dominas ' + _fam.dominadas + '/' + _fam.total;
     explain = true;
   } else
+  if (m === 'foco') {
+    var _cad = AGENTS.cadena();
+    if (!_cad.focos.length) { toast('Todavía no hay un punto flojo claro. Sigue estudiando.'); return; }
+    qs = AGENTS.buildFoco();
+    title = 'Reforzar: ' + _cad.focos[0].fam.t;
+    sub = qs.length + ' preg · tus tropiezos y nuevas de la misma regla';
+    _FOCO = { id: _cad.focos[0].fam.id, antes: _cad.focos[0].riesgo };
+  } else
   if (m === 'confus') {
     title='Confusiones'; sub='las que fallas siempre igual'; explain=true;
     var _ids={}; BRAIN.getConfusiones(2).forEach(function(x){_ids[x.id]=1;});
@@ -599,7 +608,7 @@ function mod(m) {
     title = 'Plan SRS'; sub = qs.length + ' preg SRS inteligente';
   } else if (m === 'adaptive') {
     qs = BRAIN.interleave(AGENTS.buildAdaptive(ALL, VIDS));
-    title = 'Examen Adaptativo'; sub = '4 agentes coordinados'; explain=false; exam=true;
+    title = 'Examen Adaptativo'; sub = 'empieza por tus puntos flojos'; explain=false; exam=true;
   } else if (m === 'exam') {
     qs = AGENTS.buildExamFrom(ALL, VIDS);
     title = 'Simulacro Oficial'; sub = '45 preg \u2022 30 min de entrenamiento';
@@ -1090,9 +1099,12 @@ function renderQ() {
   // Confidence selector
   var cr=document.createElement('div'); cr.id='conf-row'; cr.className='conf-row';
   cr.innerHTML='<button class="conf-btn" id="cb-s" onclick="setConf(\'sure\')">\u2705 Seguro</button>'+
-    '<button class="conf-btn" id="cb-u" onclick="setConf(\'unsure\')">\u26A0 Inseguro</button>'+
-    '<button class="conf-btn" id="cb-d" onclick="setConf(\'doubt\')">\u274C Dificil</button>';
-  body.appendChild(cr);
+    '<button class="conf-btn" id="cb-u" onclick="setConf(\'unsure\')">\uD83E\uDD14 Dudo</button>'+
+    '<button class="conf-btn" id="cb-d" onclick="setConf(\'doubt\')">\uD83C\uDFB2 Adivino</button>';
+  var ct=document.createElement('div'); ct.id='conf-tit';
+  ct.style.cssText='font-size:0.68rem;color:var(--fg3);margin:2px 0 5px';
+  ct.textContent='\u00BFCu\u00E1nto te f\u00EDas de tu respuesta? (opcional)';
+  body.appendChild(ct); body.appendChild(cr);
 
   // Explanation (hidden until confirmed)
   var ex=document.createElement('div'); ex.id='expbox'; ex.className='exp-box'; body.appendChild(ex);
@@ -2161,6 +2173,8 @@ function openConfusiones() {
 window.openConfusiones = openConfusiones;
 
 function setConf(c) {
+  if (S.done) return;                       // ya corregida: no cambia nada
+  if (S.confidence===c) c=null;             // tocar otra vez lo desmarca
   S.confidence=c;
   document.getElementById('cb-s').className='conf-btn'+(c==='sure'?' c-s':'');
   document.getElementById('cb-u').className='conf-btn'+(c==='unsure'?' c-u':'');
@@ -2184,6 +2198,15 @@ function selA(i) {
     else{S.sel.push(i);if(btns[i])btns[i].classList.add('sel');}
   }
   document.getElementById('btn-ok').disabled = S.sel.length===0;
+}
+
+// Qué significa el cruce entre lo que creías y lo que pasó.
+function _avisoSeguridad(ok, c) {
+  var t = (!ok && c==='sure')  ? ['#ef4444','\uD83D\uDEA8 Estabas seguro y era otra. Es el fallo m\u00E1s caro: en el examen no la revisar\u00EDas. Vuelve ma\u00F1ana.']
+        : (ok && c==='doubt')  ? ['#eab308','\uD83C\uDFB2 Acertada, pero adivinando: no cuenta como aprendida y vuelve ma\u00F1ana.']
+        : (ok && c==='unsure') ? ['#eab308','\uD83E\uDD14 Acertada con dudas. Lee por qu\u00E9: volver\u00E1 antes que las seguras.']
+        : null;
+  return t ? '<div class="exp-b" id="av-seg" style="color:'+t[0]+';font-weight:700;margin-bottom:6px">'+t[1]+'</div>' : '';
 }
 
 function confA() {
@@ -2246,11 +2269,13 @@ function confA() {
       }
     } catch(e) {}
     if (_repes >= 1) {
-      _avisoConf = '<div class="exp-b" style="color:#f97316;font-weight:700;margin-bottom:6px">' +
+      _avisoConf += '<div class="exp-b" style="color:#f97316;font-weight:700;margin-bottom:6px">' +
         '\u26A0\uFE0F Es la ' + (_repes+1) + '\u00AA vez que eliges esta misma opci\u00F3n. ' +
         'No es despiste: hay algo que est\u00E1s entendiendo al rev\u00E9s.</div>';
     }
   }
+
+  _avisoConf = _avisoSeguridad(isOK, S.confidence) + _avisoConf;
 
   var ex=document.getElementById('expbox');
   if (S.dryRun) {
@@ -2336,11 +2361,20 @@ function endS() {
   try { BRAIN.fotoDelDia(ALL); } catch(e) {}
   // marcar el bloque del plan de hoy como hecho
   try {
-    var _mapa = {srs:'srs', confus:'confus', errors:'errores', quick:'velocidad', prueba:'prueba', pares:'pares', destete:'destete'};
+    var _mapa = {srs:'srs', confus:'confus', errors:'errores', quick:'velocidad', prueba:'prueba', pares:'pares', destete:'destete', foco:'familia'};
     if (String(S.mode).indexOf('fam_') === 0) _mapa[S.mode] = 'familia';
     var _b = _mapa[S.mode] || (String(S.mode).indexOf('fase')===0 ? 'nuevas' : null);
     if (_b) BRAIN.marcarBloque(_b);
   } catch(e) {}
+  if (S.mode === 'foco' && _FOCO) {
+    try {
+      var _q = AGENTS.cadena().focos.filter(function(x){ return x.fam.id === _FOCO.id; })[0];
+      var _c = function(n){ return String(n).replace('.', ','); };
+      toast(_q ? 'En riesgo por examen: antes ' + _c(_FOCO.antes) + ', ahora ' + _c(_q.riesgo) + ' puntos'
+               : 'Este tipo ya no es un punto flojo');
+    } catch(e) {}
+    _FOCO = null;
+  }
   // la prueba patron se guarda como medida semanal
   if (S.mode === 'prueba') {
     try {
@@ -2629,6 +2663,19 @@ function openAnalytics(){
     });
     html+='</div></div>';
   }
+  var fo=AGENTS.cadena().focos.slice(0,3), cb=BRAIN.getCalib();
+  if(fo.length){
+    html+='<div class="an-sec"><div class="an-t">Tus puntos flojos</div>';
+    fo.forEach(function(x){ html+='<div class="ins w"><div class="ins-b">'+esc(AGENTS.fraseFoco(x))+'</div></div>'; });
+    html+='<button class="cbtn" onclick="mod(\'foco\')">🧩 Reforzar el primero</button></div>';
+  }
+  html+='<div class="an-sec"><div class="an-t">¿Puedes fiarte de tu seguridad?</div>';
+  [['sure','✅ Seguro'],['unsure','🤔 Dudo'],['doubt','🎲 Adivino']].forEach(function(k){
+    var x=cb[k[0]];
+    html+='<div class="ins '+(k[0]==='sure'&&x.pct!==null?(x.pct>=95?'g':x.pct>=85?'w':'b'):'i')+'"><div class="ins-b">'+k[1]+': '+
+      (x.pct===null?'faltan datos ('+x.n+' de 5 respuestas)':'aciertas el '+x.pct+'% ('+x.ok+' de '+x.n+')')+'</div></div>';
+  });
+  html+='</div>';
   html+='<div class="an-sec"><div class="an-t">Insights</div>';
   (a.insights||[]).forEach(function(ins){
     html+='<div class="ins '+ins.c+'"><div class="ins-t">'+ins.t+'</div><div class="ins-b">'+ins.b+'</div></div>';

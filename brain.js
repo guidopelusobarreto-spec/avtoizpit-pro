@@ -183,7 +183,24 @@ var BRAIN = (function() {
 
     var freqBoost = getFreq(id) >= 30 ? 0 : getFreq(id) >= 15 ? 1 : 2;
     var iv = 1;
-    if (ok) {
+    // CONFIANZA × RESULTADO. La señal dice qué clase de saber hay detrás:
+    //   falsa = seguro y fallada    suerte = adivinada y acertada
+    //   duda  = dudosa y acertada   lenta  = acertada tarde
+    r.sn = !ok ? (confidence==='sure' ? 'falsa' : 'fallo')
+         : confidence==='doubt'  ? 'suerte'
+         : confidence==='unsure' ? 'duda'
+         : timeSpentSec > DOM_SEG ? 'lenta' : 'bien';
+    if (confidence) {
+      if (!STATE.calib) STATE.calib = {};
+      var _cb = STATE.calib[confidence] || (STATE.calib[confidence] = {ok:0, n:0});
+      _cb.n++; if (ok) _cb.ok++;
+    }
+    if (ok && confidence === 'doubt') {
+      // Adivinar no es saber: ni suma racha ni cuenta como día de acierto.
+      r.c++; r.streak = 0;
+      STATE.hotStreak = (STATE.hotStreak||0)+1;
+      iv = 1;
+    } else if (ok) {
       r.c++; r.streak = (r.streak||0)+1;
       // dias DISTINTOS con acierto: es lo que hace que el dominio sea espaciado
       if (r.lastOkDay !== td) { r.cd = (r.cd||0)+1; r.lastOkDay = td; }
@@ -195,7 +212,12 @@ var BRAIN = (function() {
       } else if (confidence==='unsure') {
         iv = r.streak>=2 ? Math.max(1,7-freqBoost) : Math.max(1,3-freqBoost);
       } else {
-        iv = Math.max(1,3-freqBoost);
+        // Sin marcar nada: el espaciado crece con la racha, más prudente que
+        // con «seguro». Antes volvía siempre a los 3 días.
+        iv = Math.max(1, (r.streak>=4 ? 14 : r.streak>=3 ? 10 : r.streak>=2 ? 5 : 3) - freqBoost);
+        // Una duda antigua no puede bloquear el dominio para siempre: dos
+        // aciertos seguidos y a tiempo, sin volver a dudar, la borran.
+        if (r.streak >= 2 && r.sn === 'bien') delete STATE.conf[id];
       }
     } else {
       r.w++; r.streak=0;
@@ -490,9 +512,22 @@ var BRAIN = (function() {
     if (!r) return baseAcierto();
     if (_dominada(r, STATE.conf[id])) return 0.97;
     var st = r.streak || 0;
+    if (r.sn === 'suerte') return 0.50;
+    if (r.sn === 'duda')   return 0.70;
     if (st >= 2) return 0.90;
     if (st === 1) return 0.78;
     return 0.42;                            // vista y fallada la ultima vez
+  }
+
+  // ¿Aciertas cuando dices que estás seguro? Con menos de 5 respuestas no se
+  // puede decir nada, y se dice así.
+  function getCalib() {
+    var c = STATE.calib || {}, out = {};
+    ['sure','unsure','doubt'].forEach(function(k) {
+      var x = c[k] || {ok:0, n:0};
+      out[k] = { n: x.n, ok: x.ok, pct: x.n >= 5 ? Math.round(x.ok / x.n * 100) : null };
+    });
+    return out;
   }
 
   function getSkillEstimate(all) {
@@ -933,6 +968,7 @@ var BRAIN = (function() {
     var r = STATE.seen[id];
 
     s += err * 4;                                   // fallar pesa mucho
+    if (r && r.sn === 'falsa') s += 10;             // creía saberla y no
     if (conf === 'doubt')  s += 10;                 // marcada dificil
     else if (conf === 'unsure') s += 7;             // insegura
     if (_hasUnknownVocab(q)) s += 5;                // vocabulario que no sabe
@@ -1043,7 +1079,7 @@ var BRAIN = (function() {
     isDominated, countDominated, resetProgress,
     getDiario, setMeta,
     recordWrongChoice, getConfusiones, vecesElegidaMal,
-    getSkillEstimate, baseAcierto, pAcierto,
+    getSkillEstimate, baseAcierto, pAcierto, getCalib,
     semanaDeEstudio, recordCheckpoint, getCheckpoints, tocaCheckpoint,
     marcarBloque, bloquesHechos,
     marcarLeyLeida, leyLeida, diasDesdeLey,
