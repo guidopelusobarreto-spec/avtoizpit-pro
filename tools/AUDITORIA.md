@@ -14,7 +14,7 @@ Se repite con `node tools/auditoria.js`. Aquí se apunta TODO lo que falta, aunq
 - Glosario, vocabulario y léxico: revisados enteros en la 5.8.
 
 ## Falta
-1. **Leer a mano 719 preguntas** (721 ya leídas de 1440). Llevan imagen o vídeo y hay que verlo antes de escribir. Hojas de imágenes: tools/hoja.py. Siguiente: 3 puntos, desde la 5892 (288 con imagen y 44 vídeos); después, 2 puntos y 1 punto.
+1. **Leer a mano 575 preguntas** (865 ya leídas de 1440). Llevan imagen o vídeo y hay que verlo antes de escribir. Hojas de imágenes: tools/hoja.py. Siguiente: 3 puntos, desde la 6449 (148 con imagen y 44 vídeos); después, 2 puntos y 1 punto.
 2. **Explicaciones sin «EN BÚLGARO»:** HECHO en la 5.8 (0 pendientes). En 765 preguntas las palabras las eligió tools/bulgaro.py con un diccionario escrito a mano (tools/dic_bg.txt); al leer cada una, mejorarlas si hace falta.
 3. **Vídeos:** 58 se piden a avtoizpit.com. Sin conexión se ve el fotograma, no el vídeo.
 4. **Leyes con cifras del banco antiguo:** HECHO en la 5.7 (tools/medir.py). «Dónde están los puntos» sale de 200 exámenes, no del banco, y no se ha vuelto a medir.
