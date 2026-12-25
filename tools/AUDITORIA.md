@@ -1,4 +1,4 @@
-# Auditoría del proyecto — Авто Изпит PRO (2026-12-25, versión 6.4)
+# Auditoría del proyecto — Авто Изпит PRO (2026-12-25, versión 6.4.1)
 
 Se repite con `node tools/auditoria.js`. Aquí se apunta TODO lo que falta, aunque nadie lo haya pedido. Actualizar en cada sesión.
 
@@ -21,7 +21,7 @@ Se repite con `node tools/auditoria.js`. Aquí se apunta TODO lo que falta, aunq
 5. **Leyes antiguas:** los 21 temas primeros no se han vuelto a contrastar artículo por artículo con la ley vigente. Los 29 nuevos, sí, donde citan artículo.
 6. **Agentes encadenados** (Coach → Detector → Predictor → Adaptador): no están encadenados de verdad.
 7. **Indicador de confianza:** los botones Seguro, Inseguro y Difícil necesitan revisión.
-8. **Sin probar en el móvil de Guido:** la versión 6.4, la voz, la descarga de imágenes y la renovación de los 8 fotogramas cambiados.
+8. **Sin probar en el móvil de Guido:** la versión 6.4.1, la voz, la descarga de imágenes y la renovación de los 8 fotogramas cambiados.
 9. **Leyes (data-leyes.js):** 92 tildes corregidas en la 6.0 (tools/tildes_leyes.py); puede quedar alguna suelta. Falta comprobar con su imagen lo que dice cada caso de sus preguntas.
 10. **Archivos que ya no usa la app:** data-mrest.js (1,4 MB) e icon512.png.
 
