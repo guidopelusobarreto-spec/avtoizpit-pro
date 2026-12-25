@@ -5,7 +5,7 @@ if(typeof MREST==='undefined')var MREST=[];
 
 // Versión visible en Inicio y en Ajustes. Cambiarla en cada publicación,
 // a la vez que BUILD_ID de sw.js.
-var APP_VERSION = '5.2';
+var APP_VERSION = '5.3';
 var APP_FECHA   = '25.12.2026';   // última actualización de la app
 var BANCO_FECHA = '01.12.2026';   // edición del banco oficial
 
@@ -453,6 +453,14 @@ function uhome() {
   } catch(e) { console.warn('[uhome]', e); }
 }
 // Meta de hoy: cuánto llevas, los últimos siete días y la racha.
+function _diezBoton() {
+  var h = 0, n = 10;
+  try { var e = _diezEstado(); h = e.h.length; n = e.ids.length; } catch (err) { console.warn('[diez]', err); return ''; }
+  var fin = h >= n;
+  return '<button onclick="diezHoy()" style="width:100%;margin-top:10px;padding:11px;border-radius:9px;border:0;font-size:0.8rem;font-weight:800;'+
+    'background:'+(fin?'var(--bg3)':'var(--green)')+';color:'+(fin?'var(--fg2)':'#fff')+'">'+
+    (fin ? '✅ Las 10 de hoy, hechas' : h ? '▶ Seguir con las 10 de hoy ('+h+'/'+n+')' : '▶ Las '+n+' preguntas de hoy')+'</button>';
+}
 function pintarDiario() {
   var c = document.getElementById('diario'); if (!c) return;
   var d = BRAIN.getDiario(), falta = Math.max(0, d.meta - d.hoy);
@@ -465,6 +473,7 @@ function pintarDiario() {
     '<div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:800;color:var(--fg)"><span>🎯 Meta de hoy: '+d.hoy+'/'+d.meta+'</span><span>🔥 '+d.racha+'</span></div>'+
     '<div style="height:9px;background:var(--bg3);border-radius:5px;overflow:hidden;margin:8px 0"><div style="height:100%;width:'+Math.min(100, Math.round(d.hoy/d.meta*100))+'%;background:'+(falta?'var(--acc)':'var(--green)')+'"></div></div>'+
     '<div style="font-size:0.7rem;color:var(--fg2);line-height:1.4">'+frase+'</div>'+
+    _diezBoton()+
     '<div style="display:flex;justify-content:space-between;margin-top:9px">'+d.dias.map(function(x){
       var ok = x.n >= d.meta, algo = x.n > 0;
       return '<div style="text-align:center;font-size:0.6rem;color:var(--fg2)"><div style="width:1.35rem;height:1.35rem;line-height:1.35rem;border-radius:50%;font-weight:700;'+
@@ -754,8 +763,49 @@ function avisoPuerta() {
 }
 window.avisoPuerta = avisoPuerta;
 
+// ── LAS 10 DE HOY ─────────────────────────────────────────────────
+// Diez preguntas al día, siempre con la traducción a la vista, también
+// con el candado de la Etapa A echado. Las diez se eligen una vez al día
+// y no se reponen: el candado sigue valiendo para todo lo demás.
+var _DIEZ_LLAVE = {};
+function _diezEstado() {
+  var hoy = new Date().toDateString(), e = null;
+  try { e = JSON.parse(localStorage.getItem('diez') || 'null'); } catch (err) {}
+  if (e && e.d === hoy && e.ids && e.ids.length) return e;
+  e = {d: hoy, ids: _diezElegir(), h: []};
+  try { localStorage.setItem('diez', JSON.stringify(e)); } catch (err) {}
+  return e;
+}
+function _diezElegir() {
+  var ids = [], usa = function(q){ if (q && ids.length < 10 && ids.indexOf(q.id) < 0) ids.push(q.id); };
+  // hasta 4 de repaso: las que ya tocan, primero las falladas
+  var vistas = BRAIN.get().seen, ahora = new Date();
+  ALL.filter(function(q){ return vistas[q.id] && new Date(vistas[q.id].due) <= ahora; })
+    .sort(function(a,b){ return BRAIN.srsScore(b) - BRAIN.srsScore(a); }).slice(0, 4).forEach(usa);
+  // el resto, nuevas: las que más salen y, entre medias, con imagen y sin ella
+  var nueva = function(q){ return q && !vistas[q.id] && esVerificada(q); };
+  AGENTS.IDS_FASE1.map(function(i){ return ALL_MAP[i]; }).filter(nueva).slice(0, 4).forEach(usa);
+  var orden = RANKED.concat(ALL).map(function(q){ return ALL_MAP[q.id]; }).filter(nueva);
+  var con = orden.filter(function(q){ return q.i || q.v; }), sin = orden.filter(function(q){ return !q.i && !q.v; });
+  for (var k = 0; ids.length < 10 && (k < con.length || k < sin.length); k++) { usa(sin[k]); usa(con[k]); }
+  return ids;
+}
+function _diezHecha(id) {
+  var e = _diezEstado();
+  if (e.ids.indexOf(id) >= 0 && e.h.indexOf(id) < 0) e.h.push(id);
+  try { localStorage.setItem('diez', JSON.stringify(e)); } catch (err) {}
+}
+function diezHoy() {
+  var e = _diezEstado();
+  var qs = e.ids.filter(function(i){ return e.h.indexOf(i) < 0 && ALL_MAP[i]; }).map(function(i){ return ALL_MAP[i]; });
+  if (!qs.length) { toast('✅ Ya hiciste las 10 de hoy. Mañana, otras 10.'); return; }
+  begin({mode:'diez', diez:_DIEZ_LLAVE, title:'Las 10 de hoy', sub:'', qs:qs, explain:true, sinFiltro:true});
+}
+window.diezHoy = diezHoy;
+
 function begin(opts) {
-  if (_puertaCerrada()) { avisoPuerta(); return; }
+  // única excepción al candado: las 10 de hoy (ver diezHoy)
+  if (_puertaCerrada() && !(opts && opts.diez === _DIEZ_LLAVE)) { avisoPuerta(); return; }
   if (TIMER) { clearInterval(TIMER); TIMER=null; }
   // BARAJAR SIEMPRE LAS OPCIONES. En el fichero del banco la respuesta
   // correcta está la PRIMERA en 800 de las 881 preguntas de respuesta
@@ -1046,7 +1096,7 @@ function renderQ() {
   // DESTETE: el idioma lo decide la pregunta, no un interruptor global.
   // Nivel 0 -> BG+ES.  Nivel 1 y 2 -> BG, con la traducción a un toque.
   var _niv = 0;
-  try { _niv = BRAIN.nivelIdioma(q.id); } catch(e) {}
+  try { _niv = S.diez ? 0 : BRAIN.nivelIdioma(q.id); } catch(e) {}
   S.nivel = _niv;
   S.pista = false;
   S.showES = (_niv === 0);
@@ -1947,7 +1997,7 @@ function aplicarModoGuiado() {
       try { var eG = AGENTS.etapaA(); if (eG && eG.puerta) falta = eG.puerta.total - eG.puerta.automatizadas; }
       catch (e) {}
       av.innerHTML = '\uD83D\uDD12 <b>Etapa A: primero, aprender a leer.</b> Las preguntas est\u00e1n ' +
-        'cerradas hasta que reconozcas las claves que abren la puerta' +
+        'cerradas (salvo las 10 de hoy) hasta que reconozcas las claves que abren la puerta' +
         (falta ? ' (faltan ' + falta + ')' : '') + '. Mientras tanto: l\u00e9xico y leyes. ' +
         'Este candado no lo levanta el interruptor de Ajustes.';
     } else {
@@ -2170,6 +2220,7 @@ function confA() {
   }
   var _modo = (S.nivel === 0) ? 'es' : (S.pista ? 'pista' : 'bg');
   BRAIN.recordAnswer(q.id,isOK,S.confidence,timeSpent,_modo);
+  if (S.diez) _diezHecha(q.id);
 
   // Guardar QUE opcion elegiste mal, no solo que fallaste
   var _avisoConf = '';
