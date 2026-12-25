@@ -5,7 +5,7 @@ if(typeof MREST==='undefined')var MREST=[];
 
 // Versión visible en Inicio y en Ajustes. Cambiarla en cada publicación,
 // a la vez que BUILD_ID de sw.js.
-var APP_VERSION = '5.4';
+var APP_VERSION = '5.5';
 var APP_FECHA   = '25.12.2026';   // última actualización de la app
 var BANCO_FECHA = '01.12.2026';   // edición del banco oficial
 
@@ -577,7 +577,11 @@ function mod(m) {
   if (typeof m === 'string' && m.indexOf('fam_') === 0) {
     var _fam = AGENTS.familiaPorId(m.slice(4));
     if (!_fam) { toast('Familia no encontrada'); return; }
-    qs = BRAIN.shA(BRAIN.interleave(_fam.ids.map(function(id){ return ALL_MAP[id]; }).filter(Boolean)));
+    // Sesiones de 20 como mucho: primero las falladas, luego las no vistas.
+    var _st = BRAIN.get(), _pf = function(q){
+      return (_st.err[q.id] && !BRAIN.isDominated(q.id)) ? 0 : !_st.seen[q.id] ? 1 : !BRAIN.isDominated(q.id) ? 2 : 3; };
+    qs = BRAIN.shuffle(_fam.ids.map(function(id){ return ALL_MAP[id]; }).filter(Boolean))
+      .sort(function(a,b){ return _pf(a) - _pf(b); }).slice(0, 20);
     if (!qs.length) { toast('Sin preguntas en esta familia'); return; }
     title = 'Familia: ' + _fam.t;
     sub = qs.length + ' preg de la misma regla · dominas ' + _fam.dominadas + '/' + _fam.total;
@@ -2119,7 +2123,8 @@ function openReglas() {
           '<div style="height:100%;width:'+f.pct+'%;background:'+col+'"></div></div>'+
         '<div style="font-size:0.62rem;color:var(--fg3)">'+
           (f.falladas ? '\u2717 fallas '+f.falladas+' de '+f.total : 'sin fallos pendientes')+
-          (f.leida ? ' \u00b7 regla le\u00edda' : ' \u00b7 \ud83d\udcd6 regla sin leer')+'</div>'+
+          (f.leida ? ' \u00b7 ley le\u00edda' : ' \u00b7 \ud83d\udcd6 ley sin leer')+'</div>'+
+        '<div style="font-size:0.66rem;color:var(--fg2);line-height:1.4;margin-top:4px">'+esc(f.regla)+'</div>'+
         '</button>';
     });
     c.innerHTML = h || '<div class="sett-row"><div class="sett-sub">Todav\u00eda no hay datos. '+
@@ -2261,7 +2266,8 @@ function confA() {
         ? '<div class="exp-b">'+(q.explain||(isOK?'Bien hecho!':'Repasa esta pregunta.'))+'</div>'
         : _avisoSinRevisar())+
       (esVerificada(q) && q.explain
-        ? '<button class="btn-speak-es" onclick="leerExp('+q.id+')">🔊 Escuchar</button>' : '');
+        ? '<button class="btn-speak-es" onclick="leerExp('+q.id+')">🔊 Escuchar</button>' : '')+
+      _bloqueTipo(q);
     // PAUSA DE RECUPERACION: 3s para que intentes explicartelo tu antes de leerlo.
     // Recordar por que se falla consolida mucho mas que leer la respuesta.
     // Se salta en examenes y con el modo velocidad; se desactiva en Ajustes.
@@ -2481,6 +2487,40 @@ window._pintarIdioma = _pintarIdioma;
 
 
 // ── REVISION ──────────────────────────────────
+// ── TIPO DE PREGUNTA ──────────────────────────────────────────────
+// Al corregir se enseña a qué tipo pertenece la pregunta y la regla que la
+// resuelve. La ley se abre aquí mismo, sin salir de la sesión.
+function _leyPorId(id) {
+  return LEYES.concat(CASOS).filter(function(l){ return l.id === id; })[0] || null;
+}
+// Parte un texto largo en párrafos de dos frases: en el móvil se lee mejor.
+function _parrafos(txt) {
+  var f = String(txt || '').split(/(?<=[a-záéíóúñ0-9»)]\.) (?=[A-ZÁÉÍÓÚÑ¿«])/), h = '';
+  for (var i = 0; i < f.length; i += 2) h += '<p style="margin:0 0 9px">' + f.slice(i, i + 2).join(' ') + '</p>';
+  return h;
+}
+function _bloqueTipo(q) {
+  var t = (typeof TIPO_DE !== 'undefined') ? TIPO_DE[q.id] : null;
+  if (!t) return '';
+  return '<div style="margin-top:12px;padding:10px 12px;background:var(--bg3);border-radius:9px;border-left:3px solid var(--acc)">'+
+    '<div style="font-size:0.62rem;color:var(--fg3)">TIPO DE PREGUNTA</div>'+
+    '<div style="font-size:0.78rem;font-weight:800;color:var(--fg)">'+esc(t.t)+'</div>'+
+    '<div style="font-size:0.74rem;color:var(--fg2);line-height:1.45;margin-top:3px">'+esc(t.r)+'</div>'+
+    '<button class="btn-speak-es" style="margin-top:8px" onclick="verLeyAqui(\''+t.id+'\')">📖 Ver la ley</button>'+
+    '<div id="ley-aqui" style="display:none"></div></div>';
+}
+function verLeyAqui(idTipo) {
+  var c = document.getElementById('ley-aqui'); if (!c) return;
+  if (c.style.display !== 'none') { c.style.display = 'none'; return; }
+  var t = TIPOS.filter(function(x){ return x.id === idTipo; })[0], L = t && _leyPorId(t.ley);
+  if (!L) return;
+  c.innerHTML = '<div style="font-size:0.74rem;line-height:1.55;color:var(--fg);margin-top:10px">'+
+    '<b>'+esc(L.t)+'</b>'+(L.art ? ' · '+esc(L.art) : '')+'<div style="height:8px"></div>'+_parrafos(esc(L.txt))+(L.txt2 ? _parrafos(esc(L.txt2)) : '')+
+    '<div style="margin-top:8px;color:var(--acc2)"><b>Clave:</b> '+esc(L.cl)+'</div></div>';
+  c.style.display = '';
+}
+window.verLeyAqui = verLeyAqui;
+
 function openReview(){
   var body=document.getElementById('rev-body'); body.innerHTML='';
   if(!EXAM_LOG.length){
@@ -3057,7 +3097,7 @@ function _leyLimpio(s) {
 function leerLey(tipo, i) {
   var L = (tipo === 'casos' ? CASOS : LEYES)[i];
   if (!L) return;
-  var t = L.t + '. ' + (L.art ? L.art + '. ' : '') + L.txt +
+  var t = L.t + '. ' + (L.art ? L.art + '. ' : '') + L.txt + (L.txt2 ? ' ' + L.txt2 : '') +
           (L.im ? ' ' + L.im.map(function(x){ return 'Pregunta ' + x.q + '. ' + x.a; }).join(' ') : '') +
           ' Clave: ' + L.cl;
   _leerCola([_leyLimpio(t)]);
@@ -3069,7 +3109,7 @@ function leerTodo(tipo) {
   // aguanta. Se trocea en fragmentos y se encadenan.
   var trozos = [];
   arr.forEach(function(L) {
-    var t = L.t + '. ' + (L.art ? L.art + '. ' : '') + L.txt +
+    var t = L.t + '. ' + (L.art ? L.art + '. ' : '') + L.txt + (L.txt2 ? ' ' + L.txt2 : '') +
       (L.im ? ' ' + L.im.map(function(x){ return 'Pregunta ' + x.q + '. ' + x.a; }).join(' ') : '') +
       ' Clave: ' + (L.cl || '');
     t = _leyLimpio(t);
@@ -3129,7 +3169,8 @@ function verLeyes(tipo) {
       '<div class="sett-sub" style="margin-bottom:0">' +
       (tipo === 'casos' ? 'Preguntas ' + L.p : L.art) + '</div></div>' +
       '<button class="btn-speak-es" style="flex-shrink:0" onclick="leerLey(\'' + tipo + '\',' + i + ')">\ud83d\udd0a</button></div>' +
-      '<div class="exp-b" style="margin-top:8px">' + L.txt + '</div>' +
+      '<details><summary style="margin-top:8px;padding:6px 0;font-size:0.74rem;font-weight:700;color:var(--acc);cursor:pointer">Leer</summary>' +
+      '<div class="exp-b" style="margin-top:8px">' + _parrafos(L.txt) + (L.txt2 ? _parrafos(L.txt2) : '') + '</div>' +
       '<div class="exp-b" style="margin-top:8px;color:var(--acc2)"><b>Clave:</b> ' + L.cl + '</div>';
     if (L.im) {
       for (var j = 0; j < L.im.length; j++) {
@@ -3149,8 +3190,12 @@ function verLeyes(tipo) {
         '" onclick="leyEstudiada(\'' + L.id + '\')">' +
         (leida ? '\u2705 Estudiada hace ' + d + (d===1?' d\u00eda':' d\u00edas') + ' \u00b7 volver a marcar'
                : '\u2705 Ya la he estudiado') + '</button>';
+      // los tipos de pregunta que resuelve esta ley
+      html += (typeof TIPOS !== 'undefined' ? TIPOS : []).filter(function(t){ return t.ley === L.id; }).map(function(t){
+        return '<button class="sett-btn" style="margin-top:6px;width:100%;background:var(--bg3);color:var(--fg)" onclick="mod(\'fam_' + t.id + '\')">\ud83c\udfaf Practicar: ' + esc(t.t) + ' (' + t.ids.length + ')</button>';
+      }).join('');
     }
-    html += '</div>';
+    html += '</details></div>';
   }
   html += '<div style="height:70px"></div>';
   var body = document.getElementById('leyes-body');
@@ -3174,6 +3219,7 @@ function abrirLey(id) {
   setTimeout(function(){
     var el = document.getElementById((esLey ? 'ley-' : 'caso-') + id);
     if (el) {
+      var dt = el.querySelector('details'); if (dt) dt.open = true;
       el.scrollIntoView({behavior:'smooth', block:'start'});
       el.style.borderColor = 'var(--acc)';
     }

@@ -10,7 +10,7 @@
 //   - Imágenes/videos → Cache First con fallback offline
 // ═══════════════════════════════════════════════════════════════════
 
-var BUILD_ID = '2026-12-25T23-50';   // se regenera automáticamente en cada build
+var BUILD_ID = '2026-12-26T00-30';   // se regenera automáticamente en cada build
 var CACHE_STATIC = 'avtoizpit-static-' + BUILD_ID;
 var CACHE_IMG    = 'avtoizpit-img';   // las imágenes no cambian, no necesitan versión
 
@@ -24,6 +24,8 @@ var STATIC_FILES = [
   './app.js',
   './data-ranked.js',
   './data-leyes.js',
+  './data-leyes2.js',
+  './data-tipos.js',
   './data-lex.js',
   './data-traps.js',
   './data-pts3.js',

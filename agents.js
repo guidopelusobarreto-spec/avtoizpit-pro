@@ -269,10 +269,13 @@ var AGENTS = (function() {
   }
 
   function getFamilias() {
-    if (typeof CASOS === 'undefined' || !CASOS.length) return [];
+    // Desde la 5.5 las familias son los TIPOS (data-tipos.js): cubren las
+    // 1440 preguntas y cada pregunta está en uno solo. Los CASOS quedan
+    // como material de lectura.
+    if (typeof TIPOS === 'undefined' || !TIPOS.length) return [];
     var s = BRAIN.get();
-    return CASOS.map(function(c) {
-      var ids = _idsDeCaso(c);
+    return TIPOS.map(function(c) {
+      var ids = c.ids;
       var dom = 0, fall = 0, vistas = 0, aciertos = 0, intentos = 0;
       ids.forEach(function(id) {
         var r = (s.seen || {})[id];
@@ -285,11 +288,11 @@ var AGENTS = (function() {
         }
       });
       return {
-        id: c.id, t: c.t, art: c.art || '', total: ids.length, ids: ids,
+        id: c.id, t: c.t, art: '', ley: c.ley, regla: c.r, total: ids.length, ids: ids,
         dominadas: dom, falladas: fall, vistas: vistas,
         pct: ids.length ? Math.round(dom / ids.length * 100) : 0,
         acierto: intentos ? Math.round(aciertos / intentos * 100) : null,
-        leida: BRAIN.leyLeida(c.id)
+        leida: BRAIN.leyLeida(c.ley)
       };
     });
   }
@@ -381,11 +384,13 @@ var AGENTS = (function() {
     // la regla, no porque te despistes.
     var debiles = familiasDebiles(2).filter(function(f){ return !f.leida; });
     if (debiles.length) {
-      var c1 = CASOS.filter(function(c){ return c.id === debiles[0].id; })[0];
-      return _conPrincipio({ caso: c1, pendientes: debiles[0].total - debiles[0].dominadas,
-               total: debiles[0].total, motivo: 'fallos', fam: debiles[0] });
+      return _leyDeFamilia(debiles[0], 'fallos');
     }
-    // Prioridad 2: la que cubre mas preguntas sin dominar.
+    // Prioridad 2: el tipo con más preguntas sin dominar cuya ley no has leído.
+    var porTipo = getFamilias().filter(function(f){ return !f.leida && f.dominadas < f.total; })
+      .sort(function(a, b){ return (b.total - b.dominadas) - (a.total - a.dominadas); });
+    if (porTipo.length) return _leyDeFamilia(porTipo[0], 'cobertura');
+    // Prioridad 3: el caso de estudio que cubre más preguntas sin dominar.
     var mejor = null, mejorN = 0;
     CASOS.forEach(function(c) {
       if (BRAIN.leyLeida(c.id)) return;
@@ -405,6 +410,15 @@ var AGENTS = (function() {
     }
     return _conPrincipio({ caso: mejor, pendientes: mejorN, total: _idsDeCaso(mejor).length,
              motivo: 'cobertura' });
+  }
+
+  // La ley de un tipo puede ser un principio (LEYES) o un caso (CASOS).
+  function _leyDeFamilia(f, motivo) {
+    var L = LEYES.filter(function(l){ return l.id === f.ley; })[0];
+    var C = L ? null : CASOS.filter(function(c){ return c.id === f.ley; })[0];
+    var r = { caso: C, pendientes: f.total - f.dominadas, total: f.total, motivo: motivo, fam: f };
+    if (L) { r.ley = L; r.esLey = true; }
+    return r;
   }
 
   // EL PRINCIPIO ANTES QUE EL CASO. Un caso es la aplicación de una ley a
@@ -609,10 +623,10 @@ var AGENTS = (function() {
     var debil = familiasDebiles(2)[0];
     if (debil) {
       b.push({ prio:5, orden:4, id:'familia', emoji:'🧩', t:'Reforzar: ' + debil.t,
-        detalle: 'fallas ' + debil.falladas + ' de sus ' + debil.total + ' preguntas',
+        detalle: 'fallas ' + debil.falladas + ' de sus ' + debil.total + ' · sesión de ' + Math.min(20, debil.total),
         porque:'No son fallos sueltos: las ' + debil.total + ' dependen de la misma regla. ' +
                'Arreglar la regla arregla todas de golpe, y es lo que separa aprobar de ir aprobando.',
-        min: Math.max(4, Math.round(debil.total * 0.6)), fn: "mod('fam_" + debil.id + "')",
+        min: Math.max(4, Math.round(Math.min(20, debil.total) * 0.6)), fn: "mod('fam_" + debil.id + "')",
         familia: debil.id });
     }
 
