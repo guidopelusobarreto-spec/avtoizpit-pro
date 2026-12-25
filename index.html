@@ -659,14 +659,21 @@ window.onerror = function(msg, src, line, col, err) {
     <button class="sett-btn" style="margin-top:0;flex:1" onclick="setupNotifications()">Activar</button>
    </div>
   </div>
+  <!-- Videos del telefono -->
+  <div class="sett-row">
+   <div class="sett-lbl">&#127916; Mis v&iacute;deos</div>
+   <div class="sett-sub">Los v&iacute;deos que ya tienes en Download/avtoizpit_offline/vid. Se los das a la app una vez y despu&eacute;s se ven sin conexi&oacute;n. Ocupan unos 350 MB m&aacute;s, porque se guarda una copia.</div>
+   <button class="sett-btn" style="margin-top:8px;width:100%" onclick="elegirVideos('vid-dir')">&#128194; Elegir la carpeta vid</button>
+   <button class="sett-btn" style="margin-top:8px;width:100%;background:var(--bg3);color:var(--fg)" onclick="elegirVideos('vid-files')">Si no funciona: elegir los archivos</button>
+   <input id="vid-dir" type="file" webkitdirectory multiple style="display:none" onchange="importarVideos(this)">
+   <input id="vid-files" type="file" multiple style="display:none" onchange="importarVideos(this)">
+   <div id="vid-info" class="sett-sub" style="margin-top:8px"></div>
+  </div>
   <!-- Cache offline -->
   <div class="sett-row">
    <div class="sett-lbl">📴 Cache offline</div>
    <div class="sett-sub">Descarga el material dentro del navegador para que la app siga funcionando sin cobertura. Se hace una vez, con wifi. Primero intenta la red y, si no hay, tira de aqu&iacute;.</div>
    <button id="cache-btn" class="sett-btn" style="margin-top:8px" onclick="preCacheImages()">&#11015;&#65039; Guardar todas las im&aacute;genes (usa wifi)</button>
-   <button id="cache-vid-btn" class="sett-btn" style="margin-top:8px" onclick="preCacheVideos()">&#127916; Los 58 v&iacute;deos (pesado, solo con wifi)</button>
-   <button class="sett-btn" style="margin-top:8px" onclick="abrirImportador()">&#128241; Importar la carpeta del tel&eacute;fono (sin descargar nada)</button>
-   <input id="imp-dir" type="file" webkitdirectory directory multiple accept="image/*,video/mp4" style="display:none" onchange="importarCarpeta(this)">
    <div id="cache-info" class="sett-sub" style="margin-top:6px"></div>
    <button class="sett-btn" style="margin-top:8px" onclick="diagnosticoOffline()">&#129514; &iquest;Qu&eacute; permite este tel&eacute;fono?</button>
    <div id="diag-offline" class="sett-sub" style="margin-top:6px"></div>

@@ -5,7 +5,7 @@ if(typeof MREST==='undefined')var MREST=[];
 
 // Versión visible en Inicio y en Ajustes. Cambiarla en cada publicación,
 // a la vez que BUILD_ID de sw.js.
-var APP_VERSION = '6.8';
+var APP_VERSION = '6.9';
 var APP_FECHA   = '25.12.2026';   // última actualización de la app
 var BANCO_FECHA = '01.12.2026';   // edición del banco oficial
 
@@ -98,9 +98,12 @@ function loadVid(el, vidId, rtaUrl, qId) {
   var onlineSrc = VID + vidId + '.mp4';
   var rtaSrc    = rtaUrl || null;
 
-  el.src = onlineSrc;
+  // Primero el vídeo guardado en el teléfono (Ajustes → Mis vídeos).
+  _vidGuardado(vidId).then(function(url){ el.src = url || onlineSrc; });
   el.onerror = function() {
-    if (this.src === onlineSrc && rtaSrc) {
+    if (this.src.indexOf('blob:') === 0) {
+      this.src = onlineSrc;
+    } else if (this.src === onlineSrc && rtaSrc) {
       this.src = rtaSrc;
     } else if (this.src !== localSrc) {
       this.src = localSrc;
@@ -110,6 +113,73 @@ function loadVid(el, vidId, rtaUrl, qId) {
     }
   };
 }
+
+// ── VÍDEOS GUARDADOS EN EL TELÉFONO ───────────────────────────────
+// Una web no puede abrir sola una carpeta del teléfono: hay que dársela con
+// el selector. Se copia una vez a esta caché, que no se borra al actualizar.
+var CACHE_VID = 'avtoizpit-vid', _vidUrl = null;
+function _claveVid(n) { return new URL('vid-guardado/' + n + '.mp4', location.href).href; }
+function _vidGuardado(n) {
+  if (!n || !window.caches) return Promise.resolve(null);
+  return caches.open(CACHE_VID)
+    .then(function(c){ return c.match(_claveVid(n)); })
+    .then(function(r){ return r ? r.blob() : null; })
+    .then(function(b){
+      if (!b) return null;
+      if (_vidUrl) URL.revokeObjectURL(_vidUrl);     // solo uno en memoria
+      return (_vidUrl = URL.createObjectURL(b));
+    }).catch(function(){ return null; });
+}
+function _numsVideo() {
+  var v = {};
+  VIDS.forEach(function(q){ var n = q.v || q.rta_v; if (n) v[n] = 1; });
+  return Object.keys(v).map(Number).sort(function(a,b){ return a - b; });
+}
+// av_5.mp4, video5.mp4, 5.mp4 y «av_5 (1).mp4» son el vídeo 5.
+function _numDeArchivo(nombre) {
+  var m = /^(?:av_|video)?(\d{1,3})(?:\s*\(\d+\))?\.mp4$/i.exec(nombre);
+  return m && _numsVideo().indexOf(+m[1]) >= 0 ? +m[1] : null;
+}
+function estadoVideos(extra) {
+  var info = document.getElementById('vid-info');
+  if (!info || !window.caches) return Promise.resolve(null);
+  return caches.open(CACHE_VID).then(function(c){ return c.keys(); }).then(function(ks){
+    var hay = {}; ks.forEach(function(r){ hay[r.url] = 1; });
+    var nums = _numsVideo(), faltan = nums.filter(function(n){ return !hay[_claveVid(n)]; });
+    var n = nums.length - faltan.length;
+    info.textContent = (faltan.length ? '⚠️ ' : '✅ ') + n + ' de ' + nums.length + ' vídeos guardados en la app.' +
+      (n && faltan.length ? ' Faltan: ' + faltan.map(function(x){ return 'av_' + x; }).join(', ') + '.' : '') + (extra || '');
+    return { n: n, faltan: faltan };
+  });
+}
+function elegirVideos(id) { var i = document.getElementById(id); if (i) { i.value = ''; i.click(); } }
+function importarVideos(inp) {
+  var info = document.getElementById('vid-info');
+  var todos = Array.prototype.slice.call(inp.files || []);
+  var lista = todos.map(function(f){ return { f: f, n: _numDeArchivo(f.name) }; }).filter(function(x){ return x.n; });
+  if (!lista.length) {
+    info.textContent = todos.length
+      ? '⚠️ No reconozco ningún vídeo entre ' + todos.length + ' archivos. El primero se llama «' + todos[0].name + '» y espero nombres como av_5.mp4.'
+      : '⚠️ El teléfono no ha entregado ningún archivo. Prueba con el otro botón.';
+    return Promise.resolve();
+  }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  var fallos = 0, motivo = '';
+  return caches.open(CACHE_VID).then(function(c) {
+    // de uno en uno: son unos 6 MB cada uno
+    return lista.reduce(function(p, x, i) {
+      return p.then(function() {
+        info.textContent = '⏳ Guardando vídeo ' + (i + 1) + ' de ' + lista.length + '… No cierres la app.';
+        return c.put(_claveVid(x.n), new Response(x.f, { headers: { 'Content-Type': 'video/mp4' } }));
+      }).catch(function(e){ fallos++; motivo = e.name; });
+    }, Promise.resolve());
+  }).then(function() {
+    return estadoVideos(fallos ? ' ' + fallos + ' no se pudieron guardar (' + (motivo === 'QuotaExceededError' ? 'falta espacio' : motivo) + ').' : '');
+  });
+}
+window.elegirVideos = elegirVideos;
+window.importarVideos = importarVideos;
+window.estadoVideos = estadoVideos;
 
 function _ponerFotograma(el, qId) {
   if (!el || !el.parentNode || el.parentNode.querySelector('.frm-sust')) return;
@@ -3284,7 +3354,7 @@ function leyEstudiada(id) {
   verLeyes(esLey ? 'leyes' : 'casos');
 }
 window.leyEstudiada = leyEstudiada;
-function openAjustes() { show('s-sett'); actualizarBotonInstalar(); estadoOffline(); }
+function openAjustes() { show('s-sett'); actualizarBotonInstalar(); estadoOffline(); estadoVideos(); }
 window.openAjustes = openAjustes;
 window.openLeyes = openLeyes;
 window.verLeyes  = verLeyes;
