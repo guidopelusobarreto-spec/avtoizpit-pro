@@ -3,6 +3,12 @@ if(typeof MREST==='undefined')var MREST=[];
 // APP.JS — Авто Изпит PRO v2.0
 // ═══════════════════════════════════════════════
 
+// Versión visible en Inicio y en Ajustes. Cambiarla en cada publicación,
+// a la vez que BUILD_ID de sw.js.
+var APP_VERSION = '5.1';
+var APP_FECHA   = '25.12.2026';   // última actualización de la app
+var BANCO_FECHA = '01.12.2026';   // edición del banco oficial
+
 var IMG      = 'https://avtoizpit.com/api/pictures/';
 var VID      = 'https://avtoizpit.com/api/videos/video';
 var IMG_LOC  = 'file:///storage/emulated/0/Download/avtoizpit_offline/img/';

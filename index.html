@@ -263,7 +263,7 @@ window.onerror = function(msg, src, line, col, err) {
 </div>
 <div id="home" class="screen">
  <div class="hdr">
-  <div style="flex:1"><div class="htitle">&#x1F697; &#x0410;&#x0432;&#x0442;&#x043E; &#x0418;&#x0437;&#x043F;&#x0438;&#x0442; PRO</div><div class="hsub" id="hero-sub">Cargando...</div></div>
+  <div style="flex:1"><div class="htitle">&#x1F697; &#x0410;&#x0432;&#x0442;&#x043E; &#x0418;&#x0437;&#x043F;&#x0438;&#x0442; PRO</div><div class="hsub" id="hero-sub">Cargando...</div><div class="hsub" id="hero-ver"></div></div>
   <button onclick="openAjustes()" style="background:none;border:none;font-size:1rem;cursor:pointer;color:#8b949e">&#x2699;&#xFE0F;</button>
  </div>
  <div class="scr">
@@ -704,7 +704,7 @@ window.onerror = function(msg, src, line, col, err) {
   </div>
   <!-- Info -->
   <div class="sett-row" style="font-size:0.6rem;color:#8b949e;line-height:1.8">
-   Авто Изпит PRO v5.0 • 1440 preguntas • 4 agentes<br>
+   <span id="info-ver">Авто Изпит PRO</span><br>
    MREST 100% traducido ES • Superlearning integrado<br>
    Distribución real: 200 tests КАТ analizados
   </div>
@@ -785,6 +785,11 @@ window.onerror = function(msg, src, line, col, err) {
     if (typeof BRAIN !== 'undefined') BRAIN.initFreq(ALL);
     var sub = document.getElementById('hero-sub');
     if (sub) sub.textContent = ALL.length + ' preg • 4 agentes • Simulacro Real • TTS búlgaro';
+    var ver = document.getElementById('hero-ver');
+    if (ver) ver.textContent = 'Versión ' + APP_VERSION + ' • Actualizada el ' + APP_FECHA;
+    var inf = document.getElementById('info-ver');
+    if (inf) inf.textContent = 'Авто Изпит PRO • Versión ' + APP_VERSION + ' • Actualizada el ' + APP_FECHA +
+      ' • Banco oficial del ' + BANCO_FECHA + ' • ' + ALL.length + ' preguntas';
     console.log('[App] Banco cargado:', ALL.length, 'preguntas');
   }
 
