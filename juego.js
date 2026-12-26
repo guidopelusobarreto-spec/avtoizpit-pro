@@ -131,6 +131,7 @@ var JUEGO_UI = (function () {
   // ── Progreso propio: aciertos y fallos de cada escena ──
   function datos() { try { return JSON.parse(localStorage.getItem('juego') || '{}') || {}; } catch (e) { return {}; } }
   function apuntar(id, ok) {
+    if (!id) return;                                  // los sucesos del viaje van con las preguntas
     var d = datos(), r = d[id] || {ok:0, ko:0};
     r[ok ? 'ok' : 'ko']++; r.ult = ok ? 1 : 0; d[id] = r;
     try { localStorage.setItem('juego', JSON.stringify(d)); } catch (e) {}
@@ -226,9 +227,9 @@ var JUEGO_UI = (function () {
 
   function acierto() {
     G.fin = true; pip([[660, 0, 0.12], [880, 0.1, 0.18]]);
-    if (G.res[G.i] === undefined) { G.res[G.i] = true; apuntar(G.e.id, true); }
+    if (G.res[G.i] === undefined) { G.res[G.i] = G.K.acierto ? G.K.acierto(G) : true; apuntar(G.e.id, true); }
     var r = G.K.bien(G), c = $('jg-ok');
-    c.innerHTML = '<b>✅ Bien.</b> ' + esc(r.t) + (r.b ? '<div class="jg-bg">' + esc(r.b) + ' = ' + esc(r.e) + '</div>' : '');
+    c.innerHTML = '<b>' + (G.res[G.i] || !G.K.acierto ? '✅ Bien.' : '➡️') + '</b> ' + esc(r.t) + (r.b ? '<div class="jg-bg">' + esc(r.b) + ' = ' + esc(r.e) + '</div>' : '');
     c.style.display = 'block'; clearTimeout(G.tOk); G.tOk = setTimeout(function () { c.style.display = 'none'; }, 5000);
     pintarCab(); pintarBotones();
   }
@@ -253,6 +254,7 @@ var JUEGO_UI = (function () {
   function final() {
     G.acabado = true; G.pausa = true; $('jg-ok').style.display = 'none'; pintarBotones(true);
     var n = G.res.filter(Boolean).length, N = G.lista.length, q = _ids().length;
+    if (G.viaje !== undefined) { finViaje(n, N); return; }
     if (n === N) pip([[523, 0, 0.15], [659, 0.13, 0.15], [784, 0.26, 0.15], [1047, 0.39, 0.35]]);
     panel('<div class="jg-t">' + (n === N ? '🏆' : '🏁') + ' ' + n + ' de ' + N + ' a la primera</div>' +
       '<div class="jg-p">' + G.res.map(function (r) { return r ? '✅' : '❌'; }).join(' ') + '</div>' +
@@ -261,10 +263,18 @@ var JUEGO_UI = (function () {
       '<button class="jg-b jg-b2" onclick="JUEGO_UI.otra()">🚗 Otra vuelta</button>' +
       '<button class="jg-b jg-b2" onclick="JUEGO_UI.menu()">🗺️ Niveles</button>');
   }
+  function finViaje(n, N) {
+    var a = JUEGO_VIAJE.avance('todo'), b = G.buenas || 0, t = G.total || 0;
+    panel('<div class="jg-t">' + (b === t ? '🏆' : '🏁') + ' Fin del viaje: ' + b + ' de ' + t + ' preguntas a la primera</div>' +
+      '<div class="jg-p">' + G.res.map(function (r) { return r ? '✅' : '❌'; }).join(' ') + '</div>' +
+      '<div class="jg-p">Llevas <b>' + a.n + ' de ' + a.t + '</b> preguntas del banco vistas. Lo que falles vuelve a salir en los próximos viajes.</div>' +
+      '<button class="jg-b" onclick="JUEGO_VIAJE.otra()">🌍 Seguir viajando</button><button class="jg-b jg-b2" onclick="JUEGO_UI.menu()">🗺️ Menú</button>');
+    try { BRAIN.fotoDelDia(ALL); } catch (e) {}
+  }
   function _ids() {
     var m = [], b = [];
     G.lista.forEach(function (e, i) { (G.res[i] ? b : m).push(e.id); });
-    return m.concat(b).slice(0, 5);
+    return m.concat(b).filter(Boolean).slice(0, 5);
   }
   // Única vía al banco desde aquí. Igual que «Las 10 de hoy», se salta el
   // candado de lectura: son cinco preguntas, con la traducción a la vista.
@@ -532,8 +542,8 @@ var JUEGO_UI = (function () {
     });
   }
   var ultimo = 0;
-  function empezar(lista) {
-    G = {lista:lista, res:[], gas:false, freno:false, casa:0};
+  function empezar(lista, mas) {
+    G = Object.assign({lista:lista, res:[], gas:false, freno:false, casa:0}, mas || {});
     clearTimeout(G.tOk); $('jg-ok').style.display = 'none';
     cargar(0); G.yo.v = 6; cerrar(); pintarBotones(); sigue();
   }
@@ -543,21 +553,24 @@ var JUEGO_UI = (function () {
     parar(); var d = datos(), mal = falladas().length, tot = JUEGO_ESC.filter(function (e) { return d[e.id] && d[e.id].ult; }).length;
     G = {lista:[JUEGO_ESC[0]], res:[], pausa:true, casa:0}; cargar(0); G.yo.s = 48; pintarBotones(true); $('jg-ok').style.display = 'none'; dibujar();
     $('jg-num').textContent = tot + ' de ' + JUEGO_ESC.length + ' situaciones resueltas'; $('jg-orden').textContent = '🗺️ Elige nivel';
-    function fila(n, i, t, s, v) { return '<button class="jg-n" onclick="JUEGO_UI.nivel(' + n + ')"><span class="jg-i">' + i + '</span><span style="flex:1"><b>' + t + '</b><br><small>' + s + '</small></span><span>' + v + '</span></button>'; }
-    panel('<div class="jg-t">🚗 ¿Qué quieres conducir?</div>' +
-      '<div class="jg-p">Mantén pulsado <b>GAS</b> o <b>FRENO</b>. El volante gira solo. Haz en cada sitio lo que manda la norma: ni pasar cuando no toca, ni pararte sin motivo.</div>' +
-      (mal ? fila("'fallos'", '🎯', 'Repasar mis fallos', 'Lo último que hiciste mal', mal) : '') +
-      JUEGO_NIVELES.map(function (v, i) {
+    function fila(n, i, t, s, v) { return '<button class="jg-n" onclick="JUEGO_UI.nivel(' + n + ')"><span class="jg-i">' + i + '</span><span style="flex:1"><b>' + t + '</b>' + (s ? '<br><small>' + s + '</small>' : '') + '</span><span>' + v + '</span></button>'; }
+    var to = JUEGO_VIAJE.avance('todo');
+    panel('<div class="jg-t">🌍 Conduce por todo el examen</div>' +
+      '<div class="jg-p">Mantén pulsado <b>GAS</b> o <b>FRENO</b>; el volante gira solo. En el viaje pasa de todo: controles, pinchazos, niebla, colegios… y tienes que acertar la pregunta real para seguir.</div>' +
+      '<button class="jg-b" onclick="JUEGO_VIAJE.salir(\'todo\')">▶️ Empezar viaje &nbsp;·&nbsp; ' + to.n + ' de ' + to.t + ' vistas</button>' +
+      (mal ? fila("'fallos'", '🎯', 'Repasar mis fallos al volante', 'Lo último que hiciste mal', mal) : '') +
+      '<details class="jg-d"><summary>🧭 Viajes por tema (preguntas)</summary>' + JUEGO_RUTAS.map(function (v, i) { var a = JUEGO_VIAJE.avance(i); return fila(i, v.i, v.t, '', a.n + '/' + a.t).replace('JUEGO_UI.nivel(', 'JUEGO_VIAJE.salir('); }).join('') + '</details>' +
+      '<details class="jg-d"><summary>🚗 Solo conducir (situaciones)</summary>' + JUEGO_NIVELES.map(function (v, i) {
         var l = deNivel(i), ok = l.filter(function (e) { return d[e.id] && d[e.id].ult; }).length;
         return fila(i, v.i, (i + 1) + '. ' + v.t, v.d, (ok === l.length ? '🏆 ' : '') + ok + '/' + l.length);
-      }).join('') +
-      (JUEGO_NIVELES.length > 1 ? fila("'ciudad'", '🏙️', 'Ciudad', '12 situaciones mezcladas, como en la calle', '') : ''));
+      }).join('') + fila("'ciudad'", '🏙️', 'Ciudad', '12 situaciones mezcladas', '') + '</details>');
   }
+  function seguir() { G.pausa = false; sigue(); }
   function abrir() { show('s-juego'); preparar(); menu(); }
 
   // Lo que usan los demás niveles (juego-niveles.js)
   return {abrir:abrir, menu:menu, nivel:nivel, otra:otra, empezar:empezar, repetir:repetir, saltar:saltar, examen:examen, accion:accion, sonido:sonido,
-          elegir:elegir, falladas:falladas, estado:function () { return G; }, paso:paso, dibujar:dibujar, parar:parar, sitio:sitio, estorba:estorba, pip:pip, May:May,
+          elegir:elegir, falladas:falladas, estado:function () { return G; }, paso:paso, dibujar:dibujar, parar:parar, sitio:sitio, seguir:seguir, estorba:estorba, pip:pip, May:May,
           pintar:function () { pintarBotones(); pintarCab(); }, d:{rect:rect, redondo:redondo, bola:bola, cebra:cebra, cx:function () { return cx; }}};
 })();
 if (typeof window !== 'undefined') { window.JUEGO_UI = JUEGO_UI; window.openJuego = JUEGO_UI.abrir; }

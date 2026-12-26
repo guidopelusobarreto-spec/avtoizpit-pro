@@ -10,7 +10,7 @@
 //   - Imágenes/videos → Cache First con fallback offline
 // ═══════════════════════════════════════════════════════════════════
 
-var BUILD_ID = '2026-12-26T17-00';   // se regenera automáticamente en cada build
+var BUILD_ID = '2026-12-26T20-00';   // se regenera automáticamente en cada build
 var CACHE_STATIC = 'avtoizpit-static-' + BUILD_ID;
 var CACHE_IMG    = 'avtoizpit-img';   // no se borra al publicar
 
@@ -51,6 +51,7 @@ var STATIC_FILES = [
   './app.js',
   './juego.js',
   './juego-niveles.js',
+  './juego-viaje.js',
   './data-ranked.js',
   './data-leyes.js',
   './data-leyes2.js',

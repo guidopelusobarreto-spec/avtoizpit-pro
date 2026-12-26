@@ -241,6 +241,13 @@ html,body{height:100%;background:var(--bg);color:var(--fg);font-family:-apple-sy
 .jg-bg{color:#fb923c;font-size:.68rem;margin:4px 0}
 .jg-acc{display:none;gap:8px;padding:8px 12px 0;background:var(--bg);flex-shrink:0}.jg-acc button{flex:1;border:2px solid var(--acc);background:var(--bg2);color:var(--fg);border-radius:12px;font-size:.85rem;font-weight:800;padding:11px 4px}.jg-acc button.on{background:var(--acc);color:#fff}
 .jg-n{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:var(--bg3);color:var(--fg);border:0;border-radius:10px;padding:9px 11px;margin-top:6px;font-size:.74rem;line-height:1.3}.jg-n small{color:var(--fg2);font-size:.6rem}.jg-i{font-size:1.1rem}
+.jg-alta{max-height:94%!important}.jg-d{margin-top:8px}.jg-d summary{font-size:.76rem;font-weight:800;padding:10px 11px;background:var(--bg3);border-radius:10px;cursor:pointer}
+.jq-foto{width:100%;max-height:200px;object-fit:contain;border-radius:8px;background:var(--bg3);display:block;margin-bottom:8px}
+.jq-bg{font-size:.86rem;font-weight:700;line-height:1.4}div.jq-es{color:#fb923c;font-size:.74rem;line-height:1.4;margin:3px 0 8px}#jq-ops .ans{width:100%;margin-top:6px;text-align:left}#jq-ops .aes{margin:2px 0 0}#jq-ops .nada{opacity:.6}
+.jq-exp{white-space:pre-line;font-size:.72rem;line-height:1.5;background:var(--bg3);border-radius:8px;padding:10px;margin-bottom:4px}
+.jg-chips{display:flex;gap:6px;align-items:center;margin-bottom:6px;font-size:.62rem;font-weight:700}.jg-chips span,.jg-chips button{background:var(--bg3);color:var(--fg);border:0;border-radius:8px;padding:5px 9px;font-size:.62rem;font-weight:700}
+.jq-apa{font-size:1.7rem;font-weight:900;text-align:center;background:#052e16;color:#4ade80;border-radius:10px;padding:10px;margin:8px 0;font-family:monospace}
+.jq-via{position:relative;height:44px;background:#374151;border-radius:8px;margin:6px 0;font-size:1.2rem}.jq-via span{position:absolute;top:8px}
 .jg-ped{display:flex;gap:10px;padding:10px 12px;background:var(--bg);flex-shrink:0}
 .jg-ped button{flex:1;height:84px;border:0;border-radius:14px;font-size:.95rem;font-weight:900;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
 #jg-freno{background:#b91c1c}#jg-gas{background:#15803d}.jg-ped button.on{filter:brightness(1.45);transform:scale(.97)}
@@ -299,7 +306,7 @@ window.onerror = function(msg, src, line, col, err) {
    <button class="card hi full" onclick="openMisionDia()" style="background:rgba(249,115,22,.08);border-color:var(--acc)"><span class="ci">&#x1F5D3;&#xFE0F;</span><span class="ct">Hoy</span><span class="cd">El plan del Profesor: qu&eacute; estudiar exactamente ahora</span></button>
    <button class="card hi full" onclick="openReglas()"><span class="ci">&#x2696;&#xFE0F;</span><span class="ct">Reglas</span><span class="cd">Las leyes y sus casos, y practicar por familia</span></button>
    <button class="card hi full" onclick="show('s-examen')"><span class="ci">&#x23F1;&#xFE0F;</span><span class="ct">Examen</span><span class="cd">Simulacros y entrenamiento de velocidad</span></button>
-   <button class="card hi full" onclick="openJuego()"><span class="ci">&#x1F697;</span><span class="ct">Conducir</span><span class="cd">Juego: 7 niveles con situaciones reales del banco</span></button>
+   <button class="card hi full" onclick="openJuego()"><span class="ci">&#x1F697;</span><span class="ct">Conducir</span><span class="cd">El juego: viaja y responde las 1440 preguntas del banco</span></button>
    <button class="card full" onclick="show('s-consulta')"><span class="ci">&#x1F50E;</span><span class="ct">Consulta</span><span class="cd">Banco, buscador, glosario y vocabulario</span></button>
    <button class="card full" onclick="openAnalytics()"><span class="ci">&#x1F4CA;</span><span class="ct">An&aacute;lisis</span><span class="cd">Nivel, transferencia, familias y mediciones</span></button>
   </div>
@@ -788,6 +795,7 @@ window.onerror = function(msg, src, line, col, err) {
 <script src="app.js"></script>
 <script src="juego.js"></script>
 <script src="juego-niveles.js"></script>
+<script src="juego-viaje.js"></script>
 
 <!-- ═══ INIT ════════════════════════════════════════════════════ -->
 <script>
