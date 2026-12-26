@@ -232,6 +232,20 @@ html,body{height:100%;background:var(--bg);color:var(--fg);font-family:-apple-sy
 /* ── Botón TTS español ── */
 .btn-speak-es{background:none;border:1px solid var(--acc);border-radius:6px;color:var(--acc);font-size:0.6rem;padding:3px 8px;cursor:pointer;margin-top:6px}
 .btn-speak-es:active{opacity:.7}
+#s-juego .jg-w{position:relative;flex:1;min-height:0;overflow:hidden;background:#4d7c4a}
+#jg-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#jg-orden{position:absolute;top:10px;left:10px;background:rgba(13,17,23,.88);color:#fff;font-weight:800;font-size:.8rem;padding:8px 12px;border-radius:10px}
+#jg-sen{position:absolute;top:8px;right:8px;width:84px;height:150px;pointer-events:none}
+.jg-km{position:absolute;left:10px;bottom:10px;background:rgba(13,17,23,.88);color:#fff;border-radius:10px;padding:5px 10px;font-size:.6rem}.jg-km b{font-size:1rem}
+#jg-ok{position:absolute;left:10px;right:100px;top:56px;background:rgba(13,17,23,.92);color:#fff;border-left:4px solid #22c55e;border-radius:8px;padding:8px 10px;font-size:.66rem;line-height:1.4;display:none;pointer-events:none}
+.jg-bg{color:#fb923c;font-size:.68rem;margin:4px 0}
+.jg-ped{display:flex;gap:10px;padding:10px 12px;background:var(--bg);flex-shrink:0}
+.jg-ped button{flex:1;height:84px;border:0;border-radius:14px;font-size:.95rem;font-weight:900;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+#jg-freno{background:#b91c1c}#jg-gas{background:#15803d}.jg-ped button.on{filter:brightness(1.45);transform:scale(.97)}
+#jg-panel{position:absolute;inset:0;display:none;align-items:flex-end;z-index:5;pointer-events:none}
+.jg-caja{pointer-events:auto;width:100%;max-height:85%;overflow-y:auto;background:var(--bg2);color:var(--fg);border-top:1px solid var(--bg4);border-radius:14px 14px 0 0;padding:14px}
+.jg-t{font-size:.9rem;font-weight:800;margin-bottom:6px}.jg-p{font-size:.72rem;line-height:1.5;margin-bottom:7px}
+.jg-b{width:100%;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:800;font-size:.78rem;padding:12px;margin-top:6px}.jg-b2{background:var(--bg3);color:var(--fg)}
 .card.bloq{opacity:.38;filter:grayscale(.7)}
 .card.bloq .cd{color:#f59e0b!important}
 #guiado-aviso{background:rgba(59,130,246,.10);border:1px solid #3b82f6;border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:.62rem;color:var(--fg2);line-height:1.5}
@@ -283,6 +297,7 @@ window.onerror = function(msg, src, line, col, err) {
    <button class="card hi full" onclick="openMisionDia()" style="background:rgba(249,115,22,.08);border-color:var(--acc)"><span class="ci">&#x1F5D3;&#xFE0F;</span><span class="ct">Hoy</span><span class="cd">El plan del Profesor: qu&eacute; estudiar exactamente ahora</span></button>
    <button class="card hi full" onclick="openReglas()"><span class="ci">&#x2696;&#xFE0F;</span><span class="ct">Reglas</span><span class="cd">Las leyes y sus casos, y practicar por familia</span></button>
    <button class="card hi full" onclick="show('s-examen')"><span class="ci">&#x23F1;&#xFE0F;</span><span class="ct">Examen</span><span class="cd">Simulacros y entrenamiento de velocidad</span></button>
+   <button class="card hi full" onclick="openJuego()"><span class="ci">&#x1F697;</span><span class="ct">Conducir (prueba)</span><span class="cd">Juego: decide qui&eacute;n pasa primero en cruces reales del banco</span></button>
    <button class="card full" onclick="show('s-consulta')"><span class="ci">&#x1F50E;</span><span class="ct">Consulta</span><span class="cd">Banco, buscador, glosario y vocabulario</span></button>
    <button class="card full" onclick="openAnalytics()"><span class="ci">&#x1F4CA;</span><span class="ct">An&aacute;lisis</span><span class="cd">Nivel, transferencia, familias y mediciones</span></button>
   </div>
@@ -316,6 +331,12 @@ window.onerror = function(msg, src, line, col, err) {
 <div id="s-cifras" class="screen">
  <div class="hdr"><button class="back" onclick="show('s-reglas')">&#8592;</button><div><div class="htitle">&#x1F522; Cifras duras</div><div class="hsub">Datos que no se razonan: se saben</div></div></div>
  <div class="scr"><div id="cif-body"></div></div>
+</div>
+<div id="s-juego" class="screen">
+ <div class="hdr"><button class="back" onclick="show('home')">&#8592;</button><div><div class="htitle">&#x1F697; Conducir</div><div class="hsub" id="jg-num">Prioridad en cruces</div></div></div>
+ <div class="jg-w"><canvas id="jg-cv"></canvas><div id="jg-orden"></div><canvas id="jg-sen" width="84" height="150"></canvas><div id="jg-ok"></div><div class="jg-km"><b id="jg-vel">0</b> km/h</div></div>
+ <div class="jg-ped"><button id="jg-freno">FRENO</button><button id="jg-gas">GAS</button></div>
+ <div id="jg-panel"></div>
 </div>
 <div id="s-examen" class="screen">
  <div class="hdr"><button class="back" onclick="show('home')">&#8592;</button><div><div class="htitle">&#x23F1;&#xFE0F; Examen</div><div class="hsub">Simulacros y velocidad</div></div></div>
@@ -762,6 +783,7 @@ window.onerror = function(msg, src, line, col, err) {
 <script src="brain.js"></script>
 <script src="agents.js"></script>
 <script src="app.js"></script>
+<script src="juego.js"></script>
 
 <!-- ═══ INIT ════════════════════════════════════════════════════ -->
 <script>
