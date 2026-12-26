@@ -207,7 +207,7 @@
     var ci = situacion([6553, 6524, 6592, 5900, 5884, 5848, 5615, 6277, 6335]), ap = situacion([7809, 5657, 5544, 5549, 5562]);
     return [azar(ci), autopista(R), suceso(azar(['autopista', 'avisar', 'distancia', 'averia', 'cansancio', 'tunel']), {extra:[carta('autopista')]}), carretera(R),
       suceso(azar(['docs', 'multas', 'permisos']), {s:['policia', '👮 Control de policía', 'Te mandan parar a la salida del pueblo.'], extra:[control]}),
-      suceso(azar(['ninos', 'peatones', 'dosruedas', 'tren', 'visib', 'luces']), {extra:[carta('pueblo')]}), azar(ci), azar(ap),
+      suceso(azar(['ninos', 'peatones', 'dosruedas', 'tren', 'visib', 'luces']), {extra:[carta('pueblo')]}), JUEGO_TRES.una(), azar(ci), azar(ap),
       suceso('parar', {s:['aparcar', '🅿️ Aparcar en Sofía', 'Has llegado. Toca dejar el coche.'], extra:[carta('ciudad'), zona]})];
   }
 

@@ -22,6 +22,7 @@ H="""window.pasa=(G,mal)=>{ const pn=document.getElementById('jg-panel'), ok=doc
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']); pg=b.new_context(viewport={'width':390,'height':780}).new_page(); er=[]; pg.on('pageerror',lambda e:er.append(str(e)[:300]))
     pg.goto('http://localhost:8765/index.html'); pg.evaluate("localStorage.setItem('pw_session',Date.now());localStorage.setItem('juego_mudo','1')"); pg.reload(); pg.wait_for_timeout(3000); ev=pg.evaluate; ev("()=>{"+H+"}"); ev("openJuego()")
+    pg.evaluate('(()=>{const P=JUEGO_TRES.preguntar;JUEGO_TRES.preguntar=G=>{P(G);const c=G.tres.cedo,k=c[0]?(c[1]?3:1):c[1]?2:0;window.tresN=(window.tresN||0)+1;document.querySelector(\'#jt-ops .ans[data-k="\'+(window.tresMal?(k+1)%4:k)+\'"]\').click();document.getElementById(\'jt-ok\').click();JUEGO_UI.parar();G.pausa=false;}})()')
     print('tramos',ev("[[8,1],[15,0],[35,1],[35,0],[45,1],[45,0],[63,0],[52,1]].map(x=>JSON.stringify(JUEGO_VIDA.porVelocidad(x[0],x[1]))).join(' ')"))
     pg.click('text=Vida real'); pg.wait_for_timeout(300); pg.screenshot(path='/tmp/w0.png')
     for i in range(6):

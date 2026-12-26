@@ -36,7 +36,17 @@ var JUEGO_ESC = [
   {id:6518, g:'R', pp:'NO', sen:'ceda', panel:1, v:[['O','R','furgo','azul']], c:[0]},
   {id:6519, g:'R', pp:'NE', sen:'ceda', panel:1, v:[['E','I','furgo','azul']], c:[0]},
   {id:6522, g:'D', pp:'NE', sen:'ceda', panel:1, v:[['O','R','coche','rojo']], c:[]},
-  {id:6552, g:'D', pp:'SO', sen:'rombo', panel:1, v:[['O','R','furgo','rojo'],['E','I','furgo','azul'],['N','R','coche','amarillo']], c:[]}
+  {id:6552, g:'D', pp:'SO', sen:'rombo', panel:1, v:[['O','R','furgo','rojo'],['E','I','furgo','azul'],['N','R','coche','amarillo']], c:[]},
+  // el bucle de tres (pre: pregunta antes de cruzar)
+  {id:6546, g:'I', pp:null, pre:1, v:[['N','R','coche','rojo'],['O','R','furgo','azul']], c:[]},
+  {id:6550, g:'I', pp:null, pre:1, v:[['N','R','coche','rojo'],['O','R','furgo','azul']], c:[]},
+  {id:6543, g:'I', pp:null, pre:1, v:[['N','R','coche','rojo'],['O','R','coche','azul']], c:[]},
+  {id:6576, g:'R', pp:null, pre:1, v:[['N','I','coche','rojo'],['E','R','camion','azul']], c:[0,1]},
+  // se le parecen, pero NO son bucle
+  {id:6555, g:'I', pp:null, pre:1, v:[['O','I','furgo','azul'],['E','R','furgo','rojo']], c:[1]},
+  {id:6565, g:'I', pp:null, pre:1, v:[['N','R','coche','azul'],['E','R','furgo','rojo']], c:[0,1]},
+  {id:6567, g:'R', pp:null, pre:1, v:[['O','R','furgo','azul'],['N','I','coche','rojo']], c:[]},
+  {id:6571, g:'R', pp:null, pre:1, v:[['O','I','coche','rojo'],['E','D','furgo','azul']], c:[1]}
 ];
 
 var JUEGO = (function () {
@@ -102,13 +112,30 @@ var JUEGO = (function () {
     return '';
   }
 
+  // EL BUCLE (заклещване): vías iguales y tres vehículos. T gira a la izquierda,
+  // O le viene de frente y X llega por la izquierda de T: cada uno cede al otro.
+  // La ley no lo desempata. El BANCO (6543, 6546, 6550, 6576) hace pasar primero a T.
+  function bucle(q, pp) {
+    if (pp || q.length !== 3) return null;
+    for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) {
+      if (i === j) continue; var T = q[i], O = q[j], X = q[3 - i - j];
+      if (cede(T, O, pp) === 'giro' && cede(O, X, pp) === 'derecha' && cede(X, T, pp) === 'derecha') return {T:T, O:O, X:X};
+    }
+    return null;
+  }
+  // Como cede(), pero con el bucle resuelto: T, después X, después O.
+  function pasa(A, B, pp, bu) {
+    if (bu && A === bu.T) return '';
+    if (bu && A === bu.O && B === bu.T) return 'bucle';
+    return cede(A, B, pp);
+  }
   function montar(e) {
     var yo = {b:'S', g:e.g, t:'coche', c:'verde', yo:true};
     var otros = e.v.map(function (v) { return {b:v[0], g:v[1], t:v[2], c:v[3], sir:v[4] === 'sirena'}; });
     return {yo:yo, otros:otros};
   }
 
-  return {L:L, LINEA:LINEA, LARGO:LARGO, punto:punto, libre:libre, cede:cede, montar:montar};
+  return {L:L, LINEA:LINEA, LARGO:LARGO, punto:punto, libre:libre, cede:cede, bucle:bucle, pasa:pasa, montar:montar};
 })();
 
 // ── PARTE 2: conducir ─────────────────────────────────────────────
@@ -140,6 +167,7 @@ var JUEGO_UI = (function () {
   function falladas() { var d = datos(); return JUEGO_ESC.filter(function (e) { return d[e.id] && !d[e.id].ult; }); }
   // Primero lo que fallaste la última vez, después lo nuevo, después el resto.
   function elegir(n) {
+    if (n === 'bucle') return JUEGO_TRES.vuelta();
     var d = datos(), cuantas = n === 'ciudad' ? 12 : 8, base = n === 'fallos' ? falladas() : deNivel(n), sale;
     sale = base.map(function (e) { var r = d[e.id]; return {e:e, n:(r ? (r.ult ? 2 : 0) : 1) + Math.random() * 0.9}; })
       .sort(function (a, b) { return a.n - b.n; });
@@ -176,7 +204,7 @@ var JUEGO_UI = (function () {
     var e = G.lista[i], m = JUEGO.montar(Object.assign({v:[], g:'R'}, e));
     G.i = i; G.e = e; G.K = JUEGO_K[e.k]; G.yo = m.yo; G.otros = m.otros; G.act = []; G.pea = [];
     G.yo.s = 5; G.yo.dx = 0; G.lin = []; G.meta = L + 7; G.sale = 45; G.vmax = VMAX; G.brazos = 'SENO'; G.orden = null;
-    G.fin = false; G.lento = 0; G.cedio = false; G.t = 0; G.hud = []; G.poste = null; G.verhasta = 0; G.campo = false; G.larga = false; G.flash = 0; G.tope = 0; G.luz = G.ag = null; G.zonas = null; G.botones = [];
+    G.fin = false; G.lento = 0; G.cedio = false; G.t = 0; G.hud = []; G.poste = null; G.verhasta = 0; G.campo = false; G.larga = false; G.flash = 0; G.tope = 0; G.luz = G.ag = null; G.zonas = null; G.botones = []; G.sube = false;
     G.K.cargar(G); pintarCab(); pintarBotones();
   }
   function lejos() { var p = JUEGO.punto('S', G.yo.g, G.yo.s); return G.yo.s < L ? -1 : Math.max(Math.abs(p.x), Math.abs(p.y)); }
@@ -276,8 +304,8 @@ var JUEGO_UI = (function () {
   }
   function _ids() {
     var m = [], b = [];
-    G.lista.forEach(function (e, i) { (G.res[i] ? b : m).push(e.id); });
-    return m.concat(b).filter(Boolean).slice(0, 5);
+    G.lista.forEach(function (e, i) { (G.res[i] ? b : m).push(e.q || e.id); });
+    return m.concat(b).filter(function (x, i, l) { return x && l.indexOf(x) === i; }).slice(0, 5);
   }
   // Única vía al banco desde aquí. Igual que «Las 10 de hoy», se salta el
   // candado de lectura: son cinco preguntas, con la traducción a la vista.
@@ -291,6 +319,7 @@ var JUEGO_UI = (function () {
   function cerrar() { $('jg-panel').style.display = 'none'; G.pausa = false; G.malo = null; G.caido = false; }
   function pista(t) { var c = $('jg-ok'); if (c.style.display === 'block') return; c.textContent = '👉 ' + t; c.style.display = 'block'; clearTimeout(G.tOk); G.tOk = setTimeout(function () { c.style.display = 'none'; }, 1500); }
   function pintarCab() {
+    $('jg-orden').style.visibility = G.sube ? 'hidden' : '';
     $('jg-orden').textContent = G.orden || {R:'⬆️ Sigue recto', D:'➡️ Gira a la derecha', I:'⬅️ Gira a la izquierda'}[G.yo.g];
     $('jg-num').textContent = (G.i + 1) + ' de ' + G.lista.length + '  ' + (G.vida ? '· 💶 ' + JUEGO_VIDA.estado().dinero.toFixed(2).replace('.', ',') + ' €' : G.res.map(function (r) { return r ? '✅' : '❌'; }).join(''));
   }
@@ -472,7 +501,8 @@ var JUEGO_UI = (function () {
     var t = Date.now(), p = sitio(G.yo), e = G.e, dpr = Math.min(2, window.devicePixelRatio || 1);
     if (W !== cv.clientWidth || H !== cv.clientHeight) { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; }
     Z = Math.max(W / AVISTA, H / 62) * (G.larga ? 1 - Math.max(0, Math.min(0.42, (G.yo.v - 14) / 45)) : 1);   // a más velocidad, se ve más lejos
-    var py = H * (G.caido ? 0.5 : 0.76);              // al fallar, sube para que el panel no tape
+    if (G.sube) Z *= 0.76;                            // la pregunta de los tres coches: que se vea el cruce entero
+    var py = G.sube ? H * 0.21 - p.y * Z : H * (G.caido ? 0.5 : 0.76);              // al fallar, sube para que el panel no tape
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.fillStyle = '#4d7c4a'; cx.fillRect(0, 0, W, H);
     cx.save(); cx.translate(W / 2, py); cx.scale(Z, -Z); cx.rotate(-p.h); cx.translate(-p.x, -p.y);
     [[10, G.campo ? '#a8a29e' : '#9ca3af'], [7.4, '#374151']].forEach(function (q) {   // aceras y calzada
@@ -552,7 +582,7 @@ var JUEGO_UI = (function () {
     clearTimeout(G.tOk); $('jg-ok').style.display = 'none';
     cargar(0); G.yo.v = 6; cerrar(); pintarBotones(); sigue();
   }
-  function nivel(n) { ultimo = n; var l = elegir(n); if (l.length) empezar(l); else menu(); }
+  function nivel(n) { ultimo = n; var l = elegir(n); if (n === 'ciudad') l[5] = JUEGO_TRES.una(); if (l.length) empezar(l); else menu(); }
   function otra() { nivel(ultimo === 'fallos' && !falladas().length ? 0 : ultimo); }
   function menu() {
     parar(); var d = datos(), mal = falladas().length, tot = JUEGO_ESC.filter(function (e) { return d[e.id] && d[e.id].ult; }).length;
@@ -564,6 +594,7 @@ var JUEGO_UI = (function () {
       '<div class="jg-p">Mantén pulsado <b>GAS</b> o <b>FRENO</b>; el volante gira solo. En el viaje pasa de todo: controles, pinchazos, niebla, colegios… y tienes que acertar la pregunta real para seguir.</div>' +
       '<button class="jg-b" onclick="JUEGO_VIAJE.salir(\'todo\')">▶️ Empezar viaje &nbsp;·&nbsp; ' + to.n + ' de ' + to.t + ' vistas</button>' +
       '<button class="jg-b" style="background:#1d4ed8" onclick="JUEGO_VIDA.salida()">🧳 Vida real: autopista, pueblo, radares y multas</button>' +
+      fila("'bucle'", '🔁', 'Entrenar el bucle de tres coches', 'Cada uno cede al otro… ¿quién sale?', JUEGO_TRES.marca()) +
       (mal ? fila("'fallos'", '🎯', 'Repasar mis fallos al volante', 'Lo último que hiciste mal', mal) : '') +
       '<details class="jg-d"><summary>🧭 Viajes por tema (preguntas)</summary>' + JUEGO_RUTAS.map(function (v, i) { var a = JUEGO_VIAJE.avance(i); return fila(i, v.i, v.t, '', a.n + '/' + a.t).replace('JUEGO_UI.nivel(', 'JUEGO_VIAJE.salir('); }).join('') + '</details>' +
       '<details class="jg-d"><summary>🚗 Solo conducir (situaciones)</summary>' + JUEGO_NIVELES.map(function (v, i) {
@@ -575,7 +606,7 @@ var JUEGO_UI = (function () {
   function abrir() { show('s-juego'); preparar(); menu(); }
 
   // Lo que usan los demás niveles (juego-niveles.js)
-  return {abrir:abrir, menu:menu, nivel:nivel, otra:otra, empezar:empezar, repetir:repetir, saltar:saltar, examen:examen, accion:accion, sonido:sonido,
+  return {panel:panel, cerrar:cerrar, apuntar:apuntar, abrir:abrir, menu:menu, nivel:nivel, otra:otra, empezar:empezar, repetir:repetir, saltar:saltar, examen:examen, accion:accion, sonido:sonido,
           elegir:elegir, falladas:falladas, estado:function () { return G; }, paso:paso, dibujar:dibujar, parar:parar, sitio:sitio, seguir:seguir, estorba:estorba, pip:pip, May:May,
           pintar:function () { pintarBotones(); pintarCab(); }, d:{rect:rect, redondo:redondo, bola:bola, cebra:cebra, cx:function () { return cx; }}};
 })();

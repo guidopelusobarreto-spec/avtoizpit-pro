@@ -30,6 +30,7 @@
     var n = May(nombre(o));
     if (r === 'especial') return R(n + ' va con luces y sirena: le dejas pasar, aunque tengas verde o prioridad.', 'чл. 91', 'специален режим на движение', 'régimen especial de circulación');
     if (r === 'derecha') return R(n + ' viene por tu derecha y ninguna señal decide: pasa antes que tú.', 'чл. 48', 'от дясната ми страна', 'a mi derecha');
+    if (r === 'bucle') return R('Es el bucle de tres: tú esperas ' + al(nombre(G.bu.X)) + ', que a su vez espera ' + al(nombre(o)) + '. Primero sale ' + nombre(o) + ', y tú el último.', '', 'да пропусна ' + 'двата автомобила', 'dejar pasar a los dos coches');
     if (r === 'giro') return R(n + ' viene de frente y tú giras a la izquierda: el que gira a la izquierda cede.', 'чл. 37, ал. 1', 'завивам наляво', 'giro a la izquierda');
     if (r === 'tranvia') return R('El tranvía pasa antes que tú, aunque sea él quien gira y aunque lleves el rombo.', 'чл. 48', 'да пропусна трамвая', 'dejar pasar al tranvía');
     return R(n + ' va por la vía con prioridad y tú no.' + (G.e.panel ? ' Míralo en el panel: el trazo grueso es la vía con prioridad.' : ''), 'чл. 50, ал. 1', 'пътя с предимство', 'la vía con prioridad');
@@ -37,10 +38,11 @@
   function relaciones(G) {
     var e = G.e, l = G.luz, reg = G.ag || (l && l !== 'i');
     G.pp = G.ag ? (abierto() ? 'SN' : 'EO') : l === 'v' ? 'SN' : l && l !== 'i' ? 'EO' : e.pp;
+    G.bu = JUEGO.bucle([G.yo].concat(G.otros), G.pp);
     G.otros.forEach(function (o) {
-      o.razon = JUEGO.cede(G.yo, o, G.pp); o.libre = JUEGO.libre(G.yo, o);
-      o.espera = G.otros.filter(function (u) { return u !== o && JUEGO.cede(o, u, G.pp); }).map(function (u) { return {u:u, s:JUEGO.libre(o, u)}; });
-      if (JUEGO.cede(o, G.yo, G.pp)) o.espera.push({u:G.yo, s:JUEGO.libre(o, G.yo)});
+      o.razon = JUEGO.pasa(G.yo, o, G.pp, G.bu); o.libre = JUEGO.libre(G.yo, o);
+      o.espera = G.otros.filter(function (u) { return u !== o && JUEGO.pasa(o, u, G.pp, G.bu); }).map(function (u) { return {u:u, s:JUEGO.libre(o, u)}; });
+      if (JUEGO.pasa(o, G.yo, G.pp, G.bu)) o.espera.push({u:G.yo, s:JUEGO.libre(o, G.yo)});
       o.veto = !!reg && !o.sir && ((G.ag === 'arriba') || l === 'a' || l === 'ra' || G.pp.indexOf(o.b) < 0);
     });
   }
@@ -60,7 +62,7 @@
       G.brazos = e.sin ? 'SEO' : 'SENO'; G.ag = e.ag || null;
       G.luz = e.luz ? {lejos:'v', cerca:'v', cola:'v'}[e.luz] || e.luz : null;
       G.hud = [].concat(e.sen || [], e.luz ? 'luz' : [], e.panel ? 'panel:' + e.pp : [], e.ag ? 'agente' : []);
-      G.apurado = false; G.suelta = false; G.quieto = 0; G.cola = null; G.tl = 0;
+      G.pre = e.pre ? 1 : 0; G.apurado = false; G.suelta = false; G.quieto = 0; G.cola = null; G.tl = 0;
       G.otros.forEach(function (o) { o.lin = F - JUEGO.LARGO[o.t] / 2; o.s = o.lin - 14; o.v = 0; });
       if (e.luz === 'cola') G.cola = [0, 6, 12, 18].map(function (d, i) { var o = {b:'S', g:'R', t:i % 2 ? 'furgo' : 'coche', c:['rojo', 'gris', 'azul', 'amarillo'][i], s:L + 8.5 + d, v:0, lin:0, frena:true, fijo:true}; G.act.push(o); return o; });
       relaciones(G);
@@ -76,6 +78,7 @@
         var m = motivoLuz(G); if (m) return m;
         var o = debo(G); return o ? {t:'Tenías que dejar pasar ' + al(nombre(o)), r:razonCedo(G, o, o.razon), malo:o} : null;
       }});
+      if (G.bu) G.lin[0].paciencia = 1;               // en el bucle nadie te mete prisa
       if (e.pea) {                                    // peatón en la calle a la que giras
         var der = e.g === 'D', q = {eje:'y', c:der ? 4.4 : -4.4, dir:der ? -1 : 1, carril:der ? -1.75 : 1.75, fijo:der ? 10.4 : -10.4, v:1.5, est:0, color:'#dc2626'};
         G.pea.push(q); q.sale = lin - 20; G.lin[0].paciencia = 1; G.lin.push(linea2(der ? 80.6 : 86.2, q)); G.meta = der ? 90 : 95;
@@ -83,6 +86,7 @@
     },
     mover:function (G, dt, falta) {
       var y = G.yo, e = G.e, ln = G.lin[0], f = ln.s - y.s, antes = G.luz, an = G.ag;
+      if (G.pre === 1 && f < 14) { G.pre = 2; JUEGO_TRES.preguntar(G); return; }
       G.pea.forEach(function (q) { if (q.est === 0 && y.s > q.sale) q.est = 1; });
       // el semáforo y el agente cambian cuando llevas un rato parado
       if (G.luz === 'v' && !G.fin && !ln.hecho && ((e.luz === 'lejos' && f < 26) || (e.luz === 'cerca' && f < 5)) && !G.yaA) { G.luz = 'a'; G.yaA = 1; G.apurado = y.v * y.v / 16 > f; G.tl = 0; }
@@ -106,6 +110,7 @@
         if (o.s < tope) o.s = Math.min(tope, o.s + Math.max(0, o.v) * dt);
       });
     },
+    encima:function (G) { if (G.pre > 1 && !G.fin) JUEGO_TRES.flechas(G); },
     suelo:function (G) {
       if (G.ag) { var c = D.cx(); c.save(); c.scale(1.5, 1.5); var a = {pecho:[0, -1], frente:[0, -1], espalda:[0, 1], der:[1, 0], izq:[-1, 0]}[G.ag]; D.redondo(0, 0, a && a[0] ? 0.8 : 1.4, a && a[0] ? 1.4 : 0.8, 0.3, '#bef264'); D.bola(0, 0, 0.42, '#1e293b'); if (G.ag === 'der' || G.ag === 'izq' || G.ag === 'frente') D.rect(a[0] * 1, a[1] * 1, a[0] ? 1.7 : 0.25, a[0] ? 0.25 : 1.7, '#f8fafc'); c.restore(); }
     },
@@ -117,6 +122,7 @@
       if (e.luz === 'lejos') return R('El ámbar fijo manda parar si puedes hacerlo sin peligro.', '', 'внимание, спри', 'atención, para');
       if (e.luz === 'cerca') return R('Se puso ámbar cuando ya no podías parar sin peligro: en ese caso se pasa.', '', 'опасност', 'peligro');
       if (e.luz === 'cola') return R('Con verde tampoco se entra si vas a quedarte dentro del cruce.', '', 'поради задръстване', 'a causa de un atasco');
+      if (G.bu && G.bu.T === G.yo) return R('Bucle de tres: saliste tú primero, porque no tenías a nadie por la derecha. En la calle, asegúrate antes de que el de frente te espera.', '', 'да премина преди двата автомобила', 'pasar antes que los dos coches');
       if (ce) { r = razonCedo(G, ce, ce.razon); return e.sen === 'stop' && !e.luz ? R('Paraste en el STOP. ' + r.t, r.l, 'трябва да спра', 'debo parar') : r; }
       if (e.luz === 'v' && !G.otros.some(function (o) { return !o.veto; })) return R(e.sen ? 'Tienes verde: el semáforo manda sobre la señal de prioridad.' : 'Tienes verde y nadie a quien ceder.', '', 'сигнала на светофара', 'la señal del semáforo');
       for (i = 0; i < G.otros.length; i++) {

@@ -74,6 +74,7 @@ var JUEGO_SUCESO = {
       paradas.push({k:'suceso', tp:tp, qs:qs, ces:1});
     }
     if (ruta === 'todo') U.elegir('ciudad').slice(0, 3).forEach(function (e, i) { paradas.splice(2 + i * 3, 0, e); });
+    if (ruta === 'todo' || ruta === 6) paradas.splice(4, 0, JUEGO_TRES.una());   // tres coches: bucle o casi
     return paradas;
   }
 

@@ -4,6 +4,7 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']); c=b.new_context(viewport={'width':390,'height':780}); pg=c.new_page(); er=[]; pg.on('pageerror',lambda e:er.append(str(e)[:300]))
     pg.goto('http://localhost:8765/index.html'); pg.evaluate("localStorage.setItem('pw_session',Date.now());localStorage.setItem('juego_mudo','1')"); pg.reload(); pg.wait_for_timeout(4000); ev=pg.evaluate; ev("openJuego()"); pg.wait_for_timeout(200)
+    pg.evaluate('(()=>{const P=JUEGO_TRES.preguntar;JUEGO_TRES.preguntar=G=>{P(G);const c=G.tres.cedo,k=c[0]?(c[1]?3:1):c[1]?2:0;window.tresN=(window.tresN||0)+1;document.querySelector(\'#jt-ops .ans[data-k="\'+(window.tresMal?(k+1)%4:k)+\'"]\').click();document.getElementById(\'jt-ok\').click();JUEGO_UI.parar();G.pausa=false;}})()')
     print('candado',ev("_puertaCerrada()"),'menú',pg.inner_text('#jg-panel .jg-b')); pg.screenshot(path='/tmp/v0.png')
     H="""window.conducir=(G,resp)=>{let n=0;while(!G.acabado&&n++<9000){
        const pn=document.getElementById('jg-panel');
