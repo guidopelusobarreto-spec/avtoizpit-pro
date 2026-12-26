@@ -181,7 +181,6 @@ var BRAIN = (function() {
       STATE.totalStudySec       = (STATE.totalStudySec||0) + timeSpentSec;
     }
 
-    var freqBoost = 2;                              // dias que se adelanta el repaso; todas salen casi por igual
     var iv = 1;
     // CONFIANZA × RESULTADO. La señal dice qué clase de saber hay detrás:
     //   falsa = seguro y fallada    suerte = adivinada y acertada
@@ -189,38 +188,41 @@ var BRAIN = (function() {
     r.sn = !ok ? (confidence==='sure' ? 'falsa' : 'fallo')
          : confidence==='doubt'  ? 'suerte'
          : confidence==='unsure' ? 'duda'
-         : timeSpentSec > DOM_SEG ? 'lenta' : 'bien';
+         : timeSpentSec > _segMax(id) ? 'lenta' : 'bien';
     if (confidence) {
       if (!STATE.calib) STATE.calib = {};
       var _cb = STATE.calib[confidence] || (STATE.calib[confidence] = {ok:0, n:0});
       _cb.n++; if (ok) _cb.ok++;
     }
+    // ESPACIADO (desde la 9.1). r.niv es el escalón de REPASO: sube uno por
+    // DÍA acertado; al fallar baja a la mitad, y como mucho queda en 2. Los plazos crecen hasta tres
+    // meses; antes se quedaban en 12 días y los repasos se comían el estudio.
+    if (r.niv === undefined) r.niv = _primera ? 0 : Math.min(r.streak || 0, 4);
+    var _yaHoy = r.lastOkDay === td || r.koDia === td;   // hoy ya contó: repetirla no suma
     if (ok && confidence === 'doubt') {
       // Adivinar no es saber: ni suma racha ni cuenta como día de acierto.
       r.c++; r.streak = 0;
       STATE.hotStreak = (STATE.hotStreak||0)+1;
       iv = 1;
     } else if (ok) {
-      r.c++; r.streak = (r.streak||0)+1;
-      // dias DISTINTOS con acierto: es lo que hace que el dominio sea espaciado
-      if (r.lastOkDay !== td) { r.cd = (r.cd||0)+1; r.lastOkDay = td; }
+      r.c++;
       STATE.hotStreak = (STATE.hotStreak||0)+1;
-      if (confidence==='sure') {
-        iv = r.streak>=4 ? Math.max(1,21-freqBoost) :
-             r.streak>=3 ? Math.max(1,14-freqBoost) :
-             r.streak>=2 ? Math.max(1,7-freqBoost)  : Math.max(1,4-freqBoost);
-      } else if (confidence==='unsure') {
-        iv = r.streak>=2 ? Math.max(1,7-freqBoost) : Math.max(1,3-freqBoost);
-      } else {
-        // Sin marcar nada: el espaciado crece con la racha, más prudente que
-        // con «seguro». Antes volvía siempre a los 3 días.
-        iv = Math.max(1, (r.streak>=4 ? 14 : r.streak>=3 ? 10 : r.streak>=2 ? 5 : 3) - freqBoost);
-        // Una duda antigua no puede bloquear el dominio para siempre: dos
-        // aciertos seguidos y a tiempo, sin volver a dudar, la borran.
-        if (r.streak >= 2 && r.sn === 'bien') delete STATE.conf[id];
+      if (!_yaHoy) {
+        r.streak = (r.streak||0)+1;
+        r.niv += (_primera && confidence === 'sure') ? 2 : 1;
       }
+      // dias DISTINTOS con acierto: es lo que hace que el dominio sea espaciado
+      if (r.lastOkDay !== td && r.koDia !== td) { r.cd = (r.cd||0)+1; r.lastOkDay = td; }
+      iv = r.koDia === td ? 1 : PLAZOS[Math.min(r.niv, PLAZOS.length - 1)];
+      if (confidence === 'unsure') iv = Math.min(iv, 3);
+      if (modo === 'pista') iv = Math.min(iv, 7);        // hizo falta el español: vuelve antes
+      // Una duda antigua no puede bloquear el dominio para siempre: dos
+      // aciertos seguidos y a tiempo, sin volver a dudar, la borran.
+      if (!confidence && r.streak >= 2 && r.sn === 'bien') delete STATE.conf[id];
     } else {
       r.w++; r.streak=0;
+      if (r.koDia !== td) r.niv = Math.min(2, Math.floor(r.niv / 2));
+      r.koDia = td;
       STATE.err[id] = (STATE.err[id]||0)+1;
       STATE.hotStreak = 0;
       iv = 1;
@@ -237,7 +239,7 @@ var BRAIN = (function() {
         if (_dLeft > 0) {
           iv = Math.min(iv, Math.max(1, Math.floor(_dLeft/3)));
           // Recta final: dos semanas antes, todo lo NO dominado se repasa a diario
-          if (_dLeft <= 14 && !_dominada(r, STATE.conf[id])) iv = 1;
+          if (_dLeft <= 14 && !_dominada(r, STATE.conf[id], id)) iv = 1;
         }
       }
     } catch(e) {}
@@ -293,23 +295,29 @@ var BRAIN = (function() {
   // ─── DOMINIO: definicion unica para toda la app ───────────────────
   // Antes cada fichero usaba la suya (c>=3&&w===0 en unos sitios, c>=2&&w===0
   // en otros). Y w nunca se reseteaba, asi que un solo fallo bloqueaba la
-  // pregunta para siempre y el Coach se quedaba clavado en Fase 1.
+  // pregunta para siempre.
   // Ahora: 3 aciertos SEGUIDOS, en 2 dias distintos, sin marcarla como dificil
-  // y respondiendo en menos de 25s la ultima vez.
-  var DOM_RACHA = 3, DOM_DIAS = 2, DOM_SEG = 25;
+  // y sin pasarse de tiempo la ultima vez.
+  // Tiempo máximo: el examen da 53 s por pregunta. 40 deja margen; los
+  // vídeos duran unos 20 s, así que tienen 70.
+  var DOM_RACHA = 3, DOM_DIAS = 2, DOM_SEG = 40;
+  // Días hasta el repaso, por escalón. Elegidos simulando el curso entero
+  // (tools/prueba_estudio.py): con plazos más cortos los repasos no dejan sitio.
+  var PLAZOS = [1, 2, 7, 21, 60, 90];
+  function _segMax(id) { var q = typeof ALL_MAP !== 'undefined' && ALL_MAP[id]; return q && (q.v || q.rta_v) ? 70 : DOM_SEG; }
 
-  function _dominada(r, conf) {
+  function _dominada(r, conf, id) {
     if (!r) return false;
     if ((r.streak||0) < DOM_RACHA) return false;
     if ((r.cd||0) < DOM_DIAS) return false;
     if (conf === 'doubt' || conf === 'unsure') return false;
     var ts = r.timeSpent || [];
     if (!ts.length) return false;
-    return ts[ts.length-1] <= DOM_SEG;
+    return ts[ts.length-1] <= _segMax(id);
   }
 
   function isDominated(id) {
-    return _dominada(STATE.seen[id], STATE.conf[id]);
+    return _dominada(STATE.seen[id], STATE.conf[id], id);
   }
 
   function countDominated(ids) {
@@ -346,17 +354,6 @@ var BRAIN = (function() {
     save();
   }
 
-  // Devuelve las confusiones REPETIDAS: misma opcion equivocada >= n veces
-  function getConfusiones(minimo) {
-    var min = minimo || 2, out = [];
-    Object.keys(STATE.wrong || {}).forEach(function(id) {
-      var w = STATE.wrong[id];
-      Object.keys(w.opts || {}).forEach(function(txt) {
-        if (w.opts[txt] >= min) out.push({ id: +id, elegida: txt, correcta: w.ok, veces: w.opts[txt] });
-      });
-    });
-    return out.sort(function(a, b) { return b.veces - a.veces; });
-  }
 
   // Cuantas veces has elegido ya esa misma opcion equivocada
   function vecesElegidaMal(id, txt) {
@@ -425,7 +422,7 @@ var BRAIN = (function() {
     var total = (typeof ALL!=='undefined') ? ALL.length : 1440;
 
     var due       = seenArr.filter(function(e){ return new Date(e[1].due)<=now; }).length;
-    var dominated = seenArr.filter(function(e){ return _dominada(e[1], STATE.conf[e[0]]); }).length;
+    var dominated = seenArr.filter(function(e){ return _dominada(e[1], STATE.conf[e[0]], e[0]); }).length;
     var dominatedBG = seenArr.filter(function(e){ return isDominatedBG(e[0]); }).length;
     var unsure    = Object.entries(STATE.conf||{}).filter(_vigente).filter(function(e){ return e[1]==='unsure'||e[1]==='doubt'; }).length;
 
@@ -511,7 +508,7 @@ var BRAIN = (function() {
   function pAcierto(id) {
     var r = STATE.seen[id];
     if (!r) return baseAcierto();
-    if (_dominada(r, STATE.conf[id])) return 0.97;
+    if (_dominada(r, STATE.conf[id], id)) return 0.97;
     var st = r.streak || 0;
     if (r.sn === 'suerte') return 0.50;
     if (r.sn === 'duda')   return 0.70;
@@ -571,11 +568,33 @@ var BRAIN = (function() {
     saveNow();
   }
 
+  // ─── ¿LISTO PARA EL EXAMEN? ───────────────────────────────────────
+  // Simulado con el reparto de puntos oficial (12×1, 14×2, 19×3): quien sabe
+  // el 96 % del banco aprueba el 97 % de las veces; quien sabe el 90 %, solo
+  // el 60 %, y casi nunca (4 %) encadena tres simulacros de 90 o más. Por eso
+  // se piden las cuatro cosas, todas sin mirar el español. Las «sabidas» se
+  // quedan en el 90 % porque siempre hay algunas en repaso tras un fallo.
+  var LISTO = { texto: 95, sabidas: 90, nota: 90, seguidos: 3 };
+  function listo(all, texto) {
+    var v = all.filter(function(q){ return STATE.seen[q.id]; }).length;
+    var s = all.filter(function(q){ return isDominatedBG(q.id); }).length;
+    var x = (STATE.realExams || []).slice().reverse(), n = 0;
+    while (n < x.length && n < LISTO.seguidos && x[n].bg && x[n].pts >= LISTO.nota) n++;
+    var c = [
+      { t:'Texto que sabes leer', v: texto, m: LISTO.texto, u:' %' },
+      { t:'Preguntas vistas', v: v, m: all.length, u:'' },
+      { t:'Sabidas en búlgaro', v: s, m: Math.ceil(all.length * LISTO.sabidas / 100), u:'' },
+      { t:'Simulacros seguidos de ' + LISTO.nota + ' o más', v: n, m: LISTO.seguidos, u:'' }
+    ];
+    c.forEach(function(y){ y.ok = y.v >= y.m; });
+    return { c: c, si: c.every(function(y){ return y.ok; }) };
+  }
+
   function getCheckpoints() { return (STATE.checkpoints || []).slice(); }
 
   function tocaCheckpoint() {
     var c = STATE.checkpoints || [];
-    if (!c.length) return (STATE.firstTry || {}).total >= 20;   // el primero, tras rodaje
+    if (!c.length) return (STATE.firstTry || {}).total >= 150;   // el primero, con algo aprendido
     return (Date.now() - c[c.length-1].ts) >= 7 * 86400000;
   }
 
@@ -659,7 +678,7 @@ var BRAIN = (function() {
   function voc() { if (!STATE.voc) STATE.voc = {}; return STATE.voc; }
   function vocMarca(k, ok) {
     var v = voc(), r = v[k] || (v[k] = { r: 0, ok: 0, ko: 0 });
-    if (ok) { r.r++; r.ok++; } else { r.r = 0; r.ko++; }
+    if (ok) { r.r++; r.ok++; } else { r.r = r.r > 1 ? 1 : 0; r.ko++; }
     var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + VOC_IV[Math.min(r.r, VOC_IV.length - 1)]);
     r.due = d.toDateString();
     _actividad(); save();
@@ -863,65 +882,6 @@ var BRAIN = (function() {
     return out;
   }
 
-  // ─── Plan diario: marcar bloques hechos ───────────────────────────
-  function marcarBloque(idBloque) {
-    var hoy = new Date().toDateString();
-    if (!STATE.plan) STATE.plan = {};
-    if (!STATE.plan[hoy]) STATE.plan[hoy] = {};
-    STATE.plan[hoy][idBloque] = true;
-    save();
-  }
-
-  function bloquesHechos() {
-    var hoy = new Date().toDateString();
-    return ((STATE.plan || {})[hoy]) || {};
-  }
-
-  // ─── Predictor ────────────────────────────────────────────────────
-  function predictReadyDate() {
-    var m = getMetrics();
-    if (m.seen<30) return null;
-
-    var recentCal = Object.entries(STATE.cal||{})
-      .sort(function(a,b){return new Date(b[0])-new Date(a[0]);})
-      .slice(0,7);
-    var qPerDay = recentCal.length ?
-      recentCal.reduce(function(s,e){return s+e[1];},0)/recentCal.length : 5;
-
-    var scoreRef = m.realExamsCount>0 ? m.avgRealPts : m.avgScore;
-    var scoreGap = Math.max(0, 90-scoreRef);
-    var freqRemaining = Math.max(0, m.freqTotal - Math.round(m.freqTotal*m.freqCoverage/100));
-    var daysForFreq  = qPerDay>0 ? Math.ceil(freqRemaining/qPerDay) : 999;
-    var daysForScore = m.realExamsCount<2 ? 14 :
-      scoreGap<=0 ? 0 : scoreGap<=5 ? 5 : scoreGap<=15 ? 14 : 28;
-    var daysForVocab = Math.ceil((m.unknownWords||0)/10);
-
-    var totalDays = Math.max(daysForFreq, daysForScore, daysForVocab);
-    totalDays = Math.max(3, Math.min(totalDays, 90));
-
-    var readyDate = new Date();
-    readyDate.setDate(readyDate.getDate()+totalDays);
-
-    var confidence = m.realExamsCount>=3&&m.avgRealPts>=85 ? 'alta' :
-                     m.realExamsCount>=1 ? 'media' : 'baja';
-
-    return {
-      days: totalDays,
-      date: readyDate.toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'}),
-      qPerDay: Math.round(qPerDay),
-      confidence,
-      blockers: _getBlockers(m, daysForFreq, daysForScore, daysForVocab)
-    };
-  }
-
-  function _getBlockers(m, df, ds, dv) {
-    var b=[];
-    if(df>ds&&df>dv) b.push('Preguntas de 3 puntos ('+m.freqCoverage+'% vistas)');
-    if(ds>df&&ds>dv) b.push('Nota simulacros ('+Math.max(m.avgScore,m.avgRealPts)+'%, meta 90%)');
-    if(dv>5) b.push('Vocabulario búlgaro ('+m.unknownWords+' palabras)');
-    if(!(df>ds&&df>dv) && m.freqCoverage<60) b.push('Preguntas de 3 puntos ('+m.freqCoverage+'% vistas)');
-    return b;
-  }
 
   // ─── Achievements ─────────────────────────────────────────────────
   var ACHIEVEMENT_DEFS = [
@@ -1086,19 +1046,18 @@ var BRAIN = (function() {
     initFreq, getFreq, getProb, getHeatIcon,
     recordAnswer, recordExam, recordRealExam, recordSession,
     markWordKnown, seeWord,
-    getMetrics, predictReadyDate,
+    getMetrics,
     getSRSQueue, srsScore, getAchievements,
     isDominated, countDominated, resetProgress,
     getDiario, setMeta,
-    recordWrongChoice, getConfusiones, vecesElegidaMal,
+    recordWrongChoice, vecesElegidaMal,
     getSkillEstimate, baseAcierto, pAcierto, getCalib,
     semanaDeEstudio, recordCheckpoint, getCheckpoints, tocaCheckpoint,
-    marcarBloque, bloquesHechos,
     marcarLeyLeida, leyLeida, diasDesdeLey,
     getGrupos, incoherencias, indiceTransferencia, colaPares,
     fotoDelDia, ritmoDominio,
     nivelIdioma, isDominatedBG, destete, colaDestete,
-    voc, vocMarca, recordLex, automatizado, msMedio, colaLex, estadoLex, umbralLex,
+    voc, vocMarca, listo, recordLex, automatizado, msMedio, colaLex, estadoLex, umbralLex,
     saveNow, flush: saveNow, statsEscritura,
     interleave: _interleave,
     shuffle: _shuffle, shA: _shA,

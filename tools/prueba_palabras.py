@@ -9,11 +9,11 @@ with sync_playwright() as p:
     U='http://localhost:8765/index.html'; pg.goto(U); pg.wait_for_timeout(2500)
     pg.evaluate("localStorage.setItem('pw_session',Date.now())"); pg.reload(); pg.wait_for_timeout(2500); ev=pg.evaluate
     print(ev("document.getElementById('hero-ver').textContent")); pg.screenshot(path=D+'p1.png')
-    print('coach',pg.inner_text('#coach-msg')[:230]); print('bloqueados',ev("document.querySelectorAll('.bloq').length"))
+    print('portada',pg.inner_text('#diario')[:120].replace('\n',' · ')); print('bloqueados',ev("document.querySelectorAll('.bloq').length"))
     # palabras
     ids=ev("PAL.estado().ids"); print('palabras de hoy',ids)
-    enq=ev("()=>{const s=new Set();_diezEstado().ids.forEach(i=>{const q=ALL_MAP[i];(q.bg+' '+q.a.map(a=>a.t).join(' ')).toLowerCase().match(/[а-я]+/g).forEach(w=>{const f=PAL.deForma(w);if(f)s.add(f.k)})});return PAL.estado().ids.every(k=>s.has(k))}"); print('todas salen en las 10 preguntas:',enq)
-    pg.click('text=Palabras de hoy:'); pg.wait_for_timeout(400); pg.screenshot(path=D+'p2.png')
+    enq=ev("()=>{const s=new Set();(e=>e.nue.concat(e.rep))(EST.estado()).forEach(i=>{const q=ALL_MAP[i];(q.bg+' '+q.a.map(a=>a.t).join(' ')).toLowerCase().match(/[а-я]+/g).forEach(w=>{const f=PAL.deForma(w);if(f)s.add(f.k)})});return PAL.estado().ids.every(k=>s.has(k))}"); print('todas salen en las preguntas de hoy:',enq)
+    pg.click('#diario button >> nth=0'); pg.wait_for_timeout(400); pg.screenshot(path=D+'p2.png')
     n=0;mal=0;shot=0
     while ev("PAL._s().i<PAL._s().pasos.length"):
         x=ev("(s=>s.pasos[s.i])(PAL._s())"); n+=1; assert n<60
@@ -29,7 +29,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(300); pg.screenshot(path=D+'p5.png'); print('pasos',n,'| fin:',pg.inner_text('#pal-body').replace('\n',' · ')[:260])
     print('voc',ev("Object.values(BRAIN.voc()).map(v=>v.r).join('')"),'pendientes',ev("(p=>[p.nuevas.length,p.repaso.length])(PAL.pendientes())"))
     # preguntas de hoy
-    pg.click('text=Ahora, las preguntas de hoy'); pg.wait_for_timeout(900); pg.screenshot(path=D+'p6.png')
+    pg.click('text=Seguir con las preguntas'); pg.wait_for_timeout(900); pg.screenshot(path=D+'p6.png')
     vis="()=>[getComputedStyle(document.getElementById('qesbox')).display,(document.getElementById('aes-0')||{style:{display:'sin texto'}}).style.display,document.getElementById('btn-es').textContent]"
     print('modo',ev("[S.mode,S.qs.length]"),'antes',ev(vis))
     pg.click('#qbody .qtxt span >> nth=0'); pg.wait_for_timeout(200); print('tocar palabra:',pg.inner_text('#toast'))
@@ -42,10 +42,6 @@ with sync_playwright() as p:
     ev("show('home')"); pg.wait_for_timeout(400); pg.screenshot(path=D+'p10.png')
     # 70 días seguidos
     r=ev("""()=>{const D=Date,out=[];let off=0;const F=class extends D{constructor(...a){a.length?super(...a):super(D.now()+off)}static now(){return D.now()+off}};window.Date=F;let rmax=0;
-      for(let d=1;d<=75;d++){off=d*864e5;const p=PAL.pendientes();rmax=Math.max(rmax,p.repaso.length);const e=PAL.estado();p.repaso.concat(p.nuevas).forEach(k=>{BRAIN.vocMarca(k,Math.random()<.85);if(e.ids.includes(k)&&!e.h.includes(k))e.h.push(k)});localStorage.setItem('palabras',JSON.stringify(e));if([1,2,7,14,30,45,60,75].includes(d))out.push([d,PAL.lectura().pct,PAL.lectura().sabidas,PAL.lectura().curso,p.nuevas.length,p.repaso.length])}window.Date=D;return [out,rmax]}""")
+      for(let d=1;d<=75;d++){off=d*864e5;const p=PAL.pendientes();rmax=Math.max(rmax,p.repaso.length);const e=PAL.estado();p.repaso.concat(p.nuevas).forEach(k=>{BRAIN.vocMarca(k,Math.random()<.85);e.h.push(k)});localStorage.setItem('palabras',JSON.stringify(e));if([1,2,7,14,30,45,60,75].includes(d))out.push([d,PAL.lectura().pct,PAL.lectura().sabidas,PAL.lectura().curso,p.nuevas.length,p.repaso.length])}window.Date=D;return [out,rmax]}""")
     print('día, % leído, sabidas, en curso, nuevas, repaso:',r)
-    # todo abierto
-    print('modos',ev("()=>{const r=[];for(const m of ['quick','flash','realexam','examdry','prueba','multi','videocrit','pares','banco','ultimahora','adaptive']){S={mode:'nada',qs:[]};mod(m);r.push(m+':'+S.qs.length+(S.showES?' ES!':''))}openAfirm();openGaleria();openVerdades();openCuantas();openFlashVideos();return r}"))
-    ev("openLex()"); print('leer deprisa',ev("document.querySelector('.screen.active').id"))
-    ev("toggleGuiado();show('home')"); print('guiado: bloqueados',ev("document.querySelectorAll('.bloq').length"),ev("_guiadoOn()")); ev("toggleGuiado();show('home')"); print('sin guiado',ev("document.querySelectorAll('.bloq').length"))
     print('errores',er); b.close()

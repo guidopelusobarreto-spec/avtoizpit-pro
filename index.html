@@ -109,6 +109,14 @@ html,body{height:100%;background:var(--bg);color:var(--fg);font-family:-apple-sy
 .tb{display:flex;gap:6px;padding:8px 16px;border-top:1px solid var(--bg3);flex-shrink:0;background:var(--bg)}
 .tb button{padding:12px 5px;border-radius:8px;border:none;cursor:pointer;font-size:0.7rem;font-weight:700}
 .btn-lang{background:var(--bg3);color:var(--fg2);flex:0 0 64px}
+.est-c{background:var(--bg2);border:1px solid var(--bg4);border-radius:12px;padding:13px 14px;margin-bottom:10px;font-size:.92rem;color:var(--fg)}
+.est-l{display:flex;justify-content:space-between;align-items:center;gap:8px}.est-l>:last-child{white-space:nowrap}.est-p{font-size:.84rem;color:var(--fg2);line-height:1.45;margin-top:8px}
+.est-m{height:8px;background:var(--bg3);border-radius:4px;overflow:hidden;margin:7px 0}.est-m i{display:block;height:100%;background:var(--acc)}
+.est-b{display:block;width:100%;border:0;border-radius:11px;background:var(--green);color:#fff;font-size:1.05rem;font-weight:800;padding:14px;margin-top:10px;text-align:center}.est-b small{display:block;font-size:.82rem;font-weight:600;margin-top:3px}
+.est-fin{background:var(--bg3);color:var(--fg);font-size:.9rem}
+.est-d{width:1.5rem;height:1.5rem;line-height:1.5rem;border-radius:50%;text-align:center;font-size:.76rem;font-weight:700;background:var(--bg3);color:var(--fg3)}.est-d.si{background:var(--green);color:#fff}.est-d.hoy{outline:2px solid var(--acc)}
+.est-r{flex:1;border:1px solid var(--bg4);background:var(--bg3);color:var(--fg2);border-radius:9px;padding:9px;font-size:.8rem;font-weight:800;margin-top:6px}.est-r small{display:block;font-size:.76rem;font-weight:600;opacity:.85}.est-r.on{background:var(--acc);color:#fff}
+.est-s{display:block;width:100%;border:1px solid var(--acc);background:none;color:var(--acc);border-radius:9px;padding:9px;font-size:.76rem;font-weight:700;margin-top:8px}
 .btn-es{display:block;width:100%;margin:2px 0 10px;padding:9px;border-radius:8px;border:1px solid var(--acc);background:none;color:var(--acc);font-size:.8rem;font-weight:700}
 .btn-ok{background:var(--acc);color:#fff;flex:1}
 .btn-ok:disabled{background:var(--bg3);color:var(--fg3);cursor:not-allowed}
@@ -291,25 +299,14 @@ window.onerror = function(msg, src, line, col, err) {
   <button onclick="openAjustes()" style="background:none;border:none;font-size:1rem;cursor:pointer;color:#8b949e">&#x2699;&#xFE0F;</button>
  </div>
  <div class="scr">
-  <div class="coach"><div class="coach-ttl">&#x1F3AF; Coach Diario</div><div class="coach-msg" id="coach-msg">Calculando...</div><div class="coach-acts" id="coach-acts"></div></div>
-  <div id="exam-countdown" onclick="show('s-sett')" style="display:none;margin:10px 0;padding:10px 14px;border-radius:10px;background:var(--bg2);border:1px solid var(--bg4);font-size:0.75rem;cursor:pointer"></div>
-  <div id="diario" style="margin:0 16px 8px"></div>
-  <div class="predict-box" id="predict-box"></div>
-  <div class="stats">
-   <div class="stat"><div class="stat-n" id="s-seen">0</div><div class="stat-l">Vistas</div></div>
-   <div class="stat"><div class="stat-n" id="s-dom">0</div><div class="stat-l">Dominadas</div></div>
-   <div class="stat"><div class="stat-n" id="s-str">0</div><div class="stat-l">Racha &#x1F525;</div></div>
-  </div>
-  <div class="pw2"><div class="pl"><span>Progreso global</span><span id="gpct">0%</span></div><div class="pb"><div class="pbf" id="gbar" style="width:0%"></div></div></div>
-  <div class="sec-lbl">Tu día</div>
-  <div id="guiado-aviso" style="display:none">&#x1F393; <b>Modo guiado activo.</b> Solo est&aacute; abierto lo que toca hoy seg&uacute;n el plan. Lo dem&aacute;s se desbloquea al cerrar el d&iacute;a, o desactiva el modo guiado en Ajustes.</div>
+  <div id="diario" style="margin:12px 16px 8px"></div>
+  <div class="sec-lbl">Practicar y consultar</div>
   <div class="grid">
-   <button class="card hi full" onclick="openMisionDia()" style="background:rgba(249,115,22,.08);border-color:var(--acc)"><span class="ci">&#x1F5D3;&#xFE0F;</span><span class="ct">Hoy</span><span class="cd">El plan del Profesor: qu&eacute; estudiar exactamente ahora</span></button>
    <button class="card hi full" onclick="openReglas()"><span class="ci">&#x2696;&#xFE0F;</span><span class="ct">Reglas</span><span class="cd">Las leyes y sus casos, y practicar por familia</span></button>
    <button class="card hi full" onclick="show('s-examen')"><span class="ci">&#x23F1;&#xFE0F;</span><span class="ct">Examen</span><span class="cd">Simulacros y entrenamiento de velocidad</span></button>
    <button class="card hi full" onclick="openJuego()"><span class="ci">&#x1F697;</span><span class="ct">Conducir</span><span class="cd">El juego: viaja y responde las 1440 preguntas del banco</span></button>
-   <button class="card full" onclick="show('s-consulta')"><span class="ci">&#x1F50E;</span><span class="ct">Consulta</span><span class="cd">Banco, buscador, glosario y vocabulario</span></button>
-   <button class="card full" onclick="openAnalytics()"><span class="ci">&#x1F4CA;</span><span class="ct">An&aacute;lisis</span><span class="cd">Nivel, transferencia, familias y mediciones</span></button>
+   <button class="card full" onclick="show('s-consulta')"><span class="ci">&#x1F50E;</span><span class="ct">Consulta</span><span class="cd">Buscador, banco, glosario y podcast</span></button>
+   <button class="card full" onclick="openAnalytics()"><span class="ci">&#x1F4CA;</span><span class="ct">An&aacute;lisis</span><span class="cd">Nota estimada, puntos flojos y secciones</span></button>
   </div>
   <div style="height:70px"></div>
  </div>
@@ -334,10 +331,6 @@ window.onerror = function(msg, src, line, col, err) {
  <div class="hdr"><button class="back" onclick="show('s-reglas')">&#8592;</button><div><div class="htitle">&#x1F5BC;&#xFE0F; Galer&iacute;a visual</div><div class="hsub">Cuando manda el dibujo, no el texto</div></div></div>
  <div class="scr"><div id="gal-body"></div></div>
 </div>
-<div id="s-verdades" class="screen">
- <div class="hdr"><button class="back" onclick="show('s-reglas')">&#8592;</button><div><div class="htitle">&#x2705; Solo las verdades</div><div class="hsub">Lo que S&Iacute; es cierto, sin distractores</div></div></div>
- <div class="scr"><div id="ver-body"></div></div>
-</div>
 <div id="s-cuantas" class="screen">
  <div class="hdr"><button class="back" onclick="show('s-examen')">&#8592;</button><div><div class="htitle">&#x2611;&#xFE0F; &iquest;Cu&aacute;ntas hay que marcar?</div><div class="hsub">Antes de responder, cu&aacute;ntas casillas</div></div></div>
  <div class="scr"><div id="cua-body"></div></div>
@@ -357,10 +350,9 @@ window.onerror = function(msg, src, line, col, err) {
  <div class="hdr"><button class="back" onclick="show('home')">&#8592;</button><div><div class="htitle">&#x23F1;&#xFE0F; Examen</div><div class="hsub">Simulacros y velocidad</div></div></div>
  <div class="scr">
   <div class="sec-lbl">Medir</div>
+  <div class="sett-row"><div class="sett-sub">Uno por semana basta. Estudiar te avisa cuando toca.</div></div>
   <div class="grid">
-   <button class="card hi full" onclick="mod('prueba')"><span class="ci">&#x1F4CF;</span><span class="ct">Prueba patr&oacute;n semanal</span><span class="cd">45 preg &bull; 97 pts &bull; misma estructura cada semana, para comparar</span></button>
-   <button class="card hi" onclick="mod('realexam')"><span class="ci">&#x1F4CB;</span><span class="ct">Simulacro real</span><span class="cd">Con feedback &bull; distribuci&oacute;n del examen</span></button>
-   <button class="card hi" onclick="mod('examdry')"><span class="ci">&#x1F393;</span><span class="ct">Examen seco</span><span class="cd">Sin feedback &bull; condiciones reales</span></button>
+   <button class="card hi full" onclick="mod('realexam')"><span class="ci">&#x1F4CB;</span><span class="ct">Simulacro</span><span class="cd">45 preguntas &bull; 40 min &bull; reparto oficial &bull; el resultado, al final</span></button>
   </div>
   <div class="sec-lbl">Entrenar la t&eacute;cnica</div>
   <div class="grid">
@@ -370,8 +362,6 @@ window.onerror = function(msg, src, line, col, err) {
   <div class="sec-lbl">Entrenar velocidad</div>
   <div class="grid">
    <button class="card" onclick="modoVelocidad()"><span class="ci">&#x26A1;</span><span class="ct">Modo velocidad</span><span class="cd">Meta por pregunta &bull; terminar en menos de 15 min</span></button>
-   <button class="card" onclick="mod('quick')"><span class="ci">&#x1F680;</span><span class="ct">R&aacute;pido</span><span class="cd">10 preg &bull; 5 min</span></button>
-   <button class="card" onclick="mod('flash')"><span class="ci">&#x26A1;</span><span class="ct">Rel&aacute;mpago</span><span class="cd">5 preg &bull; 2 min</span></button>
    <button class="card" onclick="mod('ultimahora')"><span class="ci">&#x1F525;</span><span class="ct">&Uacute;ltima hora</span><span class="cd">Lo que no dominas y m&aacute;s puntos vale</span></button>
   </div>
   <div style="height:70px"></div>
@@ -387,13 +377,8 @@ window.onerror = function(msg, src, line, col, err) {
    <button class="card hi full" onclick="openLeyes()"><span class="ci">&#x1F4D6;</span><span class="ct">Leyes y casos</span><span class="cd">Las reglas explicadas, con im&aacute;genes y m&eacute;todo</span></button>
    <button class="card hi full" onclick="openAfirm()"><span class="ci">&#x2696;&#xFE0F;</span><span class="ct">Verdadero o falso</span><span class="cd">249 frases que no cambian de veredicto salgan en la pregunta que salgan</span></button>
    <button class="card hi full" onclick="openGaleria()"><span class="ci">&#x1F5BC;&#xFE0F;</span><span class="ct">Galer&iacute;a visual</span><span class="cd">El mismo enunciado con distinta foto: el diccionario de escenas</span></button>
-   <button class="card hi full" onclick="openVerdades()"><span class="ci">&#x2705;</span><span class="ct">Solo las verdades</span><span class="cd">Las afirmaciones correctas, sin elegir: se leen, no se contestan</span></button>
    <button class="card hi full" onclick="openCifras()"><span class="ci">&#x1F522;</span><span class="ct">Cifras duras</span><span class="cd">Los datos que no se deducen: metros, plazos y porcentajes</span></button>
    <button class="card hi full" onclick="mod('pares')"><span class="ci">&#x1F3AD;</span><span class="ct">Pares trampa</span><span class="cd">Mismo texto y mismas opciones, distinta respuesta</span></button>
-   <button class="card hi" onclick="openConfusiones()"><span class="ci">&#x1F500;</span><span class="ct">Confusiones</span><span class="cd">Lo que fallas siempre igual</span></button>
-   <button class="card hi" onclick="mod('corrective')"><span class="ci">&#x1F3AF;</span><span class="ct">Mis errores</span><span class="cd">Segundo intento en las falladas</span></button>
-   <button class="card" onclick="mod('srs')"><span class="ci">&#x1F4C5;</span><span class="ct">Repaso vencido</span><span class="cd">Lo que toca hoy por repetici&oacute;n espaciada</span></button>
-   <button class="card" onclick="mod('adaptive')"><span class="ci">&#x1F9E0;</span><span class="ct">Adaptativo</span><span class="cd">Interleaving sobre tus debilidades</span></button>
    <button class="card" onclick="mod('videocrit')"><span class="ci">&#x1F3AC;</span><span class="ct">V&iacute;deos cr&iacute;ticos</span><span class="cd">58 situaciones &bull; siempre caen 2 en el examen</span></button>
    <button class="card" onclick="mod('multi')"><span class="ci">&#x2705;</span><span class="ct">Multirespuesta</span><span class="cd">Las de varias correctas, donde m&aacute;s se falla</span></button>
   </div>
@@ -409,28 +394,21 @@ window.onerror = function(msg, src, line, col, err) {
    <button class="card hi full" onclick="openSearch()"><span class="ci">&#x1F50D;</span><span class="ct">Buscar</span><span class="cd">Cualquier pregunta por texto</span></button>
    <button class="card" onclick="mod('banco')"><span class="ci">&#x1F4DA;</span><span class="ct">Banco completo</span><span class="cd">Las 1440 preguntas</span></button>
    <button class="card" onclick="openGlos()"><span class="ci">&#x1F4D6;</span><span class="ct">Glosario</span><span class="cd">Abreviaturas y t&eacute;rminos</span></button>
-   <button class="card" onclick="openFlash()"><span class="ci">&#x1F0CF;</span><span class="ct">Flashcards</span><span class="cd">Vocabulario BG-ES</span></button>
    <button class="card" onclick="openPodcast()"><span class="ci">&#x1F3A7;</span><span class="ct">Podcast biling&uuml;e</span><span class="cd">Escuchar sin tocar la pantalla</span></button>
    <button class="card" onclick="openProg()"><span class="ci">&#x1F3C6;</span><span class="ct">Progreso</span><span class="cd">Calendario, rachas y logros</span></button>
   </div>
   <div style="height:70px"></div>
  </div>
 </div>
-<div id="s-sets" class="screen">
- <div class="hdr"><button class="back" onclick="show('home')">&#x2190;</button><div><div class="htitle">Sets por Frecuencia</div><div class="hsub">Tests de pr&aacute;ctica de avtoizpit.com</div></div></div>
- <div style="padding:7px 16px;font-size:0.6rem;color:#8b949e;background:#161b22;border-bottom:1px solid #2d333b;flex-shrink:0">Este orden no es oficial: usa mejor las 10 de hoy.</div>
- <div class="scr" id="sets-c"></div>
-</div>
 <div id="s-q" class="screen">
  <div class="hdr">
   <button class="back" onclick="backC()">&#x2190;</button>
   <div style="flex:1;min-width:0"><div class="htitle" id="qtit">Modo</div><div class="hsub" id="qsub"></div></div>
   <div id="qtimer" style="font-size:0.65rem;font-weight:700;color:#f97316;min-width:36px;text-align:right;display:none"></div>
-  <button onclick="openTutor()" style="background:none;border:none;font-size:0.95rem;cursor:pointer;padding:4px 6px">&#x1F916;</button>
  </div>
  <div class="qpw"><div class="qpb"><div class="qpbf" id="qpf"></div></div><div class="qpi"><span id="qn">1/45</span><span id="qsc2">0 pts</span><span id="q-speed" style="margin-left:4px"></span></div></div>
  <div id="timer-bar" class="timer-bar" style="display:none"></div>
- <div id="dry-banner" class="dry-banner">🎓 EXAMEN SECO — Sin feedback. Resultados al final.</div>
+ <div id="dry-banner" class="dry-banner">📋 Simulacro: el resultado se ve al final.</div>
  <div class="bdg" id="bdg"></div>
  <div class="qsc" id="qbody"></div>
  <div class="tb">
@@ -457,7 +435,6 @@ window.onerror = function(msg, src, line, col, err) {
    <button class="rbtn p" onclick="openReview()">🔍 Revisar errores</button>
    <button class="rbtn p" id="btn-corrective" onclick="startCorrectiveFeedback()" style="display:none">🎯 Repasar falladas</button>
    <button class="rbtn p" onclick="retry()">🔄 Repetir</button>
-   <button class="rbtn p" onclick="mod('ultimahora')">⚡ Última Hora</button>
    <button class="rbtn s" onclick="show('home')">🏠 Inicio</button>
   </div>
  </div>
@@ -467,35 +444,13 @@ window.onerror = function(msg, src, line, col, err) {
  <div class="scr" id="rev-body"></div>
 </div>
 <div id="s-an" class="screen">
- <div class="hdr"><button class="back" onclick="show('home')">&#x2190;</button><div><div class="htitle">&#x1F4C8; Análisis</div><div class="hsub">4 agentes coordinados</div></div></div>
+ <div class="hdr"><button class="back" onclick="show('home')">&#x2190;</button><div><div class="htitle">&#x1F4C8; Análisis</div><div class="hsub">Dónde estás y qué te falla</div></div></div>
  <div class="scr" id="an-body"></div>
 </div>
 <div id="s-glos" class="screen">
  <div class="hdr"><button class="back" onclick="show('home')">&#x2190;</button><div class="htitle">Glosario BG-ES</div></div>
  <div class="gs"><input class="gi" id="gi" placeholder="Buscar..." oninput="filtG(this.value)"></div>
  <div class="scr" id="glist"></div>
-</div>
-<div id="s-flash" class="screen">
- <div class="hdr">
-  <button class="back" onclick="show('home')">&#x2190;</button>
-  <div style="flex:1"><div class="htitle">Flashcards</div><div class="hsub" id="fc-sub">0 tarjetas</div></div>
-  <button onclick="shuffleFlash()" style="background:none;border:none;color:#8b949e;cursor:pointer;padding:4px 8px">&#x1F500;</button>
- </div>
- <div class="fc-wrap">
-  <div class="fc-prog" id="fc-prog"></div>
-  <div class="fc" id="fc-card" onclick="flipCard()">
-   <div class="fc-front" id="fc-front">...</div>
-   <div class="fc-back" id="fc-back"></div>
-   <div class="fc-sub2" id="fc-sub2">Toca para ver</div>
-  </div>
-  <div class="fc-btns" id="fc-btns" style="display:none">
-   <button class="fc-btn fc-no" onclick="fcAnswer(false)">&#x274C; No</button>
-   <button class="fc-btn fc-yes" onclick="fcAnswer(true)">&#x2705; Si</button>
-  </div>
-  <div class="fc-btns" id="fc-flip-btn">
-   <button class="fc-btn" style="background:#21262d;color:#e6edf3" onclick="flipCard()">&#x1F504; Ver</button>
-  </div>
- </div>
 </div>
 <div id="s-prog" class="screen">
  <div class="hdr"><button class="back" onclick="show('home')">←</button><div class="htitle">📊 Mi Progreso</div></div>
@@ -528,7 +483,6 @@ window.onerror = function(msg, src, line, col, err) {
    <div id="hour-stats" style="padding:0 16px"></div>
   </div>
   <!-- Progreso sets y módulos -->
-  <div class="psec"><div class="pst">Sets 1-8</div><div id="pp-sets"></div></div>
   <div class="psec"><div class="pst">Módulos</div><div id="pp-mods"></div></div>
   <!-- Historial simulacros -->
   <div class="psec"><div class="pst">Últimos simulacros</div><div id="pp-ex"></div></div>
@@ -543,40 +497,6 @@ window.onerror = function(msg, src, line, col, err) {
  <div class="scr" style="padding:16px">
   <input id="search-inp" class="search-inp" type="search" placeholder="Buscar en búlgaro o español..." oninput="doSearch()">
   <div id="search-results" style="color:#8b949e;font-size:0.65rem">Escribe para buscar entre 1440 preguntas</div>
- </div>
-</div>
-
-<!-- ═══ SECCIONES ═══════════════════════════════════════════════════ -->
-<div id="s-sections" class="screen">
- <div class="hdr"><button class="back" onclick="show('home')">←</button><div class="htitle">📚 Estudiar por sección</div></div>
- <div class="scr" style="padding:16px">
-  <div style="font-size:0.65rem;color:var(--fg3);margin-bottom:12px">El Coach detecta tu sección más débil. Aquí puedes entrenar cualquiera.</div>
-  <div class="sec-grid">
-   <button class="sec-card" onclick="mod('sec_1')">
-    <div class="sec-n">R1</div><div class="sec-lname">Vehículo</div>
-    <div class="sec-sub">Técnica y documentación</div>
-   </button>
-   <button class="sec-card" onclick="mod('sec_2')">
-    <div class="sec-n">R2</div><div class="sec-lname">Vías</div>
-    <div class="sec-sub">Carriles, velocidades, señales viales</div>
-   </button>
-   <button class="sec-card" onclick="mod('sec_3')" style="border-color:rgba(249,115,22,.4)">
-    <div class="sec-n">R3</div><div class="sec-lname">Señales</div>
-    <div class="sec-sub">⭐ 8 por examen</div>
-   </button>
-   <button class="sec-card" onclick="mod('sec_4')" style="border-color:rgba(249,115,22,.5)">
-    <div class="sec-n">R4</div><div class="sec-lname">Normas</div>
-    <div class="sec-sub">🔥 25 por examen</div>
-   </button>
-   <button class="sec-card" onclick="mod('sec_5')">
-    <div class="sec-n">R5</div><div class="sec-lname">Factores</div>
-    <div class="sec-sub">Conducción segura</div>
-   </button>
-   <button class="sec-card" onclick="mod('sec_6')">
-    <div class="sec-n">R6</div><div class="sec-lname">Obligaciones</div>
-    <div class="sec-sub">Sanciones y normas</div>
-   </button>
-  </div>
  </div>
 </div>
 
@@ -601,14 +521,6 @@ window.onerror = function(msg, src, line, col, err) {
    Sin tocar la pantalla. Ideal para caminar, cocinar o cualquier actividad.
   </div>
   <div id="pod-options"></div>
- </div>
-</div>
-
-<!-- ═══ MISIÓN DEL DÍA ════════════════════════════════════════════ -->
-<div id="s-mision" class="screen">
- <div class="hdr"><button class="back" onclick="show('home')">←</button><div class="htitle">🎯 Misión de Hoy</div></div>
- <div class="scr">
-  <div id="mision-panel" style="padding:0"></div>
  </div>
 </div>
 
@@ -655,7 +567,7 @@ window.onerror = function(msg, src, line, col, err) {
   <!-- Tamano de letra -->
   <div class="sett-row">
    <div class="sett-lbl">🔍 Tamaño de letra</div>
-   <div class="sett-sub">Afecta a TODA la app: preguntas, respuestas, explicaciones, el plan del d&iacute;a, el l&eacute;xico y las cifras</div>
+   <div class="sett-sub">Afecta a TODA la app: preguntas, respuestas, explicaciones, palabras y cifras</div>
    <div style="display:flex;gap:6px;margin-top:8px">
     <button id="fs-1" class="sett-btn" style="flex:1;margin-top:0" onclick="setFontScale(1)">A</button>
     <button id="fs-2" class="sett-btn" style="flex:1;margin-top:0" onclick="setFontScale(1.15)">A+</button>
@@ -669,14 +581,6 @@ window.onerror = function(msg, src, line, col, err) {
     <div class="qes-txt">¿Qué señal advierte del peligro?</div>
    </div>
   </div>
-  <!-- API Key -->
-  <div class="sett-row">
-   <div class="sett-lbl">API Key Claude (Instructor IA)</div>
-   <div class="sett-sub">Se guarda solo en tu dispositivo</div>
-   <input class="sett-inp" id="api-key-inp" type="password" placeholder="sk-ant-...">
-   <button class="sett-btn" onclick="saveAPIKey()">💾 Guardar</button>
-   <div style="font-size:0.55rem;color:#6e7681;margin-top:6px" id="api-key-status"></div>
-  </div>
   <!-- Velocidad TTS búlgaro -->
   <div class="sett-row">
    <div class="sett-lbl">Velocidad audio búlgaro</div>
@@ -684,17 +588,6 @@ window.onerror = function(msg, src, line, col, err) {
     <button id="spd-slow" class="sett-btn" style="flex:1;margin-top:0;background:var(--bg3);color:var(--fg)" onclick="setSpeed(0.6)">Lenta</button>
     <button id="spd-norm" class="sett-btn" style="flex:1;margin-top:0" onclick="setSpeed(0.85)">Normal</button>
     <button id="spd-fast" class="sett-btn" style="flex:1;margin-top:0;background:var(--bg3);color:var(--fg)" onclick="setSpeed(1.0)">Rápida</button>
-   </div>
-  </div>
-  <!-- Notificaciones -->
-  <div class="sett-row">
-   <div class="sett-lbl">🔔 Recordatorio diario</div>
-   <div class="sett-sub">Aviso diario para mantener la racha (Android)</div>
-   <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
-    <input id="notif-hour" type="number" min="6" max="22" value="9"
-     style="width:70px;background:var(--bg2);border:1px solid var(--bg4);border-radius:8px;padding:8px;color:var(--fg);font-size:0.75rem;text-align:center">
-    <span style="font-size:0.65rem;color:var(--fg2)">horas</span>
-    <button class="sett-btn" style="margin-top:0;flex:1" onclick="setupNotifications()">Activar</button>
    </div>
   </div>
   <!-- Videos del telefono -->
@@ -730,12 +623,6 @@ window.onerror = function(msg, src, line, col, err) {
    <input class="sett-inp" id="new-pw-inp" type="password" placeholder="Nueva contraseña" style="margin-top:8px">
    <button class="sett-btn" onclick="changePassword()">Cambiar</button>
   </div>
-  <!-- Modo guiado -->
-  <div class="sett-row">
-   <div class="sett-lbl">&#x1F393; Modo guiado (El Profesor manda)</div>
-   <div class="sett-sub">Bloquea los modos que no est&aacute;n en el plan de hoy y te dice exactamente qu&eacute; hacer al terminar cada sesi&oacute;n. Al cerrar el d&iacute;a se desbloquea todo. Desact&iacute;valo si prefieres elegir t&uacute;.</div>
-   <button id="guiado-btn" class="sett-btn" style="margin-top:8px" onclick="toggleGuiado()">Desactivado</button>
-  </div>
   <!-- Pausa de recuperacion -->
   <div class="sett-row">
    <div class="sett-lbl">&#x1F914; Pausa de recuperaci&oacute;n</div>
@@ -745,29 +632,16 @@ window.onerror = function(msg, src, line, col, err) {
   <!-- Reiniciar progreso -->
   <div class="sett-row">
    <div class="sett-lbl">&#x267B;&#xFE0F; Reiniciar progreso</div>
-   <div class="sett-sub">Borra respuestas, racha, simulacros y estad&iacute;sticas. Conserva contrase&ntilde;a, tema, tama&ntilde;o de letra, fecha de examen y clave de API. Pide doble confirmaci&oacute;n.</div>
+   <div class="sett-sub">Borra respuestas, racha, simulacros y estad&iacute;sticas. Conserva contrase&ntilde;a, tema, tama&ntilde;o de letra y fecha de examen. Pide doble confirmaci&oacute;n.</div>
    <button class="sett-btn" style="margin-top:8px;background:#7f1d1d;color:#fff" onclick="resetProgreso()">&#x1F5D1;&#xFE0F; Borrar mi progreso</button>
   </div>
   <!-- Info -->
   <div class="sett-row" style="font-size:0.6rem;color:#8b949e;line-height:1.8">
    <span id="info-ver">Авто Изпит PRO</span><br>
-   MREST 100% traducido ES • Superlearning integrado<br>
    Orden de estudio: reparto oficial del examen (ИААА, proyecto de 2024)
   </div>
  </div>
 </div>
-<div id="s-confus" class="screen">
- <div class="hdr"><button class="back" onclick="show('home')">&#8592;</button><div class="htitle">&#x1F500; Confusiones</div></div>
- <div class="body" id="conf-list"></div>
-</div>
-<div class="to" id="tutor">
- <div class="tp">
-  <div class="tph"><span style="font-size:0.9rem">&#x1F916;</span><div class="tpht">Instructor Claude</div><button class="tphc" onclick="closeTutor()">&#x2715;</button></div>
-  <div class="tm" id="tmsgs"></div>
-  <div class="tpi"><input id="tinp" placeholder="Pregunta en español..." onkeydown="if(event.key==='Enter')sendT()"><button onclick="sendT()">&#x2191;</button></div>
- </div>
-</div>
-
 <div id="install-banner" style="position:fixed;bottom:0;left:0;right:0;background:#161b22;border-top:1px solid #2d333b;padding:12px 16px;display:none;align-items:center;gap:12px;z-index:500">
  <div style="flex:1;font-size:0.65rem;color:#e6edf3">&#x1F4F2; Instalar como app</div>
  <button onclick="installPWA()" style="background:#f97316;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:0.6rem;font-weight:700;cursor:pointer">Instalar</button>
@@ -800,6 +674,7 @@ window.onerror = function(msg, src, line, col, err) {
 <!-- ═══ LÓGICA ══════════════════════════════════════════════════ -->
 <script src="brain.js"></script>
 <script src="palabras.js"></script>
+<script src="estudio.js"></script>
 <script src="agents.js"></script>
 <script src="app.js"></script>
 <script src="juego.js"></script>
@@ -841,7 +716,7 @@ window.onerror = function(msg, src, line, col, err) {
     if (typeof AGENTS !== 'undefined') AGENTS.valorar(ALL, sources);
     if (typeof BRAIN !== 'undefined') BRAIN.initFreq(ALL);
     var sub = document.getElementById('hero-sub');
-    if (sub) sub.textContent = ALL.length + ' preg • 4 agentes • Simulacro Real • TTS búlgaro';
+    if (sub) sub.textContent = ALL.length + ' preguntas del banco oficial';
     var ver = document.getElementById('hero-ver');
     if (ver) ver.textContent = 'Versión ' + APP_VERSION + ' • Actualizada el ' + APP_FECHA;
     var inf = document.getElementById('info-ver');
@@ -869,7 +744,6 @@ window.onerror = function(msg, src, line, col, err) {
     if (typeof initApp === 'function') initApp();
     if (typeof show === 'function') show('home');
     if (typeof uhome === 'function') uhome();
-    if (typeof doCoach === 'function') setTimeout(doCoach, 300);
   }
 
   function doPW() {

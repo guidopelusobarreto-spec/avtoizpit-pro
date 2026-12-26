@@ -57,6 +57,6 @@ with sync_playwright() as p:
       R.push([n,G.acabado,G.res.length===N,N,G.res.filter(Boolean).length,Math.round(k/40)+'s'].join(' '));} return R}'''))
     pg.click('#jg-panel >> text=Niveles'); print('menú',pg.inner_text('#jg-num')); pg.screenshot(path='/tmp/menu.png')
     pg.evaluate("JUEGO_UI.nivel('fallos')"); pg.wait_for_timeout(300); print('fallos',pg.evaluate("[JUEGO_UI.estado().lista.length,JUEGO_UI.falladas().length]"))
-    pg.click('#s-juego .back'); pg.wait_for_timeout(200); print('10 de hoy con fallos del juego:',pg.evaluate("(()=>{localStorage.removeItem('diez');const f=JUEGO_UI.falladas().map(e=>e.id);return _diezEstado().ids.filter(i=>f.includes(i)).length})()"))
+    pg.click('#s-juego .back'); pg.wait_for_timeout(200); print('vuelve a',pg.evaluate("document.querySelector('.screen.active').id"))
     pg.context.set_offline(True); pg.reload(); pg.wait_for_timeout(2500); print('sin red',pg.evaluate("[JUEGO_ESC.length,JUEGO_NIVELES.length]"))
     print('errores',er); b.close()

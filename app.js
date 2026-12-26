@@ -5,7 +5,7 @@ if(typeof MREST==='undefined')var MREST=[];
 
 // Versión visible en Inicio y en Ajustes. Cambiarla en cada publicación,
 // a la vez que BUILD_ID de sw.js.
-var APP_VERSION = '9.0';
+var APP_VERSION = '9.1';
 var APP_FECHA   = '26.12.2026';   // última actualización de la app
 var BANCO_FECHA = '01.12.2026';   // edición del banco oficial
 
@@ -199,8 +199,6 @@ function _ponerFotograma(el, qId) {
   nota.textContent = 'El vídeo no está disponible ahora. Este es el instante que decide la escena: con él la pregunta se responde igual.';
   el.parentNode.insertBefore(nota, el);
 }
-var SC  = ['#f97316','#3b82f6','#22c55e','#eab308','#a855f7','#ec4899','#06b6d4','#84cc16'];
-var APP_PW = localStorage.getItem('app_pw') || 'guido2024';
 var TTS_SPEED = parseFloat(localStorage.getItem('tts_speed') || '0.85');
 var _deferredInstall = null;
 
@@ -222,7 +220,6 @@ window.resetProgreso = resetProgreso;
 function changePassword() {
   var np = document.getElementById('new-pw-inp').value.trim();
   if (!np || np.length < 4) { toast('Mínimo 4 caracteres'); return; }
-  APP_PW = np;
   localStorage.setItem('app_pw', np);
   document.getElementById('new-pw-inp').value = '';
   toast('Contraseña cambiada');
@@ -283,16 +280,6 @@ function dismissBanner() {
   sessionStorage.setItem('banner_oculto', '1');
 }
 
-// ── SETTINGS ──────────────────────────────────
-function saveAPIKey() {
-  var key = document.getElementById('api-key-inp').value.trim();
-  if (!key || !key.startsWith('sk-')) { toast('API key no válida — debe empezar con sk-'); return; }
-  localStorage.setItem('claude_api_key', key);
-  document.getElementById('api-key-inp').value = '';
-  document.getElementById('api-key-status').textContent = 'API key guardada';
-  toast('API key guardada');
-}
-function getAPIKey() { return localStorage.getItem('claude_api_key') || ''; }
 
 // ─── Fecha de examen ──────────────────────────────────────────────
 function getExamDate() { return localStorage.getItem('exam_date') || ''; }
@@ -313,7 +300,6 @@ function saveExamDate() {
   if (!v) {
     localStorage.removeItem('exam_date');
     if (st) st.textContent = 'Sin fecha — repasos con intervalos normales';
-    renderExamCountdown();
     return;
   }
   localStorage.setItem('exam_date', v);
@@ -322,23 +308,12 @@ function saveExamDate() {
     n < 0  ? '⚠️ Esa fecha ya pasó — actualízala' :
     n === 0 ? '¡El examen es HOY! Успех! 🍀' :
     'Guardado: faltan ' + n + ' día' + (n===1?'':'s');
-  renderExamCountdown();
 }
 
-function renderExamCountdown() {
-  var el = document.getElementById('exam-countdown');
-  if (!el) return;
-  var n = daysToExam();
-  if (n === null || n < 0) { el.style.display = 'none'; return; }
-  el.style.display = '';
-  el.innerHTML = n === 0
-    ? '🎯 <b>¡El examen es HOY!</b> Успех! 🍀'
-    : '🎯 <b>' + n + ' día' + (n===1?'':'s') + '</b> para el examen · objetivo 97/97 en &lt;20 min';
-}
 function setSpeed(s) {
   TTS_SPEED = s;
-  localStorage.setItem('tts_speed', String(s));
-  toast('Velocidad: ' + (s === 0.6 ? 'lenta' : s === 0.85 ? 'normal' : 'rapida'));
+  TTS.setSpeedBG(s);
+  toast('Velocidad: ' + (s === 0.6 ? 'lenta' : s === 0.85 ? 'normal' : 'rápida'));
 }
 
 // ── Tamano de letra (presbicia) ───────────────
@@ -375,39 +350,9 @@ function loadFontScale() {
 window.setFontScale  = setFontScale;
 window.applyFontScale = applyFontScale;
 
-// ── TTS ───────────────────────────────────────
-var _ttsVoice = null;
-function initTTS() {
-  if (!window.speechSynthesis) return;
-  function findVoice() {
-    var voices = window.speechSynthesis.getVoices();
-    _ttsVoice = voices.find(function(v) { return v.lang && v.lang.toLowerCase().startsWith('bg'); }) || null;
-  }
-  findVoice();
-  window.speechSynthesis.onvoiceschanged = findVoice;
-}
-function speak(text) {
-  if (!window.speechSynthesis || !text) return;
-  window.speechSynthesis.cancel();
-  var utt = new SpeechSynthesisUtterance(text);
-  utt.lang = 'bg-BG';
-  utt.rate = TTS_SPEED;
-  if (_ttsVoice) utt.voice = _ttsVoice;
-  window.speechSynthesis.speak(utt);
-}
 
 // ── BANCO ─────────────────────────────────────
 var ALL_MAP = {}, ALL = [];
-function buildAll() {
-  [].concat(RANKED, TRAPS, PTS3, MULTI, MREST, VIDS).forEach(function(q) {
-    if (q && q.id && typeof q.id === 'number' && !ALL_MAP[q.id]) ALL_MAP[q.id] = q;
-  });
-  ALL = Object.values(ALL_MAP);
-  AGENTS.valorar(ALL, [RANKED, TRAPS, PTS3, MULTI, MREST, VIDS]);
-  BRAIN.initFreq(ALL);
-  document.getElementById('hero-sub').textContent =
-    ALL.length + ' preg \u2022 4 agentes \u2022 Simulacro Real \u2022 TTS búlgaro';
-}
 
 // Las explicaciones de respuestas con imagen citan las opciones por su
 // orden en el banco («1)», «la segunda»), pero en pantalla salen
@@ -439,7 +384,6 @@ window.leerExp = leerExp;
 // boton fisico de atras salia de la PWA. Ahora cada pantalla empuja un
 // estado y popstate nos devuelve a la anterior.
 var _PILA = ['home'];
-var _navInterna = false;
 
 function _volverAtras() {
   // dentro de una sesion de preguntas, atras NO debe perder el progreso
@@ -478,15 +422,9 @@ function show(id, sinHistorial) {
     var el = document.getElementById(id);
     if (!el) { console.warn('[show] elemento no encontrado:', id); return; }
     el.classList.add('active');
-    if (id === 'home') { try{aplicarModoGuiado();}catch(e){console.warn(e);} try{uhome();}catch(e){console.warn(e);} try{doCoach();}catch(e){console.warn(e);} try{renderExamCountdown();}catch(e){console.warn(e);} }
-    if (id === 's-sett') { var _gb = document.getElementById('guiado-btn'); if (_gb) _gb.textContent = _guiadoOn() ? 'Activado' : 'Desactivado'; }
+    if (id === 'home') { try{uhome();}catch(e){console.warn(e);} }
     if (id === 's-prog') try{rendProg();}catch(e){console.warn(e);}
     if (id === 's-sett') {
-      try {
-        var k = getAPIKey();
-        var el2 = document.getElementById('api-key-status');
-        if(el2) el2.textContent = k ? 'API key configurada' : 'Sin API key';
-      } catch(e){console.warn(e);}
       try {
         var edi = document.getElementById('exam-date-inp');
         if (edi) edi.value = getExamDate();
@@ -513,142 +451,31 @@ function toast(msg, ms) {
 function uhome() {
   try {
     if (typeof BRAIN === 'undefined' || !ALL || !ALL.length) return;
-    var m = BRAIN.getMetrics();
-    var el;
-    el = document.getElementById('s-seen'); if(el) el.textContent = m.seen;
-    el = document.getElementById('s-dom'); if(el) el.textContent = m.dominated;
-    el = document.getElementById('s-str'); if(el) el.textContent = BRAIN.getDiario().racha;
-    el = document.getElementById('gpct'); if(el) el.textContent = m.pct+'%';
-    el = document.getElementById('gbar'); if(el) el.style.width = m.pct+'%';
-    pintarDiario();
+    BRAIN.fotoDelDia(ALL);
+    EST.portada();
   } catch(e) { console.warn('[uhome]', e); }
-}
-// Meta de hoy: cuánto llevas, los últimos siete días y la racha.
-function _diezBoton() {
-  var h = 0, n = 10;
-  try { var e = _diezEstado(); h = e.h.length; n = e.ids.length; } catch (err) { console.warn('[diez]', err); return ''; }
-  var fin = h >= n;
-  return '<button onclick="diezHoy()" style="width:100%;margin-top:10px;padding:11px;border-radius:9px;border:0;font-size:0.8rem;font-weight:800;'+
-    'background:'+(fin?'var(--bg3)':'var(--green)')+';color:'+(fin?'var(--fg2)':'#fff')+'">'+
-    (fin ? '✅ Las 10 de hoy, hechas' : h ? '▶ Seguir con las 10 de hoy ('+h+'/'+n+')' : '▶ Las '+n+' preguntas de hoy')+'</button>';
-}
-function pintarDiario() {
-  var c = document.getElementById('diario'); if (!c) return;
-  var d = BRAIN.getDiario(), falta = Math.max(0, d.meta - d.hoy);
-  var ex = daysToExam();
-  var frase = !falta ? '✅ Meta cumplida. Mañana, otra vez.'
-    : !d.hoy ? (d.racha ? 'Haz una hoy y salvas tu racha de ' + d.racha + (d.racha === 1 ? ' día.' : ' días.') : 'Empieza con una sola. Lo difícil es empezar.')
-    : 'Te faltan ' + falta + ' para la meta de hoy.';
-  if (ex > 0) frase += ' Quedan ' + ex + (ex === 1 ? ' día' : ' días') + ' para el examen.';
-  c.innerHTML = '<div style="background:var(--bg2);border:1px solid '+(falta?'var(--bg4)':'var(--green)')+';border-radius:12px;padding:12px 14px">'+
-    '<div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:800;color:var(--fg)"><span>🎯 Meta de hoy: '+d.hoy+'/'+d.meta+'</span><span>🔥 '+d.racha+'</span></div>'+
-    '<div style="height:9px;background:var(--bg3);border-radius:5px;overflow:hidden;margin:8px 0"><div style="height:100%;width:'+Math.min(100, Math.round(d.hoy/d.meta*100))+'%;background:'+(falta?'var(--acc)':'var(--green)')+'"></div></div>'+
-    '<div style="font-size:0.7rem;color:var(--fg2);line-height:1.4">'+frase+'</div>'+
-    PAL.boton()+
-    _diezBoton()+
-    PAL.barra()+
-    '<div style="display:flex;justify-content:space-between;margin-top:9px">'+d.dias.map(function(x){
-      var ok = x.n >= d.meta, algo = x.n > 0;
-      return '<div style="text-align:center;font-size:0.6rem;color:var(--fg2)"><div style="width:1.35rem;height:1.35rem;line-height:1.35rem;border-radius:50%;font-weight:700;'+
-        'background:'+(ok?'var(--green)':algo?'var(--acc)':'var(--bg3)')+';color:'+(algo?'#fff':'var(--fg3)')+(x.hoy?';outline:2px solid var(--acc)':'')+'">'+(ok?'✓':x.n||'')+'</div>'+x.letra+'</div>';
-    }).join('')+'</div>'+
-    '<div style="display:flex;gap:6px;margin-top:10px">'+[10,20,40].map(function(n){
-      return '<button onclick="cambiarMeta('+n+')" style="flex:1;padding:7px;border-radius:8px;border:1px solid var(--bg4);font-size:0.65rem;font-weight:700;background:'+(d.meta===n?'var(--acc)':'var(--bg3)')+';color:'+(d.meta===n?'#fff':'var(--fg2)')+'">'+n+' al día</button>';
-    }).join('')+'</div></div>';
-}
-function cambiarMeta(n) { BRAIN.setMeta(n); pintarDiario(); }
-window.cambiarMeta = cambiarMeta;
-function doCoach() {
-  AGENTS.runCoach(function(res) {
-    document.getElementById('coach-msg').innerHTML = res.msg;
-    var ac = document.getElementById('coach-acts'); ac.innerHTML = '';
-    res.acts.forEach(function(a) {
-      var btn = document.createElement('button'); btn.className = 'cbtn';
-      btn.innerHTML = a.t; btn.setAttribute('onclick', a.fn); ac.appendChild(btn);
-    });
-    var pb = document.getElementById('predict-box');
-    var m = BRAIN.getMetrics();
-    if (res.prediction && m.seen >= 50) {
-      pb.classList.add('show');
-      var p = res.prediction;
-      if (m.avgScore >= 90 && m.examsCount >= 3 && m.pct >= 60) {
-        pb.className = 'predict-box show go';
-        pb.innerHTML = '\u2705 Listo para presentarte &mdash; ' + p.date;
-      } else if (m.avgScore >= 80) {
-        pb.className = 'predict-box show soon';
-        pb.innerHTML = '\u26A1 Estimado listo: ' + p.date + ' (' + p.days + ' días)';
-      } else {
-        pb.className = 'predict-box show notyet';
-        pb.innerHTML = '\uD83D\uDCAA Estimado: ' + p.date + ' &mdash; ' + p.days + ' días a este ritmo';
-      }
-    } else {
-      pb.className = 'predict-box';
-    }
-  });
 }
 function bdg(p, cls, txt) {
   var b = document.createElement('span'); b.className = 'b ' + cls; b.textContent = txt; p.appendChild(b);
 }
 function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
-// ── SETS ──────────────────────────────────────
-function openSets() {
-  var c = document.getElementById('sets-c'); c.innerHTML = '';
-  for (var i = 0; i < 8; i++) {
-    var qs = RANKED.slice(i*45, (i+1)*45);
-    var af = (qs.reduce(function(s,q){return s+(q.f||0);},0)/45/200*100).toFixed(1);
-    var sp = BRAIN.get().sp['s'+i] || {seen:0};
-    var pct = Math.round(sp.seen/45*100); var col = SC[i];
-    var withES = qs.filter(function(q){return q.es;}).length;
-    var d = document.createElement('div'); d.className = 'set-row';
-    (function(idx){ d.onclick = function(){ startSet(idx); }; })(i);
-    d.innerHTML = '<div class="set-c" style="background:'+col+'22;color:'+col+'">'+(i+1)+'</div>'+
-      '<div class="set-i"><div class="set-t">Set '+(i+1)+' \u2014 Ranks '+(i*45+1)+'\u2013'+((i+1)*45)+'</div>'+
-      '<div class="set-m">Frec. '+af+'% &bull; '+sp.seen+'/45 vistas &bull; '+withES+'/45 ES</div>'+
-      '<div class="set-b"><div class="set-bf" style="width:'+pct+'%;background:'+col+'"></div></div></div>'+
-      '<div class="set-p" style="color:'+col+'">'+pct+'%</div>';
-    c.appendChild(d);
-  }
-  show('s-sets');
-}
-function startSet(i) {
-  begin({mode:'set', title:'Set '+(i+1), sub:'Ranks '+(i*45+1)+'-'+((i+1)*45),
-    qs:BRAIN.shA(RANKED.slice(i*45,(i+1)*45)), si:i, explain:true, exam:false, timed:false});
-}
 
 var _FOCO = null;   // foco en curso, para comparar al terminar
 // ── MODOS ─────────────────────────────────────
+// El estudio diario va por EST (estudio.js). Aquí quedan las prácticas
+// sueltas, las consultas y el simulacro.
 function mod(m) {
-  var qs, title, sub, explain=true, exam=false, timed=false, timeLimit=0, dryRun=false;
-  if (m === 'prueba') {
-    qs = AGENTS.buildPrueba(ALL, BRAIN.semanaDeEstudio());
-    title = 'Prueba patrón · semana ' + BRAIN.semanaDeEstudio();
-    sub = '45 preg • 97 pts • 30 min de entrenamiento';
-    // 30 min y no 40: entrenar con menos tiempo del que da el examen deja
-    // margen el día real para revisar las multirrespuesta con calma.
-    explain = false; exam = true; timed = true; timeLimit = 1800; dryRun = true;
-  } else
-  if (m === 'lex') { openLex(); return; }
-  if (m === 'destete') {
-    var _d = BRAIN.colaDestete(ALL, 20);
-    qs = _d.map(function(id){ return ALL_MAP[id]; }).filter(Boolean);
-    if (!qs.length) { toast('Nada pendiente de confirmar en búlgaro'); return; }
-    title = 'Confirmar en búlgaro';
-    sub = qs.length + ' preg · las sabes, ahora sin traducción';
-    explain = true;
-  } else
+  var qs, title, sub, op = {explain:true};
   if (m === 'pares') {
     // OJO: aqui NO se baraja. El valor pedagogico esta en ver el grupo
     // completo y seguido: es lo que ensena que detalle mueve la respuesta.
     var _ids = BRAIN.colaPares(false);
     if (!_ids.length) _ids = [].concat.apply([], BRAIN.getGrupos().filter(function(g){return g.trampa;}).slice(0,6).map(function(g){return g.ids;}));
     qs = _ids.map(function(id){ return ALL_MAP[id]; }).filter(Boolean);
-    if (!qs.length) { toast('Sin pares pendientes'); return; }
     title = 'Pares trampa';
     sub = qs.length + ' preg · grupos seguidos, mismo texto y distinta respuesta';
-    explain = true;
-  } else
-  if (typeof m === 'string' && m.indexOf('fam_') === 0) {
+  } else if (String(m).indexOf('fam_') === 0) {
     var _fam = AGENTS.familiaPorId(m.slice(4));
     if (!_fam) { toast('Familia no encontrada'); return; }
     // Sesiones de 20 como mucho: primero las falladas, luego las no vistas.
@@ -656,214 +483,49 @@ function mod(m) {
       return (_st.err[q.id] && !BRAIN.isDominated(q.id)) ? 0 : !_st.seen[q.id] ? 1 : !BRAIN.isDominated(q.id) ? 2 : 3; };
     qs = BRAIN.shuffle(_fam.ids.map(function(id){ return ALL_MAP[id]; }).filter(Boolean))
       .sort(function(a,b){ return _pf(a) - _pf(b); }).slice(0, 20);
-    if (!qs.length) { toast('Sin preguntas en esta familia'); return; }
     title = 'Familia: ' + _fam.t;
     sub = qs.length + ' preg de la misma regla · dominas ' + _fam.dominadas + '/' + _fam.total;
-    explain = true;
-  } else
-  if (m === 'foco') {
+  } else if (m === 'foco') {
     var _cad = AGENTS.cadena();
     if (!_cad.focos.length) { toast('Todavía no hay un punto flojo claro. Sigue estudiando.'); return; }
     qs = AGENTS.buildFoco();
     title = 'Reforzar: ' + _cad.focos[0].fam.t;
     sub = qs.length + ' preg · tus tropiezos y nuevas de la misma regla';
     _FOCO = { id: _cad.focos[0].fam.id, antes: _cad.focos[0].riesgo };
-  } else
-  if (m === 'confus') {
-    title='Confusiones'; sub='las que fallas siempre igual'; explain=true;
-    var _ids={}; BRAIN.getConfusiones(2).forEach(function(x){_ids[x.id]=1;});
-    qs = BRAIN.shA(BRAIN.interleave(Object.keys(_ids).map(function(id){return ALL_MAP[id];}).filter(Boolean)));
-    if(!qs.length){ toast('Todavía no hay confusiones repetidas'); return; }
-  } else
-  if (m === 'srs') {
-    qs = AGENTS.getSRSQueue(ALL);
-    if (!qs.length) { toast('¡Sin preguntas pendientes hoy!'); return; }
-    title = 'Plan SRS'; sub = qs.length + ' preg SRS inteligente';
-  } else if (m === 'adaptive') {
-    qs = BRAIN.interleave(AGENTS.buildAdaptive(ALL, VIDS));
-    title = 'Examen Adaptativo'; sub = 'empieza por tus puntos flojos'; explain=false; exam=true;
-  } else if (m === 'exam') {
-    qs = AGENTS.buildExamFrom(ALL, VIDS);
-    title = 'Simulacro Oficial'; sub = '45 preg \u2022 30 min de entrenamiento';
-    explain=false; exam=true; timed=true; timeLimit=1800;
-  } else if (m === 'quick') {
-    qs = BRAIN.shA(AGENTS.buildAdaptive(ALL,VIDS).slice(0,10));
-    title = 'Prueba rápida'; sub = '10 preg \u2022 5 min'; timed=true; timeLimit=300;
-  } else if (m === 'pts3') {
-    qs = BRAIN.shA(BRAIN.interleave(BRAIN.shuffle([].concat(PTS3)).slice(0,45)));
-    title = '3 Puntos'; sub = PTS3.length + ' preg de máximo valor';
-  } else if (m === 'traps') {
-    qs = BRAIN.shA(BRAIN.interleave(BRAIN.shuffle([].concat(TRAPS)).slice(0,30)));
-    title = 'Trampas'; sub = 'Respuestas casi idénticas';
   } else if (m === 'multi') {
-    qs = BRAIN.shA(BRAIN.interleave(BRAIN.shuffle([].concat(MULTI)).slice(0,30)));
-    title = 'Multirespuesta'; sub = MULTI.length + ' preg con varias correctas';
-  } else if (m === 'video') {
-    if (!VIDS.length) { toast('Sin preguntas de vídeo'); return; }
-    qs = BRAIN.shA(BRAIN.shuffle([].concat(VIDS)));
-    title = 'Vídeos'; sub = VIDS.length + ' situaciones reales';
-  } else if (m === 'errors') {
-    var ids = Object.entries(BRAIN.get().err).sort(function(a,b){return b[1]-a[1];})
-      .slice(0,40).map(function(e){return +e[0];});
-    qs = BRAIN.shA(ids.map(function(id){return ALL_MAP[id];}).filter(Boolean));
-    if (!qs.length) { toast('¡Sin errores todavía!'); return; }
-    title = 'Mis Errores'; sub = qs.length + ' preguntas más falladas';
+    var _mu = ALL.filter(function(q){ return q.a.filter(function(a){ return a.ok; }).length > 1; });
+    qs = BRAIN.interleave(BRAIN.shuffle(_mu).slice(0,30));
+    title = 'Multirrespuesta'; sub = _mu.length + ' preg con varias correctas';
   } else if (m === 'realexam') {
-    // Como el oficial: al azar y con su reparto por secciones. (El Seco sí
-    // carga lo que llevas flojo; aquí falsearía la nota.)
+    // Como el oficial: al azar, con su reparto por secciones, 40 minutos y sin
+    // decir nada hasta el final. Es la única medida que cuenta para «listo».
     qs = AGENTS.buildExamFrom(ALL, VIDS);
-    // EL ÚNICO que replica el examen oficial: 40 minutos exactos, sin
-    // ninguna ayuda que la tablet no dé. Todo lo demás se entrena a 30.
-    title = '📋 Simulacro Real'; sub = '45 preg • 40 min • sin ayudas, como el oficial';
-    explain=false; exam=true; timed=true; timeLimit=2400;
+    title = '📋 Simulacro'; sub = '45 preg • 40 min • como el oficial';
+    op = {explain:false, exam:true, timed:true, timeLimit:2400, dryRun:true};
   } else if (m === 'ultimahora') {
-    // AGENTE 6: Última Hora — lo que no dominas y más puntos vale
     qs = AGENTS.buildUltimaHora(ALL, VIDS, 60);
-    if (!qs.length) { toast('¡Todas dominadas! Haz un Simulacro Real.'); return; }
-    title = '⚡ Última Hora'; sub = qs.length + ' preg • lo que no dominas y más puntos vale';
-    explain=true; exam=false; timed=false;
+    if (!qs.length) { toast('¡Todas dominadas! Haz un simulacro.'); return; }
+    title = '⚡ Última hora'; sub = qs.length + ' preg • lo que no dominas y más puntos vale';
   } else if (m === 'videocrit') {
     qs = AGENTS.buildVideoCrit(VIDS);
-    if (!qs.length) { toast('Sin preguntas de vídeo'); return; }
     title = '🎬 Vídeos'; sub = qs.length + ' vídeos • primero los que no dominas';
-    explain=true; exam=false; timed=false;
-  } else if (m === 'examdry') {
-    // Examen Seco — sin feedback, condiciones reales КАТ
-    qs = AGENTS.buildRealExam(ALL, VIDS);
-    title = '📋 Examen Seco'; sub = 'Sin feedback • 45 preg • 30 min de entrenamiento';
-    explain=false; exam=true; timed=true; timeLimit=1800;
-    dryRun = true;
-  } else if (m === 'fase1') {
-    qs = AGENTS.buildFase1(ALL);
-    if (!qs.length) { toast('Sin preguntas F1'); return; }
-    title = '🎯 Las que más puntos dan'; sub = qs.length + ' preg • según el reparto oficial';
-    explain=true; exam=false; timed=false;
-  } else if (m === 'fase2') {
-    qs = AGENTS.buildVideoCrit(VIDS);
-    if (!qs.length) { toast('Sin vídeos'); return; }
-    title = '🎬 F2: Vídeos'; sub = qs.length + ' vídeos • siempre 2 en el examen';
-    explain=true; exam=false; timed=false;
-  } else if (m === 'fase3') {
-    var f3pool = ALL.filter(function(q){ return q.fase===3; })
-      .sort(function(a,b){ return (b.val||0)-(a.val||0); });
-    if (!f3pool.length) f3pool = ALL.filter(function(q){ return q.p===3&&!q.v; });
-    var s3=BRAIN.get();
-    f3pool.sort(function(a,b){
-      var ra=s3.seen[a.id],rb=s3.seen[b.id];
-      var ea=ra?ra.w/(ra.c+ra.w+0.1):1, eb=rb?rb.w/(rb.c+rb.w+0.1):1;
-      return eb-ea;
-    });
-    qs = BRAIN.shA(f3pool.slice(0,40));
-    if (!qs.length) { toast('Sin preguntas F3'); return; }
-    title = '💎 F3: 3 Puntos'; sub = f3pool.length + ' preg • casi la mitad de los puntos';
-    explain=true; exam=false; timed=false;
-  } else if (m === 'fase4') {
-    var s4=BRAIN.get();
-    var f4pool = ALL.filter(function(q){ return !q.v; })
-      .sort(function(a,b){
-        var ra=s4.seen[a.id],rb=s4.seen[b.id];
-        if(!ra&&!rb) return (b.val||0)-(a.val||0);
-        if(!ra) return -1; if(!rb) return 1;
-        return (rb.w/(rb.c+rb.w+0.1))-(ra.w/(ra.c+ra.w+0.1));
-      });
-    qs = BRAIN.shA(f4pool.slice(0,40));
-    if (!qs.length) { toast('Sin preguntas F4'); return; }
-    title = '📚 F4: Banco Completo'; sub = f4pool.length + ' preg • cobertura total • priorizando débiles';
-    explain=true; exam=false; timed=false;
-  } else if (m === 'flash') {
-    qs = AGENTS.buildFlash(ALL);
-    if (!qs.length) { toast('Sin preguntas disponibles'); return; }
-    title = '⚡ Relámpago'; sub = '5 preg • 2 min • de las que más puntos dan';
-    explain=true; exam=false; timed=true; timeLimit=120;
-  } else if (m === 'signals') {
-    // Señales visuales — solo preguntas de señales (Раздел 3)
-    qs = BRAIN.shA(BRAIN.shuffle(ALL.filter(function(q){
-      return (q.s||'').indexOf('3')>=0 && !q.v;
-    }))).slice(0,30);
-    if (!qs.length) { toast('Sin señales disponibles'); return; }
-    title = '🚦 Señales'; sub = '30 de la sección 3, al azar';
-    explain=true; exam=false; timed=false;
-  } else if (m === 'corrective') {
-    // Corrective Feedback — las más falladas para reintento
-    var failedIds = Object.entries(BRAIN.get().err||{})
-      .sort(function(a,b){return b[1]-a[1];})
-      .slice(0,15).map(function(e){return +e[0];});
-    qs = BRAIN.interleave(AGENTS.buildCorrectiveFeedback(ALL, failedIds));
-    if (!qs.length) { toast('¡Sin errores! Haz un simulacro primero.'); return; }
-    title = '🎯 Mis Errores'; sub = qs.length+' preguntas más falladas • enfoque máximo';
-    explain=true; exam=false; timed=false;
-  } else if (typeof m === 'string' && m.startsWith('sec_')) {
-    // Modo por sección específica
-    var secNum = m.replace('sec_','');
-    var SNOMS = {1:'Vehículo',2:'Vías',3:'Señales',4:'Normas',5:'Factores',6:'Obligaciones'};
-    var secName = SNOMS[secNum] || ('Sección '+secNum);
-    var secPool = ALL.filter(function(q){ return ((q.s||'').match(/[0-9]/)||[])[0]===secNum && !q.v; });
-    if (!secPool.length) { toast('Sin preguntas para Раздел '+secNum); return; }
-    var sS = BRAIN.get();
-    secPool.sort(function(a,b){
-      var ea = (sS.err[a.id]||0)*2 + (sS.seen[a.id]?0:8) + (a.val||0)*0.1;
-      var eb = (sS.err[b.id]||0)*2 + (sS.seen[b.id]?0:8) + (b.val||0)*0.1;
-      return eb-ea;
-    });
-    qs = BRAIN.shA(secPool.slice(0,40));
-    title = 'Раздел '+secNum+' — '+secName;
-    sub = qs.length+' preg • primero tus fallos y las que más puntos dan';
-    explain=true; exam=false; timed=false;
   } else if (m === 'search') {
     // Búsqueda — qs viene por parámetro global
     if (!window._searchResults || !window._searchResults.length) { toast('Sin resultados'); return; }
-    qs = BRAIN.shA(window._searchResults);
+    qs = window._searchResults;
     title = '🔍 Búsqueda'; sub = qs.length+' resultados';
-    explain=true; exam=false; timed=false;
   } else if (m === 'banco') {
-    qs = BRAIN.shA(BRAIN.shuffle([].concat(ALL)).slice(0,45));
-    title = 'Banco Completo'; sub = ALL.length + ' preg disponibles';
+    qs = BRAIN.shuffle(ALL).slice(0,45);
+    title = 'Banco completo'; sub = ALL.length + ' preg disponibles';
   }
   if (!qs || !qs.length) { toast('Sin preguntas disponibles'); return; }
-  begin({mode:m, title:title, sub:sub, qs:qs, explain:explain, exam:exam, timed:timed, timeLimit:timeLimit, dryRun:dryRun});
+  begin(Object.assign({mode:m, title:title, sub:sub, qs:qs}, op));
 }
+window.mod = mod;
 
 // ── SESION ────────────────────────────────────
 var S=null, TIMER=null, EXAM_LOG=[], _qStart=0;
 
-// ── LAS 10 DE HOY ─────────────────────────────────────────────────
-// Diez preguntas al día, elegidas una sola vez. De ellas salen también las
-// palabras de hoy (palabras.js).
-function _diezEstado() {
-  var hoy = new Date().toDateString(), e = null;
-  try { e = JSON.parse(localStorage.getItem('diez') || 'null'); } catch (err) {}
-  if (e && e.d === hoy && e.ids && e.ids.length) return e;
-  e = {d: hoy, ids: _diezElegir(), h: []};
-  try { localStorage.setItem('diez', JSON.stringify(e)); } catch (err) {}
-  return e;
-}
-function _diezElegir() {
-  var ids = [], usa = function(q){ if (q && ids.length < 10 && ids.indexOf(q.id) < 0) ids.push(q.id); };
-  // hasta 4 de repaso: las que ya tocan, primero las falladas
-  var vistas = BRAIN.get().seen, ahora = new Date();
-  ALL.filter(function(q){ return vistas[q.id] && new Date(vistas[q.id].due) <= ahora; })
-    .sort(function(a,b){ return BRAIN.srsScore(b) - BRAIN.srsScore(a); }).slice(0, 4).forEach(usa);
-  // hasta 2 situaciones falladas en el juego «Conducir»
-  try { var _j = JSON.parse(localStorage.getItem('juego') || '{}'); Object.keys(_j).filter(function(i){ return _j[i] && !_j[i].ult; }).slice(0, 2).forEach(function(i){ usa(ALL_MAP[i]); }); } catch (err) {}
-  // el resto, nuevas: las que más puntos dan (AGENTS.valorar), alternando con imagen y sin ella
-  var nueva = function(q){ return q && !vistas[q.id] && esVerificada(q); };
-  var orden = ALL.filter(nueva).sort(function(a,b){ return (b.val||0) - (a.val||0); });
-  var con = orden.filter(function(q){ return q.i || q.v; }), sin = orden.filter(function(q){ return !q.i && !q.v; });
-  for (var k = 0; ids.length < 10 && (k < con.length || k < sin.length); k++) { usa(sin[k]); usa(con[k]); }
-  return ids;
-}
-function _diezHecha(id) {
-  var e = _diezEstado();
-  if (e.ids.indexOf(id) >= 0 && e.h.indexOf(id) < 0) e.h.push(id);
-  try { localStorage.setItem('diez', JSON.stringify(e)); } catch (err) {}
-}
-function diezHoy() {
-  var e = _diezEstado();
-  var qs = e.ids.filter(function(i){ return e.h.indexOf(i) < 0 && ALL_MAP[i]; }).map(function(i){ return ALL_MAP[i]; });
-  if (!qs.length) { toast('✅ Ya hiciste las 10 de hoy. Mañana, otras 10.'); return; }
-  begin({mode:'diez', diez:true, title:'Las 10 de hoy', sub:'', qs:qs, explain:true, sinFiltro:true});
-}
-window.diezHoy = diezHoy;
 
 function begin(opts) {
   if (TIMER) { clearInterval(TIMER); TIMER=null; }
@@ -931,7 +593,7 @@ function startTimer(sec) {
 
 // Modos que imitan el examen oficial: ahí no hay ninguna ayuda que el
 // examen no dé. El oficial muestra los puntos de la pregunta y nada más.
-var MODOS_EXAMEN = {realexam:1, examdry:1, prueba:1, ultimahora:1, quick:1};
+var MODOS_EXAMEN = {realexam:1, ultimahora:1};
 
 // ── MATERIAL VERIFICADO ───────────────────────────────────────────
 // 847 preguntas tienen su explicación didáctica escrita y, si llevan
@@ -940,7 +602,6 @@ var MODOS_EXAMEN = {realexam:1, examdry:1, prueba:1, ultimahora:1, quick:1};
 // La respuesta correcta de TODAS es la oficial: se cotejó contra el
 // metadato de la ДАИ y coincide en las 1.423 comprobables. Lo que no
 // está verificado es la EXPLICACIÓN, no la respuesta. Por eso:
-//   · el Profesor solo enseña material nuevo de la lista verificada;
 //   · los simulacros usan el banco entero, porque con 847 preguntas
 //     sesgadas hacia las de 1 punto la nota saldría falsa;
 //   · la explicación no verificada NO se muestra: mejor un hueco
@@ -960,11 +621,6 @@ function esVerificada(q) {
 }
 window.esVerificada = esVerificada;
 
-function _explicacionDe(q) {
-  if (!q || !q.explain) return '';
-  if (esVerificada(q)) return q.explain;
-  return '';
-}
 function _avisoSinRevisar() {
   return '<div class="exp-b" style="text-align:left;font-size:0.68rem;color:var(--fg3);'+
     'border-left:3px solid #eab308;margin:10px 0">⏳ <b>Explicación pendiente de revisión.</b> '+
@@ -975,7 +631,7 @@ function _avisoSinRevisar() {
 
 // ── NIVELES DE JUEGO ──────────────────────────────────────────────
 // La app empieza fácil y se endurece sola, sin que haya que tocar
-// ningún interruptor: lo decide el Profesor con lo que llevas dominado.
+// ningún interruptor: lo decide lo que llevas dominado.
 // Nivel 1, dos opciones. Nivel 2, tres. Nivel 3 y 4, todas.
 // La ayuda es quitar distractores, NO enseñar atajos que en la tablet no
 // existen: se entrena a descartar, que es lo que hará falta el día del
@@ -1004,8 +660,9 @@ window.nivelJuego = nivelJuego;
 // llevan «без ограничения»), porque son los que hay que aprender a ver.
 function _reducirOpciones(qs, tope) {
   if (!tope) return qs;
+  var vistas = BRAIN.get().seen;
   return qs.map(function(q){
-    if (!q.a || q.a.length <= tope) return q;
+    if (!q.a || q.a.length <= tope || vistas[q.id]) return q;   // en los repasos, todas, como en el examen
     var buenas = q.a.filter(function(a){ return a.ok; });
     var malas  = q.a.filter(function(a){ return !a.ok; });
     // Una pregunta de 3 correctas no cabe en 2 opciones. En ese caso el
@@ -1287,7 +944,6 @@ function calificarLex(ok) {
 window.calificarLex = calificarLex;
 
 function _finLex() {
-  BRAIN.marcarBloque('lex');
   var e = AGENTS.estadoLexico();
   var c = document.getElementById('lex-body');
   c.innerHTML = '<div style="padding:22px 12px;text-align:center">'+
@@ -1399,7 +1055,6 @@ function siguienteAf() { _AF.i++; mostrarAf(); }
 window.siguienteAf = siguienteAf;
 
 function _finAf() {
-  BRAIN.marcarBloque('afirm');
   var e = BRAIN.estadoLex(Object.keys(_AF.mapa));
   document.getElementById('af-body').innerHTML =
     '<div style="padding:22px 12px;text-align:center">'+
@@ -1496,7 +1151,7 @@ function verGaleria(idx) {
             esc(q.explain)+'</div>' : '')+
         '</div>';
     }).join('')+
-    '<button class="rbtn p" style="width:100%" onclick="BRAIN.marcarBloque(\'galeria\');toast(\'Familia repasada\');verGaleria()">He repasado esta familia</button>';
+    '<button class="rbtn p" style="width:100%" onclick="toast(\'Familia repasada\');verGaleria()">He repasado esta familia</button>';
 }
 window.verGaleria = verGaleria;
 
@@ -1511,9 +1166,6 @@ window.verGaleria = verGaleria;
 // haciendo falta ver los clips enteros al menos una vez: allí el vídeo
 // se reproduce un número limitado de veces y hay que saber dónde mirar.
 var _VF = null;
-function _fotoVideo(q) {
-  return (q && (q.v || q.rta_v)) ? 'vid/' + q.id + '.jpg' : null;
-}
 
 function openFlashVideos() {
   var pool = (typeof VIDS !== 'undefined' ? VIDS : []).slice();
@@ -1572,158 +1224,15 @@ function pasarFlashVid(d) {
   _VF.i = Math.max(0, Math.min(_VF.pool.length - 1, _VF.i + d));
   _VF.visto = false;
   pintarFlashVid();
-  if (_VF.i === _VF.pool.length - 1) BRAIN.marcarBloque('videos');
 }
 window.pasarFlashVid = pasarFlashVid;
 
-// ══════════════════════════════════════════════════════════════════
-// SOLO LAS VERDADES · leer lo cierto, sin elegir
-// ══════════════════════════════════════════════════════════════════
-// Medido sobre el banco: hay 57 familias de preguntas que comparten el
-// mismo enunciado y NO dependen de ninguna imagen. Dentro de ellas, el
-// 100% de las opciones es siempre verdadera o siempre falsa, en las 202
-// preguntas que las forman. Es decir: no son 202 preguntas, son 57 listas.
-// Aprendida la lista, se contesta cualquier permutación que salga.
-// En las familias CON imagen esto NO vale: ahí la misma opción es cierta
-// con un dibujo y falsa con otro, y por eso quedan fuera de aquí.
-var _VER = null;
 
 function _normEnun(t) {
   return String(t || '').toLowerCase()
     .replace(/[«»„”:.,;!?()]/g, '').replace(/\s+/g, ' ').trim();
 }
 
-// Construye las familias una sola vez por sesión: recorrer todas las
-// preguntas en cada pintado sería tirar batería sin motivo.
-var _VER_FAM = null;
-function _familiasVerdad() {
-  if (_VER_FAM) return _VER_FAM;
-  var g = {};
-  (typeof ALL !== 'undefined' ? ALL : []).forEach(function(q){
-    if (q.i) return;                       // con imagen manda el dibujo
-    if (!q.a || q.a.some(function(a){ return !a.t; })) return;
-    var k = _normEnun(q.bg);
-    (g[k] = g[k] || []).push(q);
-  });
-  _VER_FAM = Object.keys(g).filter(function(k){ return g[k].length > 1; })
-    .map(function(k){
-      var qs = g[k], op = {};
-      qs.forEach(function(q){ q.a.forEach(function(a){
-        var t = a.t;
-        if (!op[t]) op[t] = { bg:t, es:a.es || '', ok:0, ko:0 };
-        a.ok ? op[t].ok++ : op[t].ko++;
-      }); });
-      var lista = Object.keys(op).map(function(t){ return op[t]; });
-      return {
-        bg: qs[0].bg, es: qs[0].es || '', n: qs.length,
-        ver: lista.filter(function(o){ return o.ok && !o.ko; }),
-        fal: lista.filter(function(o){ return !o.ok && o.ko; }),
-        mix: lista.filter(function(o){ return o.ok && o.ko; }).length
-      };
-    })
-    .filter(function(f){ return f.ver.length; })
-    .sort(function(a,b){ return b.n - a.n; });
-  return _VER_FAM;
-}
-
-function openVerdades() {
-  if (typeof ALL === 'undefined' || !ALL.length) { toast('Banco no cargado'); return; }
-  show('s-verdades');
-  verVerdades('fam');
-}
-window.openVerdades = openVerdades;
-
-function verVerdades(tipo, idx) {
-  var c = document.getElementById('ver-body');
-  if (!c) return;
-  var fams = _familiasVerdad();
-  var tabs =
-    '<div style="display:flex;gap:8px;margin-bottom:12px">'+
-      '<button class="rbtn'+(tipo==='fam'?' p':'')+'" style="flex:1" onclick="verVerdades(\'fam\')">Por familias</button>'+
-      '<button class="rbtn'+(tipo==='una'?' p':'')+'" style="flex:1" onclick="verVerdades(\'una\')">Una a una</button>'+
-    '</div>';
-
-  if (tipo === 'fam' && idx === undefined) {
-    var preg = fams.reduce(function(a,f){ return a + f.n; }, 0);
-    c.innerHTML = tabs +
-      '<div style="font-size:0.68rem;color:var(--fg3);line-height:1.5;margin-bottom:12px">'+
-        fams.length+' familias que se repiten con el mismo enunciado y sin imagen, '+
-        preg+' preguntas en total. Dentro de cada una, cada afirmación es siempre '+
-        'verdadera o siempre falsa: apréndete la lista y da igual cómo te la permuten.</div>'+
-      fams.map(function(f,i){
-        return '<button onclick="verVerdades(\'fam\','+i+')" style="display:block;width:100%;'+
-          'text-align:left;background:var(--bg2);border:1px solid var(--bg4);border-radius:10px;'+
-          'padding:10px 12px;margin-bottom:8px;cursor:pointer">'+
-          '<div style="font-size:0.72rem;font-weight:700;color:var(--fg);line-height:1.35">'+
-            esc(f.es || f.bg)+'</div>'+
-          '<div style="font-size:0.62rem;color:var(--acc);margin-top:3px">'+
-            f.n+' preguntas · '+f.ver.length+' verdaderas · '+f.fal.length+' falsas</div>'+
-          '</button>';
-      }).join('');
-    return;
-  }
-
-  if (tipo === 'fam') {
-    var f = fams[idx];
-    if (!f) return verVerdades('fam');
-    var fila = function(o, verde){
-      return '<div style="background:var(--bg2);border-left:3px solid '+(verde?'#22c55e':'#ef4444')+';'+
-        'border-radius:6px;padding:8px 10px;margin-bottom:6px">'+
-        '<div style="font-size:0.72rem;color:var(--fg);line-height:1.4">'+esc(o.bg)+'</div>'+
-        (o.es ? '<div style="font-size:0.68rem;color:'+(verde?'var(--acc)':'var(--fg3)')+';line-height:1.4">'+esc(o.es)+'</div>' : '')+
-        '</div>';
-    };
-    c.innerHTML =
-      '<button class="rbtn" style="margin-bottom:12px" onclick="verVerdades(\'fam\')">← Todas las familias</button>'+
-      '<div style="font-size:0.9rem;font-weight:800;color:var(--fg);line-height:1.35;margin-bottom:4px">'+
-        esc(f.bg)+'</div>'+
-      '<div style="font-size:0.78rem;color:var(--acc);margin-bottom:12px">'+esc(f.es)+'</div>'+
-      '<div style="font-size:0.62rem;color:#22c55e;font-weight:700;margin-bottom:6px">SIEMPRE VERDADERAS ('+f.ver.length+')</div>'+
-      f.ver.map(function(o){ return fila(o, true); }).join('')+
-      (f.fal.length
-        ? '<div style="font-size:0.62rem;color:#ef4444;font-weight:700;margin:14px 0 6px">SIEMPRE FALSAS ('+f.fal.length+')</div>'+
-          f.fal.map(function(o){ return fila(o, false); }).join('')
-        : '')+
-      (f.mix ? '<div style="font-size:0.62rem;color:var(--fg3);margin-top:10px">'+f.mix+
-        ' opción(es) de esta familia cambian según el caso: esas hay que leerlas.</div>' : '');
-    return;
-  }
-
-  // UNA A UNA: el enunciado con su respuesta correcta, para leer seguido
-  if (!_VER || _VER.tipo !== 'una') {
-    var pool = (typeof ALL !== 'undefined' ? ALL : []).filter(function(q){
-      return q.a && q.a.some(function(a){ return a.ok && a.t; });
-    }).sort(function(a,b){ return (b.f||0)*(b.p||1) - (a.f||0)*(a.p||1); });
-    _VER = { tipo:'una', pool: pool, i: 0 };
-  }
-  var q = _VER.pool[_VER.i];
-  if (!q) { _VER = null; return verVerdades('fam'); }
-  c.innerHTML = tabs +
-    '<div style="font-size:0.62rem;color:var(--fg3);text-align:center;margin-bottom:10px">'+
-      (_VER.i+1)+' de '+_VER.pool.length+' · ordenadas por lo que valen en el examen</div>'+
-    '<div style="font-size:0.82rem;font-weight:700;color:var(--fg);line-height:1.35;margin-bottom:4px">'+
-      esc(q.bg)+'</div>'+
-    '<div style="font-size:0.72rem;color:var(--fg3);margin-bottom:12px">'+esc(_sinPista(q.es||''))+'</div>'+
-    q.a.filter(function(a){ return a.ok; }).map(function(a){
-      return '<div style="background:var(--bg2);border-left:3px solid #22c55e;border-radius:6px;'+
-        'padding:8px 10px;margin-bottom:6px">'+
-        '<div style="font-size:0.72rem;color:var(--fg);line-height:1.4">'+esc(a.t||'(imagen)')+'</div>'+
-        (a.es ? '<div style="font-size:0.68rem;color:var(--acc);line-height:1.4">'+esc(a.es)+'</div>' : '')+
-        '</div>';
-    }).join('')+
-    '<div style="display:flex;gap:8px;margin-top:12px">'+
-      '<button class="rbtn" style="flex:1" onclick="pasarVerdad(-1)">Anterior</button>'+
-      '<button class="rbtn p" style="flex:1" onclick="pasarVerdad(1)">Siguiente</button>'+
-    '</div>';
-}
-window.verVerdades = verVerdades;
-
-function pasarVerdad(d) {
-  if (!_VER) return;
-  _VER.i = Math.max(0, Math.min(_VER.pool.length - 1, _VER.i + d));
-  verVerdades('una');
-}
-window.pasarVerdad = pasarVerdad;
 
 // ══════════════════════════════════════════════════════════════════
 // ¿CUÁNTAS HAY QUE MARCAR? · el reflejo de las multirrespuesta
@@ -1817,7 +1326,6 @@ function siguienteCua() { _CUA.i++; mostrarCua(); }
 window.siguienteCua = siguienteCua;
 
 function _finCua() {
-  BRAIN.marcarBloque('cuantas');
   var pct = Math.round(_CUA.ok / _CUA.cola.length * 100);
   document.getElementById('cua-body').innerHTML =
     '<div style="padding:22px 12px;text-align:center">'+
@@ -1929,7 +1437,6 @@ function calificarCif(ok) {
 window.calificarCif = calificarCif;
 
 function _finCif() {
-  BRAIN.marcarBloque('cifras');
   var e = BRAIN.estadoLex(_cifClaves());
   document.getElementById('cif-body').innerHTML =
     '<div style="padding:22px 12px;text-align:center">'+
@@ -1954,125 +1461,6 @@ function _pausaHTML() {
     'que otra sesión seguida.</div>';
 }
 
-// ── Presupuesto de tiempo del dia ────────────────────────────────
-// Declarar cuantos minutos tienes cambia QUE bloques entran, no solo el
-// orden. Sin esto, un plan de 70 minutos con 20 disponibles se abandona
-// siempre por el final, que es donde estan velocidad y errores.
-function _presupuestoHoy() {
-  try {
-    var v = JSON.parse(localStorage.getItem('presupuesto') || 'null');
-    if (v && v.d === new Date().toDateString()) return v.m;
-  } catch(e) {}
-  return null;
-}
-function setPresupuesto(m) {
-  if (m) localStorage.setItem('presupuesto', JSON.stringify({d:new Date().toDateString(), m:m}));
-  else localStorage.removeItem('presupuesto');
-  openMisionDia();
-}
-window.setPresupuesto = setPresupuesto;
-
-// ── MODO GUIADO ──────────────────────────────────────────────────
-// El Profesor decide QUE toca hoy. Con el modo guiado activo, los modos
-// que no estan en el plan del dia quedan bloqueados: no es un castigo,
-// es que elegir bien que estudiar es justo lo dificil, y esa decision es
-// precisamente el trabajo del entrenador.
-// Desde la 9.0 viene apagado: el plan aconseja, no cierra nada.
-function _guiadoOn() { return localStorage.getItem('guiado_on') === '1'; }
-
-// CARRIL ÚNICO. Abierto solo el modo del paso que toca AHORA, no los
-// cuatro bloques del día. El plan es una secuencia: mientras el paso 2
-// esté por delante, abrirlo es saltarse el orden que lo hace funcionar.
-// Con el día cerrado se devuelve null y se abre todo: ya ha hecho lo
-// que tocaba, y de ahí en adelante manda él.
-function _modosPermitidos() {
-  var permitidos = {};
-  try {
-    var p = AGENTS.pasoActual(ALL, VIDS, _presupuestoHoy());
-    if (!p.bloque) return null;
-    var m = ((p.bloque.fn || '').match(/mod\('([^']+)'\)/) || [])[1];
-    if (m) permitidos[m] = p.bloque.t;
-  } catch(e) { return null; }
-  return permitidos;
-}
-
-function aplicarModoGuiado() {
-  var permitidos = _guiadoOn() ? _modosPermitidos() : null;
-  document.querySelectorAll('[onclick]').forEach(function(btn){
-    var oc = btn.getAttribute('onclick') || '';
-    var m = oc.match(/^mod\('([^']+)'\)/);
-    if (!m) return;
-    var modo = m[1];
-    // siempre se parte de limpio: si no, un botón desbloqueado ayer se
-    // queda gris para siempre
-    btn.classList.remove('bloq');
-    var cd = btn.querySelector('.cd');
-    if (cd && btn.dataset.cdOrig) { cd.textContent = btn.dataset.cdOrig; }
-    if (!permitidos || permitidos[modo]) return;
-    btn.classList.add('bloq');
-    if (cd) {
-      if (!btn.dataset.cdOrig) btn.dataset.cdOrig = cd.textContent;
-      cd.textContent = '🔒 Hoy no toca';
-    }
-  });
-  var av = document.getElementById('guiado-aviso');
-  if (av) {
-    av.style.display = permitidos ? '' : 'none';
-  }
-}
-window.aplicarModoGuiado = aplicarModoGuiado;
-
-function toggleGuiado() {
-  var off = !_guiadoOn();
-  localStorage.setItem('guiado_on', off ? '1' : '0');
-  var b = document.getElementById('guiado-btn');
-  if (b) b.textContent = off ? 'Activado' : 'Desactivado';
-  try { aplicarModoGuiado(); } catch(e) {}
-}
-window.toggleGuiado = toggleGuiado;
-
-// intercepta mod() cuando el modo esta bloqueado
-var _modOrig = null;
-function _modGuard(m) {
-  var permitidos = _guiadoOn() ? _modosPermitidos() : null;
-  if (permitidos && !permitidos[m] && String(m).indexOf('sec_') !== 0 && String(m).indexOf('fam_') !== 0 && m !== 'pares' && m !== 'destete' && m !== 'lex') {
-    var sig = AGENTS.planDia(ALL, VIDS).bloques.filter(function(b){return !b.hecho;})[0];
-    if (sig && sig.ley) {
-      toast('📖 Antes toca leer la ley de hoy');
-      abrirLey(sig.ley);
-      return;
-    }
-    toast('🔒 Hoy no toca. El Profesor pide: ' + (sig ? sig.t : 'nada más por hoy'));
-    openMisionDia();
-    return;
-  }
-  return _modOrig(m);
-}
-
-// ── Siguiente paso al terminar una sesion ────────────────────────
-function _pintarSiguientePaso() {
-  var cont = document.getElementById('res-siguiente');
-  if (!cont) return;
-  var plan, sig;
-  try { plan = AGENTS.planDia(ALL, VIDS); } catch(e) { cont.innerHTML=''; return; }
-  sig = plan.bloques.filter(function(b){ return !b.hecho; })[0];
-  if (!sig) {
-    cont.innerHTML = '<div style="background:rgba(34,197,94,.12);border:1px solid #22c55e;'+
-      'border-radius:10px;padding:14px;margin-bottom:10px;text-align:left">'+
-      '<div style="font-weight:800;color:var(--fg);margin-bottom:4px">✅ Has terminado el día</div>'+
-      '<div style="font-size:0.68rem;color:var(--fg2);line-height:1.6">Seguir ahora rinde poco: '+
-      'lo estudiado necesita una noche para consolidarse. Vuelve mañana.</div></div>';
-    return;
-  }
-  cont.innerHTML = '<div style="background:var(--bg2);border:1px solid var(--acc);border-radius:10px;'+
-    'padding:14px;margin-bottom:10px;text-align:left">'+
-    '<div style="font-size:0.62rem;color:var(--fg3);text-transform:uppercase;letter-spacing:.5px">Ahora toca</div>'+
-    '<div style="font-weight:800;color:var(--fg);margin:2px 0 4px">'+sig.emoji+' '+esc(sig.t)+'</div>'+
-    '<div style="font-size:0.68rem;color:var(--fg3);line-height:1.5;margin-bottom:10px">'+esc(sig.porque)+'</div>'+
-    '<button class="rbtn p" style="width:100%" onclick="'+sig.fn+'">Empezar · '+esc(sig.detalle)+' · ~'+sig.min+' min</button>'+
-    '</div>';
-}
-window._pintarSiguientePaso = _pintarSiguientePaso;
 
 // ── Meta de tiempo decreciente por pregunta ──────────────────────
 function _metaSeg(id) {
@@ -2104,9 +1492,8 @@ function togglePausaRecup() {
 }
 window.togglePausaRecup = togglePausaRecup;
 
-// ── Modo Confusiones ─────────────────────────────────────────────
 // Pantalla Reglas: la lista de familias con su estado, para practicar la
-// que falle. Es el mismo diagnostico del Profesor, accesible por su cuenta.
+// que falle.
 function openReglas() {
   var c = document.getElementById('reglas-familias');
   if (c) {
@@ -2135,37 +1522,12 @@ function openReglas() {
         '</button>';
     });
     c.innerHTML = h || '<div class="sett-row"><div class="sett-sub">Todav\u00eda no hay datos. '+
-      'Empieza por Hoy y vuelve cuando el Profesor tenga algo que medir.</div></div>';
+      'Estudia unos días y vuelve.</div></div>';
   }
   show('s-reglas');
 }
 window.openReglas = openReglas;
 
-function openConfusiones() {
-  var lista = BRAIN.getConfusiones(2);
-  var c = document.getElementById('conf-list');
-  if (!c) { show('home'); return; }
-  if (!lista.length) {
-    c.innerHTML = '<div class="sett-row"><div class="sett-sub">Todavía no hay confusiones repetidas. ' +
-      'Aparecen aquí cuando eliges DOS veces la misma respuesta equivocada en una pregunta. ' +
-      'Son las que más puntos te quitan, porque no fallas al azar: entiendes algo al revés.</div></div>';
-    show('s-confus'); return;
-  }
-  var html = '<div class="sett-row"><div class="sett-sub">' + lista.length +
-    ' confusiones repetidas. No son despistes: en cada una eliges siempre la misma opción equivocada.</div>' +
-    '<button class="sett-btn" style="margin-top:8px" onclick="mod(\'confus\')">🎯 Practicar solo estas</button></div>';
-  lista.slice(0, 40).forEach(function(x) {
-    var q = ALL_MAP[x.id];
-    html += '<div class="sett-row">' +
-      '<div class="sett-lbl" style="font-size:0.7rem">' + esc((q && (q.es||q.bg) || ('#'+x.id)).substring(0,110)) + '</div>' +
-      '<div class="exp-b" style="color:#ef4444;margin-top:6px">✗ Tú eliges (' + x.veces + ' veces): ' + esc(x.elegida) + '</div>' +
-      '<div class="exp-b" style="color:#22c55e">✓ Correcta: ' + esc(x.correcta) + '</div>' +
-      '</div>';
-  });
-  c.innerHTML = html;
-  show('s-confus');
-}
-window.openConfusiones = openConfusiones;
 
 function setConf(c) {
   if (S.done) return;                       // ya corregida: no cambia nada
@@ -2234,10 +1596,10 @@ function confA() {
   else {
     S.ko++;
     S.failedIds = (S.failedIds||[]).concat(q.id);
-    // reencolar para relearning (una sola vez por pregunta y sesion)
+    // vuelve en esta misma sesión hasta acertarla (tres veces como mucho)
     S._vistas = S._vistas || {};
-    if (!S.exam && !S._vistas[q.id]) {
-      S._vistas[q.id] = 1;
+    if (!S.exam && (S._vistas[q.id] || 0) < 3) {
+      S._vistas[q.id] = (S._vistas[q.id] || 0) + 1;
       S._reponer = (S._reponer||[]).concat(q);
     }
   }
@@ -2246,7 +1608,7 @@ function confA() {
   var _modo = !S.pista ? 'bg' : (S.nivel === 0 ? 'es' : 'pista');
   if (!S.pista) { S.sinES = (S.sinES||0) + 1; if (isOK) S.sinESok = (S.sinESok||0) + 1; }
   BRAIN.recordAnswer(q.id,isOK,S.confidence,timeSpent,_modo);
-  if (S.diez) _diezHecha(q.id);
+  EST.hecha(q.id);
 
   // Guardar QUE opcion elegiste mal, no solo que fallaste
   var _avisoConf = '';
@@ -2358,13 +1720,6 @@ function endS() {
   var mm=Math.floor(el/60),ss=el%60;
   BRAIN.recordSession(S.mode,S.idx,el);
   try { BRAIN.fotoDelDia(ALL); } catch(e) {}
-  // marcar el bloque del plan de hoy como hecho
-  try {
-    var _mapa = {srs:'srs', confus:'confus', errors:'errores', quick:'velocidad', prueba:'prueba', pares:'pares', destete:'destete', foco:'familia'};
-    if (String(S.mode).indexOf('fam_') === 0) _mapa[S.mode] = 'familia';
-    var _b = _mapa[S.mode] || (String(S.mode).indexOf('fase')===0 ? 'nuevas' : null);
-    if (_b) BRAIN.marcarBloque(_b);
-  } catch(e) {}
   if (S.mode === 'foco' && _FOCO) {
     try {
       var _q = AGENTS.cadena().focos.filter(function(x){ return x.fam.id === _FOCO.id; })[0];
@@ -2374,8 +1729,8 @@ function endS() {
     } catch(e) {}
     _FOCO = null;
   }
-  // la prueba patron se guarda como medida semanal
-  if (S.mode === 'prueba') {
+  // el simulacro se guarda como medida semanal
+  if (S.mode === 'realexam') {
     try {
       BRAIN.recordCheckpoint({
         forma: BRAIN.semanaDeEstudio(), pts: S.score, max: 97, seg: el,
@@ -2385,31 +1740,29 @@ function endS() {
     } catch(e) {}
   }
 
-  if(S.exam||S.mode==='set'||S.mode==='examdry'||S.mode==='realexam'){
+  if(S.exam){
     var examData={date:new Date().toLocaleDateString('es'),score:S.score,max:S.maxS,
       pass:S.score>=87,mode:S.title,ok:S.ok,ko:S.ko,time:el};
     BRAIN.recordExam(examData);
-    if(S.mode==='realexam'||S.mode==='examdry') {
+    if(S.mode==='realexam') {
       BRAIN.recordRealExam({
         date:new Date().toLocaleDateString('es'),
         pts:S.score, maxPts:S.maxS,
         pct:Math.round(S.score/(S.maxS||1)*100),
-        pass:S.score>=87, secs:el
+        pass:S.score>=87, secs:el,
+        bg:EXAM_LOG.length===S.qs.length && S.sinES===S.qs.length   // todo sin mirar el español
       });
     }
   }
-  if(S.mode==='set'&&S.si!==undefined){
-    BRAIN.get().sp['s'+S.si]={seen:S.qs.length,ok:S.ok};BRAIN.save();
-  }
 
-  try { _pintarSiguientePaso(); } catch(e) {}
+  document.getElementById('res-siguiente').innerHTML = EST.trasTanda();
 
   var pass=S.score>=87;
   var pct=Math.round(S.score/(S.maxS||1)*100);
-  var isExamMode=S.exam||S.mode==='realexam'||S.mode==='examdry'||S.mode==='set';
+  var isExamMode=S.exam;
 
   document.getElementById('ri').textContent=isExamMode?(pass?'🎉':'😓'):(S.ok>S.ko?'💪':'📚');
-  document.getElementById('rsc').textContent=S.dryRun?'Revelado →':S.score;
+  document.getElementById('rsc').textContent=S.score;
   document.getElementById('ro').textContent='de '+S.maxS+' puntos';
   var rbg=document.getElementById('res-bg');
   if (rbg) rbg.textContent='🇧🇬 Sin mirar el español: '+(S.sinES||0)+' respondidas, '+(S.sinESok||0)+' bien';
@@ -2430,13 +1783,7 @@ function endS() {
   var extra=document.getElementById('res-extra');
   if(extra) {
     if(S.mode==='realexam') {
-      extra.innerHTML='<div style="padding:8px 0;font-size:0.78rem;color:var(--fg2);text-align:center">'+
-        '📊 Reparto oficial: normas 25 • señales 8 • vías 5 • otras 7<br>'+
-        (pass?'🚗 Nivel aprobado. Repite hasta estabilizar 90%':'📚 Revisa errores → Última Hora')+
-        '</div>';
-      extra.style.display='';
-    } else if(S.mode==='examdry') {
-      // Modo seco: ahora sí revelar resultados pregunta a pregunta
+      // Hasta aquí no se ha dicho nada: ahora sí, pregunta a pregunta
       var html='<div style="padding:10px 0">';
       html+='<div style="font-size:0.82rem;font-weight:700;margin-bottom:10px;color:'+(pass?'var(--green)':'var(--red)')+'">'+
         (pass?'✅ APROBADO':'❌ SUSPENDIDO')+' — '+S.score+'/'+S.maxS+' pts ('+pct+'%)</div>';
@@ -2454,7 +1801,7 @@ function endS() {
       html+='</div>';
       extra.innerHTML=html;
       extra.style.display='';
-    } else if(S.failedIds&&S.failedIds.length>0&&(S.mode==='adaptive'||S.mode==='ultimahora')) {
+    } else if(S.failedIds&&S.failedIds.length>0&&S.mode==='ultimahora') {
       // Corrective feedback disponible
       extra.innerHTML='<div style="padding:8px 0;font-size:0.78rem;color:var(--red)">'+
         '❌ Fallaste '+S.ko+' pregunta'+(S.ko>1?'s':'')+'. ¿Repasar las falladas ahora?</div>';
@@ -2477,7 +1824,7 @@ function startCorrectiveFeedback() {
   if(!S||!S.failedIds||!S.failedIds.length) return;
   var qs=AGENTS.buildCorrectiveFeedback(ALL,S.failedIds);
   if(!qs.length){toast('Sin errores para repasar');return;}
-  begin({mode:'corrective',title:'🎯 Corrective',sub:qs.length+' falladas → segundo intento',
+  begin({mode:'corrective',title:'🎯 Repasar falladas',sub:qs.length+' falladas → segundo intento',
     qs:qs,explain:true,exam:false,timed:false});
 }
 window.startCorrectiveFeedback=startCorrectiveFeedback;
@@ -2505,7 +1852,8 @@ function _pintarIdioma() {
 function togLang(){
   if (!S.showES && !S.done) {
     S.pista = true;
-    if (S.nivel > 0) toast('Esta ya la acertaste dos veces: cuenta como pista');
+    if (S.exam) toast('Con el español a la vista, este simulacro no cuenta para «¿Listo?»', 4000);
+    else if (S.nivel > 0) toast('Esta ya la acertaste dos veces: cuenta como pista');
   }
   S.showES = !S.showES;
   _pintarIdioma();
@@ -2613,21 +1961,25 @@ function openReview(){
 }
 
 // ── ANALYTICS ─────────────────────────────────
+// Dónde estás hoy: nota estimada, español y transferencia.
+function _nivel() {
+  var est = BRAIN.getSkillEstimate(ALL), de = BRAIN.destete(ALL), tr = BRAIN.indiceTransferencia();
+  function caja(c, t, b) { return '<div class="ins '+c+'"><div class="ins-t">'+t+'</div><div class="ins-b">'+b+'</div></div>'; }
+  return '<div class="an-sec"><div class="an-t">Dónde estás hoy</div>' +
+    caja(est.pts >= 90 ? 'g' : est.pts >= 80 ? 'w' : 'b', 'Nota estimada: ' + est.pts + ' de 97', 'Se aprueba con 87. ' + (est.muestraBase >= 30
+      ? 'Lo que no has visto se calcula con tu acierto a la primera: ' + est.base + ' %.' : 'Todavía es poco fiable: lo no visto se cuenta al 50 % hasta que respondas 30 preguntas nuevas (' + est.muestraBase + ' de 30).')) +
+    (!de.dominadas ? '' : caja('i', 'En búlgaro, sin ayuda: ' + de.dominadasBG + ' de ' + de.dominadas + ' preguntas sabidas', 'Las demás las aciertas, pero mirando el español. En el examen no lo tendrás.')) +
+    (tr.tocados ? caja(tr.incoherentes ? 'w' : 'g', 'Preguntas gemelas: ' + tr.coherentes + ' de ' + tr.tocados + ' grupos bien', 'Mismo texto, otra imagen y otra respuesta. ' +
+      (tr.incoherentes ? 'En ' + tr.incoherentes + ' aciertas una y fallas otra: ahí recuerdas el texto, no la regla.' : 'Respondes por la regla, no por el texto.')) : '') + '</div>';
+}
 function openAnalytics(){
   var body=document.getElementById('an-body');body.innerHTML='';
   var a=AGENTS.getFullAnalysis(ALL);
   if(!a.ready){
-    body.innerHTML='<div style="padding:28px 16px;text-align:center;color:#8b949e">Estudia al menos 10 preguntas primero.<br><br><button class="cbtn" onclick="startSet(0)">Empezar Set 1</button></div>';
+    body.innerHTML='<div style="padding:28px 16px;text-align:center;color:#8b949e">Responde unas cuantas preguntas primero.<br><br><button class="cbtn" onclick="EST.seguir()">▶ Estudiar</button></div>';
     show('s-an');return;
   }
-  var m=a.metrics;var p=a.prediction;var html='';
-  if(p){
-    var cls2=m.avgScore>=90&&m.examsCount>=3?'g':m.avgScore>=80?'w':'i';
-    html+='<div class="an-sec"><div class="an-t">Predicción de preparación</div>'+
-      '<div class="ins '+cls2+'"><div class="ins-t">Listo en ~'+p.days+' días &mdash; '+p.date+'</div>'+
-      '<div class="ins-b">Ritmo: '+p.qPerDay+' preg/día. Confianza: '+p.confidence+'.'+
-      (p.blockers&&p.blockers.length?'<br>Pendiente: '+p.blockers.join('; '):'')+'</div></div></div>';
-  }
+  var html=_nivel();
   var sN={1:'Vehículo',2:'Vías',3:'Señales',4:'Normas',5:'Factores',6:'Obligaciones'};
   var sS={},sE={};
   Object.entries(BRAIN.get().seen).forEach(function(e){
@@ -2669,7 +2021,7 @@ function openAnalytics(){
       (x.pct===null?'faltan datos ('+x.n+' de 5 respuestas)':'aciertas el '+x.pct+'% ('+x.ok+' de '+x.n+')')+'</div></div>';
   });
   html+='</div>';
-  html+='<div class="an-sec"><div class="an-t">Insights</div>';
+  html+='<div class="an-sec"><div class="an-t">En detalle</div>';
   (a.insights||[]).forEach(function(ins){
     html+='<div class="ins '+ins.c+'"><div class="ins-t">'+ins.t+'</div><div class="ins-b">'+ins.b+'</div></div>';
   });
@@ -2714,54 +2066,6 @@ function filtG(v){
   }));
 }
 
-// ── FLASHCARDS ────────────────────────────────
-var FC={queue:[],idx:0};
-function openFlash(){
-  FC.queue=[];
-  if(typeof VOCAB_DATA!=='undefined'){
-    VOCAB_DATA.forEach(function(v){
-      var vd=BRAIN.get().vocab&&BRAIN.get().vocab[v.key];
-      var score=(BRAIN.get().unknownWords||[]).indexOf(v.key)>=0?20:(!vd||!vd.known?10:0);
-      FC.queue.push({front:v.bg,back:v.es,hint:v.explain||'',key:v.key,score:score});
-      FC.queue.push({front:v.es,back:v.bg,hint:'BG: '+v.bg,key:v.key+'_r',score:score-2});
-    });
-  }
-  if(typeof GLOS!=='undefined'){
-    GLOS.forEach(function(g){FC.queue.push({front:g[0],back:g[2],hint:g[1],key:'g_'+g[0],score:0});});
-  }
-  FC.queue.sort(function(a,b){return b.score-a.score;});
-  FC.idx=0;
-  document.getElementById('fc-sub').textContent=FC.queue.length+' tarjetas';
-  renderFC();show('s-flash');
-}
-function renderFC(){
-  if(!FC.queue.length){show('home');return;}
-  var card=FC.queue[FC.idx%FC.queue.length];
-  document.getElementById('fc-front').textContent=card.front;
-  document.getElementById('fc-back').textContent=card.back;
-  document.getElementById('fc-back').style.display='none';
-  document.getElementById('fc-sub2').textContent=card.hint||'Toca para ver';
-  document.getElementById('fc-btns').style.display='none';
-  document.getElementById('fc-flip-btn').style.display='';
-  document.getElementById('fc-prog').textContent=(FC.idx+1)+' / '+FC.queue.length;
-}
-function flipCard(){
-  document.getElementById('fc-back').style.display='block';
-  document.getElementById('fc-sub2').textContent='';
-  document.getElementById('fc-flip-btn').style.display='none';
-  document.getElementById('fc-btns').style.display='';
-  var front=document.getElementById('fc-front').textContent;
-  if(/[а-яА-Я]/.test(front))speak(front);
-}
-function fcAnswer(knew){
-  var card=FC.queue[FC.idx%FC.queue.length];
-  if(card.key&&!card.key.endsWith('_r')&&!card.key.startsWith('g_'))BRAIN.markWordKnown(card.key,knew);
-  if(!knew){FC.queue.push(FC.queue.splice(FC.idx%FC.queue.length,1)[0]);}
-  else{FC.queue.splice(FC.idx%FC.queue.length,1);}
-  if(!FC.queue.length){toast('Ronda completada!');show('home');return;}
-  FC.idx=FC.idx%FC.queue.length;renderFC();
-}
-function shuffleFlash(){FC.queue=BRAIN.shuffle([].concat(FC.queue));FC.idx=0;renderFC();toast('Mezcladas');}
 
 // ── PROGRESO ──────────────────────────────────
 function openProg(){rendProg();show('s-prog');}
@@ -2776,17 +2080,15 @@ window.openPodcast = openPodcast;
 function rendPodcastOptions() {
   var el = document.getElementById('pod-options');
   if (!el) return;
-  var s = BRAIN.get();
-  var fase = typeof AGENTS!=='undefined' ? AGENTS.detectPatterns() : {};
 
   // Listas para podcast
   var opciones = [
     {id:'f1',   label:'🎯 Las que más puntos dan', n:20, desc:'Primero las que aún no has visto'},
-    {id:'f2',   label:'🎬 F2 Vídeos',          n:20,  desc:'Primero los que no dominas'},
-    {id:'f3',   label:'💎 F3 Tres Puntos',     n:40,  desc:'40 de 3 puntos, de todos los temas'},
+    {id:'f2',   label:'🎬 Vídeos',          n:20,  desc:'Primero los que no dominas'},
+    {id:'f3',   label:'💎 Las de 3 puntos',     n:40,  desc:'40 de 3 puntos, de todos los temas'},
     {id:'err',  label:'🎯 Mis Errores',        n:15,  desc:'Las que más has fallado'},
     {id:'all',  label:'📚 Banco Completo',     n:100, desc:'Las 100 que más puntos dan'},
-    {id:'srs',  label:'📅 SRS Pendientes',     n:25,  desc:'Las que toca repasar hoy'},
+    {id:'srs',  label:'📅 Repasos pendientes',     n:25,  desc:'Las que toca repasar hoy'},
   ];
 
   el.innerHTML = opciones.map(function(op){
@@ -2839,274 +2141,6 @@ window.stopPodcast = function(){
   setTimeout(function(){ show('home'); }, 300);
 };
 
-// ── MISIÓN DEL DÍA ────────────────────────────────────────────────
-function saltarPaso(id) {
-  try { BRAIN.marcarBloque(id); } catch(e) {}
-  toast('Paso saltado. Queda registrado como no hecho hoy.');
-  openMisionDia();
-}
-window.saltarPaso = saltarPaso;
-
-function openMisionDia() {
-  try { BRAIN.fotoDelDia(ALL); } catch(e) {}
-  var panel = document.getElementById('mision-panel');
-  if (!panel) { show('home'); return; }
-  var plan = AGENTS.planDia(ALL, VIDS, _presupuestoHoy());
-  var est  = BRAIN.getSkillEstimate(ALL) || {pts:0,pct:0,base:0,muestraBase:0};
-  var cps  = BRAIN.getCheckpoints();
-  var hoy  = new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});
-
-  // ── cabecera: donde estas hoy
-  var delta = '';
-  if (cps.length >= 2) {
-    var d = cps[cps.length-1].pts - cps[cps.length-2].pts;
-    delta = '<span style="color:'+(d>=0?'#22c55e':'#ef4444')+';font-weight:700"> '+
-      (d>=0?'+':'')+d+' pts vs semana anterior</span>';
-  } else if (cps.length === 1) {
-    delta = '<span style="color:var(--fg3)"> · primera medición hecha</span>';
-  }
-
-  var h = '<div style="padding:16px">';
-  h += '<div style="font-size:0.72rem;color:var(--fg3)">'+hoy+' · semana '+plan.semana+
-       (plan.dias!==null?' · faltan '+plan.dias+' días':'')+'</div>';
-  h += '<div style="font-size:1.05rem;font-weight:800;color:var(--fg);margin:4px 0 10px">'+
-       (plan.cerrado?'✅ Día cerrado':'Tu clase de hoy')+'</div>';
-
-  // ── medidor de nivel
-  h += '<div style="background:var(--bg2);border:1px solid var(--bg4);border-radius:10px;padding:12px 14px;margin-bottom:14px">'+
-    '<div style="font-size:0.68rem;color:var(--fg3)">Nivel estimado si te examinaras hoy</div>'+
-    '<div style="font-size:1.35rem;font-weight:800;color:var(--acc)">'+est.pts+' <span style="font-size:0.78rem;color:var(--fg3)">/ 97 pts</span></div>'+
-    '<div style="height:8px;background:var(--bg4);border-radius:4px;overflow:hidden;margin:8px 0">'+
-      '<div style="height:100%;width:'+Math.min(100,est.pct)+'%;background:var(--acc)"></div></div>'+
-    '<div style="font-size:0.62rem;color:var(--fg3)">Aprobado en 87. '+
-      (est.muestraBase>=30
-        ? 'Calculado con tu acierto real a la primera ('+est.base+'% en '+est.muestraBase+' preguntas).'
-        : 'Aún estimado al 50% en lo no visto: hacen falta 30 preguntas nuevas para afinarlo ('+est.muestraBase+'/30).')+
-    '</div>'+ (delta?'<div style="font-size:0.68rem;margin-top:6px">'+delta+'</div>':'') +
-    '</div>';
-
-  // ── proyeccion: vas a llegar?
-  try {
-    var pr = AGENTS.proyeccion(ALL);
-    if (pr && pr.dias !== null) {
-      var col = {holgado:'#22c55e', justo:'#eab308', no_llegas:'#ef4444', sin_datos:'var(--fg3)'}[pr.veredicto];
-      var titulo = {holgado:'Vas holgado', justo:'Vas justo', no_llegas:'A este ritmo NO llegas',
-                    sin_datos:'Todavía no puedo proyectar'}[pr.veredicto];
-      h += '<div style="background:var(--bg2);border:1px solid '+(pr.veredicto==='no_llegas'?'#ef4444':'var(--bg4)')+
-        ';border-radius:10px;padding:12px 14px;margin-bottom:14px">'+
-        '<div style="font-size:0.68rem;color:var(--fg3)">Camino hasta el examen</div>'+
-        '<div style="font-size:0.90rem;font-weight:800;color:'+col+'">'+titulo+'</div>'+
-        '<div style="font-size:0.68rem;color:var(--fg2);line-height:1.6;margin-top:6px">'+
-          'Te faltan <b>'+pr.pendientes+'</b> por dominar en <b>'+pr.dias+'</b> días: '+
-          '<b>'+pr.necesarioPorDia+' al día</b>.'+
-          (pr.ritmoPorDia !== null
-            ? ' Tu ritmo real de los últimos días es <b>'+pr.ritmoPorDia+'</b>.'
-            : ' Aún no tengo ritmo medido.')+
-        '</div>'+
-        (pr.ptsProyectados !== null
-          ? '<div style="font-size:0.68rem;color:var(--fg2);margin-top:4px">Llegarías con unos <b>'+
-            pr.ptsProyectados+' de 97</b>.</div>' : '')+
-        (!pr.fiable
-          ? '<div style="font-size:0.62rem;color:var(--fg3);margin-top:6px;line-height:1.5">'+
-            'Esta proyección todavía no es fiable: hacen falta al menos 3 días de uso y 3 '+
-            'mediciones semanales. Llevas '+pr.diasDeHistoria+' y '+pr.mediciones+'.</div>' : '')+
-        '</div>';
-    }
-  } catch(e) {}
-
-  // ── cuanto tiempo tengo hoy
-  var presAct = _presupuestoHoy();
-  h += '<div style="margin-bottom:12px">'+
-    '<div style="font-size:0.68rem;color:var(--fg3);margin-bottom:6px">¿Cuánto tiempo tienes hoy?</div>'+
-    '<div style="display:flex;gap:6px;flex-wrap:wrap">';
-  [15,30,45,60].forEach(function(m){
-    var act = presAct === m;
-    h += '<button onclick="setPresupuesto('+m+')" style="flex:1;min-width:56px;padding:8px 4px;'+
-      'border-radius:8px;font-size:0.68rem;font-weight:700;cursor:pointer;'+
-      'background:'+(act?'var(--acc)':'var(--bg2)')+';color:'+(act?'#fff':'var(--fg2)')+';'+
-      'border:1px solid '+(act?'var(--acc)':'var(--bg4)')+'">'+m+' min</button>';
-  });
-  h += '<button onclick="setPresupuesto(0)" style="flex:1;min-width:56px;padding:8px 4px;'+
-    'border-radius:8px;font-size:0.68rem;font-weight:700;cursor:pointer;'+
-    'background:'+(presAct?'var(--bg2)':'var(--acc)')+';color:'+(presAct?'var(--fg2)':'#fff')+';'+
-    'border:1px solid '+(presAct?'var(--bg4)':'var(--acc)')+'">Todo</button>';
-  h += '</div>'+ (plan.fuera ? '<div style="font-size:0.62rem;color:var(--fg3);margin-top:6px">'+
-    plan.fuera+' bloque'+(plan.fuera>1?'s':'')+' no cabe'+(plan.fuera>1?'n':'')+
-    ' en '+presAct+' min. Están abajo, en gris.</div>' : '') + '</div>';
-
-  // ── barra de avance del dia
-  h += '<div style="font-size:0.68rem;color:var(--fg3);margin-bottom:8px">'+
-       plan.hechos+' de '+plan.total+' bloques · '+
-       (plan.cerrado?'nada pendiente':'~'+plan.minutos+' min restantes')+'</div>';
-
-  // ── bloques. Solo el paso de ahora se puede pulsar: los siguientes
-  // se ven, para saber qué viene, pero no se abren hasta su turno.
-  var _pasoAct = null;
-  try { _pasoAct = AGENTS.pasoActual(ALL, VIDS, presAct); } catch(e) {}
-  var _idAct = _pasoAct && _pasoAct.bloque ? _pasoAct.bloque.id : null;
-  var _n = 0;
-  plan.bloques.forEach(function(b){
-    var esAhora = (b.id === _idAct);
-    if (b.cabe !== false) _n++;
-    var esperando = !b.hecho && !esAhora && b.cabe !== false;
-    var op = b.hecho ? 'opacity:.45;' : (b.cabe === false ? 'opacity:.35;' : (esperando ? 'opacity:.5;' : ''));
-    var borde = esAhora ? 'var(--acc)' : 'var(--bg4)';
-    var icono = b.hecho ? '✅' : (b.cabe === false ? '⏳' : (esperando ? '🔒' : b.emoji));
-    h += '<button onclick="'+(esAhora ? b.fn : '')+'" style="display:block;width:100%;text-align:left;'+op+
-      'background:var(--bg2);border:'+(esAhora?'2px':'1px')+' solid '+borde+';'+
-      'border-radius:10px;padding:12px 14px;margin-bottom:'+(esAhora?'4px':'8px')+';cursor:'+(esAhora?'pointer':'default')+'">'+
-      '<div style="display:flex;gap:10px;align-items:center">'+
-        '<div style="font-size:1.15rem">'+icono+'</div>'+
-        '<div style="flex:1">'+
-          '<div style="font-size:0.78rem;font-weight:700;color:var(--fg)">'+
-            (b.cabe===false?'':'Paso '+_n+' · ')+b.t+'</div>'+
-          '<div style="font-size:0.68rem;color:'+(esAhora?'var(--acc)':'var(--fg3)')+';font-weight:600">'+
-            b.detalle+' · ~'+b.min+' min'+(b.cabe===false?' · no cabe hoy':'')+
-            (esperando?' · después de este':'')+'</div>'+
-        '</div></div>'+
-      (esAhora || b.hecho
-        ? '<div style="font-size:0.62rem;color:var(--fg3);margin-top:6px;line-height:1.5">'+b.porque+'</div>'
-        : '')+
-      '</button>';
-    // Válvula de escape: si un paso no se puede hacer (por ejemplo, no
-    // queda nada vencido que repasar), sin esto el día entero se queda
-    // atascado en él. Se salta a mano y queda registrado como saltado.
-    if (esAhora) {
-      h += '<div style="text-align:right;margin-bottom:10px">'+
-        '<button onclick="saltarPaso(\''+b.id+'\')" style="background:none;border:none;'+
-        'color:var(--fg3);font-size:0.62rem;text-decoration:underline;cursor:pointer;padding:4px 2px">'+
-        'No puedo con este ahora · saltar</button></div>';
-    }
-  });
-
-  if (plan.cerrado) {
-    h += '<div style="background:rgba(34,197,94,.1);border:1px solid #22c55e;border-radius:10px;'+
-      'padding:12px 14px;margin-top:6px;font-size:0.68rem;color:var(--fg2);line-height:1.6">'+
-      'Has hecho todo lo de hoy. Seguir estudiando ahora rinde poco: el material '+
-      'necesita una noche para consolidarse. Vuelve mañana.</div>';
-  }
-
-  // ── destete del español: el examen es en búlgaro
-  try {
-    var de = BRAIN.destete(ALL);
-    if (de.vistas > 0) {
-      var colD = de.pctBG >= 80 ? '#22c55e' : de.pctBG >= 40 ? '#eab308' : '#ef4444';
-      h += '<div style="background:var(--bg2);border:1px solid var(--bg4);border-radius:10px;'+
-        'padding:12px 14px;margin-bottom:14px">'+
-        '<div style="font-size:0.68rem;color:var(--fg3)">Destete del español</div>'+
-        '<div style="font-size:1.25rem;font-weight:800;color:'+colD+'">'+de.dominadasBG+
-          ' <span style="font-size:0.78rem;color:var(--fg3)">de '+de.dominadas+' dominadas ya son en búlgaro puro</span></div>'+
-        '<div style="height:8px;background:var(--bg4);border-radius:4px;overflow:hidden;margin:8px 0">'+
-          '<div style="height:100%;width:'+de.pctBG+'%;background:'+colD+'"></div></div>'+
-        '<div style="font-size:0.62rem;color:var(--fg3);line-height:1.5">'+
-        'Nivel de cada pregunta: <b>'+de.nivel0+'</b> con traducción, <b>'+de.nivel1+
-        '</b> en búlgaro con la traducción a un toque, <b>'+de.nivel2+'</b> en búlgaro puro. '+
-        'El examen es entero en búlgaro: lo que cuenta al final es la tercera cifra.</div></div>';
-    }
-  } catch(e) {}
-
-  // ── indice de transferencia: sabes la regla o memorizas?
-  try {
-    var tr = BRAIN.indiceTransferencia();
-    if (tr.tocados > 0) {
-      var colT = tr.pct >= 80 ? '#22c55e' : tr.pct >= 50 ? '#eab308' : '#ef4444';
-      h += '<div style="background:var(--bg2);border:1px solid var(--bg4);border-radius:10px;'+
-        'padding:12px 14px;margin-bottom:14px">'+
-        '<div style="font-size:0.68rem;color:var(--fg3)">Índice de transferencia</div>'+
-        '<div style="font-size:1.25rem;font-weight:800;color:'+colT+'">'+tr.pct+'%'+
-          ' <span style="font-size:0.68rem;color:var(--fg3)">'+tr.coherentes+' de '+tr.tocados+' grupos</span></div>'+
-        '<div style="font-size:0.62rem;color:var(--fg3);line-height:1.5;margin-top:4px">'+
-        'De los grupos de preguntas gemelas que has tocado, en cuántos respondes bien a TODAS. '+
-        'Mide si sabes la regla o si recuerdas el texto.'+
-        (tr.incoherentes ? ' <b style="color:#ef4444">Hay '+tr.incoherentes+' donde aciertas una y fallas otra.</b>' : '')+
-        '</div></div>';
-    }
-  } catch(e) {}
-
-  // ── familias de reglas: el diagnostico por regla madre
-  var fams = [];
-  try { fams = AGENTS.getFamilias().filter(function(f){ return f.vistas > 0; }); } catch(e) {}
-  if (fams.length) {
-    fams.sort(function(a,b){
-      if (b.falladas !== a.falladas) return b.falladas - a.falladas;
-      return a.pct - b.pct;
-    });
-    h += '<div style="margin-top:18px;font-size:0.72rem;font-weight:700;color:var(--fg)">Familias de reglas</div>'+
-         '<div style="font-size:0.62rem;color:var(--fg3);margin-bottom:8px">Cada familia son las preguntas '+
-         'que dependen de UNA misma regla. Fallar varias de la misma familia no es despiste: '+
-         'es que falta la regla.</div>';
-    fams.slice(0, 10).forEach(function(f){
-      var col = f.falladas >= 2 ? '#ef4444' : f.pct >= 70 ? '#22c55e' : '#eab308';
-      h += '<button onclick="mod(\'fam_'+f.id+'\')" style="display:block;width:100%;text-align:left;'+
-        'background:var(--bg2);border:1px solid var(--bg4);border-radius:8px;'+
-        'padding:10px 12px;margin-bottom:6px;cursor:pointer">'+
-        '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center">'+
-          '<div style="font-size:0.68rem;font-weight:700;color:var(--fg);flex:1">'+esc(f.t)+'</div>'+
-          '<div style="font-size:0.68rem;font-weight:700;color:'+col+'">'+f.dominadas+'/'+f.total+'</div>'+
-        '</div>'+
-        '<div style="height:5px;background:var(--bg4);border-radius:3px;overflow:hidden;margin:6px 0 4px">'+
-          '<div style="height:100%;width:'+f.pct+'%;background:'+col+'"></div></div>'+
-        '<div style="font-size:0.62rem;color:var(--fg3)">'+
-          (f.falladas ? '✗ fallas '+f.falladas+' de '+f.total : 'sin fallos pendientes')+
-          (f.leida ? ' · regla leída' : ' · 📖 regla sin leer')+
-          (f.art ? ' · '+esc(f.art) : '')+'</div>'+
-        '</button>';
-    });
-  }
-
-  // ── historial de mediciones
-  if (cps.length) {
-    h += '<div style="margin-top:18px;font-size:0.72rem;font-weight:700;color:var(--fg)">Mediciones semanales</div>'+
-         '<div style="font-size:0.62rem;color:var(--fg3);margin-bottom:8px">Misma estructura cada semana '+
-         '(12 de 1pt + 14 de 2pt + 19 de 3pt) con preguntas distintas, para que las notas sean comparables.</div>';
-    cps.slice(-8).forEach(function(c){
-      var mm = Math.floor((c.seg||0)/60), ss = (c.seg||0)%60;
-      h += '<div style="display:flex;justify-content:space-between;background:var(--bg2);'+
-        'border-radius:8px;padding:9px 12px;margin-bottom:6px;font-size:0.68rem">'+
-        '<span style="color:var(--fg3)">Semana '+c.semana+'</span>'+
-        '<span style="color:'+(c.pts>=87?'#22c55e':c.pts>=70?'#eab308':'#ef4444')+';font-weight:700">'+
-          c.pts+'/97 · '+mm+'m'+(ss<10?'0':'')+ss+'s</span></div>';
-    });
-  }
-
-  h += '</div>';
-  panel.innerHTML = h;
-  show('s-mision');
-}
-window.openMisionDia = openMisionDia;
-
-// ── REPASO NOCTURNO ───────────────────────────────────────────────
-function modoNocturno() {
-  // 10 preguntas F1+F2, máximo 5 min — para antes de dormir
-  var f1 = AGENTS.buildFase1(ALL).slice(0,8);
-  var f2 = typeof VIDS!=='undefined' ?
-    AGENTS.ordenVids(VIDS).slice(0,5) : [];
-  var pool = BRAIN.shuffle([].concat(f1,f2)).slice(0,10);
-  if (!pool.length) { toast('Sin preguntas para repaso nocturno'); return; }
-  pool = BRAIN.shA(pool);
-  begin({
-    mode:'nocturno', title:'🌙 Repaso Nocturno',
-    sub:'10 preg F1+F2 • 5 min • consolida mientras duermes',
-    qs:pool, explain:true, exam:false, timed:true, timeLimit:300
-  });
-}
-window.modoNocturno = modoNocturno;
-
-// ── FLASHCARDS SEÑALES VISUALES ───────────────────────────────────
-function modoSeñalesVisual() {
-  // Solo señales con imagen — mostrar imagen, elegir nombre
-  var señales = ALL.filter(function(q){
-    return (q.s||'').indexOf('3')>=0 && q.i && !q.v && q.es;
-  }).sort(function(a,b){return (b.val||0)-(a.val||0);});
-
-  if (!señales.length) { toast('Sin señales con imagen'); return; }
-  begin({
-    mode:'señales_visual', title:'🚦 Señales Visuales',
-    sub:señales.length+' señales • imagen → identificar',
-    qs:BRAIN.shA(señales.slice(0,40)), explain:true, exam:false, timed:false
-  });
-}
-window.modoSeñalesVisual = modoSeñalesVisual;
 
 // ── MODO VELOCIDAD PURA ──────────────────────────────────────────
 function modoVelocidad() {
@@ -3114,7 +2148,7 @@ function modoVelocidad() {
   var pool = BRAIN.shA(ALL.filter(function(q){return !q.v;})
     .sort(function(a,b){return (b.val||0)-(a.val||0);}).slice(0,45));
   begin({
-    mode:'velocidad', title:'⚡ Modo Velocidad',
+    mode:'velocidad', title:'⚡ Modo velocidad',
     sub:'45 preg • meta <20s/preg • terminar en <15 min',
     qs:pool, explain:false, exam:true, timed:true, timeLimit:1800
   });
@@ -3246,7 +2280,7 @@ function openLeyes() { show('s-leyes'); verLeyes(_leyVista); }
 // Abre la seccion Leyes directamente en un caso y lo desplaza a la vista.
 function abrirLey(id) {
   // Sirve para las dos cosas: un caso (una escena) o una ley (el
-  // principio). El Profesor manda un id y aquí se decide en qué pestaña
+  // principio). Llega un id y aquí se decide en qué pestaña
   // está, en vez de obligarle a saberlo.
   var esLey = (typeof LEYES !== 'undefined') &&
     LEYES.some(function(l){ return l.id === id; });
@@ -3266,7 +2300,6 @@ window.abrirLey = abrirLey;
 // Marca la ley como estudiada y cierra el bloque del plan de hoy.
 function leyEstudiada(id) {
   BRAIN.marcarLeyLeida(id);
-  BRAIN.marcarBloque('ley');
   toast('📖 Marcada como estudiada');
   var esLey = (typeof LEYES !== 'undefined') &&
     LEYES.some(function(l){ return l.id === id; });
@@ -3323,47 +2356,6 @@ function launchSearch(id) {
 }
 window.launchSearch = launchSearch;
 
-// ── NOTIFICACIONES PUSH (recordatorio diario) ─────────────────────
-function setupNotifications() {
-  if (!('Notification' in window) || !('serviceWorker' in navigator)) {
-    toast('Notificaciones no disponibles en este navegador'); return;
-  }
-  Notification.requestPermission().then(function(perm) {
-    if (perm === 'granted') {
-      var hour = document.getElementById('notif-hour');
-      var h = hour ? parseInt(hour.value)||9 : 9;
-      localStorage.setItem('notif_hour', String(h));
-      scheduleDaily(h);
-      toast('✅ Recordatorio diario a las '+h+'h activado');
-    } else {
-      toast('Permiso denegado. Activa en ajustes del navegador.');
-    }
-  });
-}
-window.setupNotifications = setupNotifications;
-
-function scheduleDaily(hour) {
-  var now = new Date();
-  var target = new Date();
-  target.setHours(hour, 0, 0, 0);
-  if (target <= now) target.setDate(target.getDate()+1);
-  var ms = target - now;
-  setTimeout(function() {
-    var m = BRAIN.getMetrics();
-    var body = m.due > 0 ? m.due+' repasos SRS pendientes — 10 min y listo' :
-               '¡Estudia hoy para mantener la racha de '+m.streak+' días!';
-    new Notification('🚗 Авто Изпит PRO', {
-      body: body, icon: './icon192.png', badge: './icon192.png',
-      tag: 'daily-reminder', renotify: true
-    });
-    scheduleDaily(hour); // reagendar para mañana
-  }, ms);
-}
-
-function checkAndScheduleNotif() {
-  var h = localStorage.getItem('notif_hour');
-  if (h && Notification.permission === 'granted') scheduleDaily(parseInt(h));
-}
 
 // ── PRE-CACHEAR IMÁGENES OFFLINE ──────────────────────────────────
 function _urlImg(id) {
@@ -3431,122 +2423,6 @@ function preCacheImages() {
 }
 window.preCacheImages = preCacheImages;
 
-// Los 56 clips son cientos de megas: van en un botón aparte para que sea
-// una decisión, no una sorpresa en mitad de la tarifa de datos.
-function preCacheVideos() {
-  var btn = document.getElementById('cache-vid-btn');
-  var info = document.getElementById('cache-info');
-  var urls = (typeof VIDS !== 'undefined' ? VIDS : []).map(function(q){
-    return 'https://avtoizpit.com/api/videos/video' + (q.v || q.rta_v) + '.mp4';
-  });
-  if (!urls.length) { toast('No hay vídeos que guardar'); return; }
-  if (btn) { btn.textContent = '⏳ Descargando ' + urls.length + ' vídeos...'; btn.disabled = true; }
-  _pedirCache(urls, btn, 'vídeos', function(n){
-    if (btn) { btn.textContent = '✅ ' + n + ' vídeos guardados'; btn.disabled = false; }
-    if (info) info.textContent = n + ' de ' + urls.length + ' vídeos guardados. Ocupan bastante: si necesitas espacio, se borran desde el navegador.';
-    toast('Vídeos offline: ' + n);
-  });
-}
-window.preCacheVideos = preCacheVideos;
-
-// ── IMPORTAR LA CARPETA DEL TELÉFONO ──────────────────────────────
-// La app NO puede leer /storage/... por su cuenta: desde https el
-// navegador lo prohíbe. Pero sí puede recibir la carpeta si tú se la
-// entregas con el selector de archivos, y eso solo hay que hacerlo una
-// vez. Lo que llega se guarda en la misma caché donde el service worker
-// busca las imágenes, con la URL remota como clave. A partir de ahí la
-// app pide la imagen a internet, no la encuentra si no hay cobertura, y
-// el worker la saca de ahí. Cero descargas: son los archivos que ya
-// tienes en el teléfono.
-var _cacheEstatica = null;
-
-// ¿el nombre corresponde a un fotograma de vídeo? (12056.jpg)
-function _esFotograma(nombre) {
-  var m = /^(\d+)\.jpe?g$/i.exec(nombre);
-  if (!m) return false;
-  var id = parseInt(m[1], 10);
-  return (typeof VIDS !== 'undefined' ? VIDS : []).some(function(q){ return q.id === id; });
-}
-
-// La caché de estáticos lleva el id de build en el nombre, así que se
-// busca por prefijo en vez de inventárselo.
-function _abrirCacheEstatica() {
-  return caches.keys().then(function(ks){
-    var k = ks.filter(function(x){ return x.indexOf('avtoizpit-static-') === 0; })[0];
-    return k ? caches.open(k) : null;
-  }).catch(function(){ return null; });
-}
-
-function _mapaLocal() {
-  var mapa = {};
-  var banco = (typeof ALL !== 'undefined' ? ALL : [])
-    .concat(typeof VIDS !== 'undefined' ? VIDS : []);
-  banco.forEach(function(q){
-    function reg(v){
-      if (!v) return;
-      mapa[_nombreImg(v)] = _urlImg(v);
-    }
-    reg(q.i);
-    (q.a || []).forEach(function(a){ reg(a.i); });
-    var v = q.v || q.rta_v;
-    if (v) mapa['av_' + v + '.mp4'] = 'https://avtoizpit.com/api/videos/video' + v + '.mp4';
-  });
-  return mapa;
-}
-
-function abrirImportador() {
-  var inp = document.getElementById('imp-dir');
-  if (!inp) { toast('No encuentro el selector'); return; }
-  inp.value = '';
-  inp.click();
-}
-window.abrirImportador = abrirImportador;
-
-function importarCarpeta(inp) {
-  var info = document.getElementById('cache-info');
-  var files = Array.prototype.slice.call(inp.files || []);
-  if (!files.length) { toast('No seleccionaste nada'); return; }
-  // Pedir almacenamiento PERSISTENTE: sin esto el navegador puede borrar
-  // lo importado cuando le falte espacio, y entonces el offline se
-  // evapora justo el día que no hay cobertura.
-  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
-  var mapa = _mapaLocal(), tipos = { png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', mp4:'video/mp4' };
-  var guardados = 0, sinSitio = 0, fallos = 0, i = 0;
-  if (info) info.textContent = 'Importando ' + files.length + ' archivos...';
-
-  Promise.all([caches.open('avtoizpit-img'), _abrirCacheEstatica()]).then(function(cs){
-    var cache = cs[0];
-    _cacheEstatica = cs[1];
-    function siguiente() {
-      if (i >= files.length) {
-        if (info) info.textContent = guardados + ' archivos guardados para usar sin conexión' +
-          (sinSitio ? ' · ' + sinSitio + ' no corresponden a ninguna pregunta' : '') +
-          (fallos ? ' · ' + fallos + ' no cupieron (memoria del navegador)' : '');
-        toast('Importados ' + guardados + ' archivos');
-        return;
-      }
-      var f = files[i++];
-      var url = mapa[f.name];
-      // Los fotogramas de vídeo son del propio sitio, no de un servidor
-      // ajeno: se guardan bajo su ruta vidjpg/, en la caché de estáticos.
-      var destino = cache;
-      if (!url && _esFotograma(f.name)) {
-        url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'vidjpg/' + f.name;
-      }
-      if (!url) { sinSitio++; return siguiente(); }
-      var ext = (f.name.split('.').pop() || '').toLowerCase();
-      destino.put(url, new Response(f, { headers: { 'Content-Type': tipos[ext] || 'application/octet-stream' } }))
-        .then(function(){ guardados++; })
-        .catch(function(){ fallos++; })
-        .then(function(){
-          if (i % 25 === 0 && info) info.textContent = 'Importando... ' + i + ' de ' + files.length;
-          siguiente();
-        });
-    }
-    siguiente();
-  }).catch(function(){ toast('El navegador no dejó abrir la caché'); });
-}
-window.importarCarpeta = importarCarpeta;
 
 // ── DIAGNÓSTICO DE OFFLINE ────────────────────────────────────────
 // Antes de decidir nada conviene saber qué permite ESTE teléfono, no lo
@@ -4096,17 +2972,9 @@ function rendProg(){
     }
   }
 
-  // ── PROGRESO POR SETS ────────────────────────────────────────────
-  var ps=document.getElementById('pp-sets');if(ps){ps.innerHTML='';
-  for(var i=0;i<8;i++){
-    var sp=s.sp['s'+i]||{seen:0};var pct=Math.round(sp.seen/45*100);
-    ps.innerHTML+='<div class="pr"><div class="prl">Set '+(i+1)+'</div><div class="pm"><div class="pmf" style="width:'+pct+'%"></div></div><div class="prp">'+pct+'%</div></div>';
-  }}
-
   // ── PROGRESO POR MÓDULO ──────────────────────────────────────────
   var pm=document.getElementById('pp-mods');if(pm){pm.innerHTML='';
   var mods=[];
-  if(typeof RANKED!=='undefined') mods.push([RANKED,'Sets']);
   if(typeof TRAPS!=='undefined')  mods.push([TRAPS,'Trampas']);
   if(typeof PTS3!=='undefined')   mods.push([PTS3,'3 Pts']);
   if(typeof MULTI!=='undefined')  mods.push([MULTI,'Multi']);
@@ -4157,52 +3025,6 @@ function rendProg(){
   }
 }
 
-// ── INSTRUCTOR ────────────────────────────────
-var TC=[];
-function openTutor(){
-  var q=S&&S.qs&&S.qs[S.idx];TC=[];
-  var msgs=document.getElementById('tmsgs');msgs.innerHTML='';
-  var key=getAPIKey();
-  if(!key){
-    addMsg('a','Necesitas configurar tu API key de Anthropic.\n\nVe a \u2699\uFE0F Ajustes \u2192 Instructor Claude \u2192 pega tu sk-ant-...');
-    document.getElementById('tutor').classList.add('open');return;
-  }
-  if(q){
-    var ctx='Examen teórico Bulgaria Cat.B.\nPregunta BG: "'+q.bg+'".\nES: "'+(q.es||'')+'"\n'+
-      'Respuestas: '+(q.a||[]).map(function(a,i){return 'ABCD'[i]+'. '+a.t+(a.ok?' [CORRECTA]':'')+(a.es?' / ES:'+a.es:'');}).join(' | ')+
-      '\nExplicación: "'+(q.explain||'')+'"';
-    TC=[{role:'user',content:ctx},{role:'assistant',content:'Listo.'}];
-    addMsg('a','Listo para explicarte esta pregunta. ¿Qué quieres saber?');
-  } else {
-    addMsg('a','¡Hola! Soy tu instructor de conducción búlgara. Pregúntame en español.');
-  }
-  document.getElementById('tutor').classList.add('open');
-}
-function closeTutor(){document.getElementById('tutor').classList.remove('open');}
-function addMsg(role,text){
-  var msgs=document.getElementById('tmsgs');
-  var d=document.createElement('div');d.className='tmsg '+role;d.textContent=text;
-  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;
-}
-function sendT(){
-  var inp=document.getElementById('tinp');var txt=inp.value.trim();if(!txt)return;
-  var key=getAPIKey();
-  if(!key){toast('Configura tu API key en Ajustes');return;}
-  inp.value='';addMsg('u',txt);TC.push({role:'user',content:txt});
-  var ld=addMsg('a','Pensando...');ld.classList.add('ld');
-  fetch('https://api.anthropic.com/v1/messages',{
-    method:'POST',
-    headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01'},
-    body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:700,
-      system:'Eres instructor del examen teórico de conducción de Bulgaria (categoría B). Explica en español claro y conciso. Marca las TRAMPAS explícitamente. Máximo 3 párrafos cortos.',
-      messages:TC})
-  }).then(function(r){return r.json();})
-  .then(function(d){
-    var rep=(d.content||[]).find(function(b){return b.type==='text';});
-    if(rep){ld.textContent=rep.text;ld.classList.remove('ld');TC.push({role:'assistant',content:rep.text});}
-    else{ld.textContent='Error: '+(d.error&&d.error.message||'Intenta de nuevo');ld.classList.remove('ld');}
-  }).catch(function(e){ld.textContent='Error de conexión: '+e.message;ld.classList.remove('ld');});
-}
 
 // ── INIT ──────────────────────────────────────
 function initApp(){
@@ -4212,17 +3034,5 @@ function initApp(){
     window.speechSynthesis.getVoices();
     window.speechSynthesis.onvoiceschanged = function(){};
   }
-  checkAndScheduleNotif();
 }
 
-function afterLogin(){
-  setTimeout(function(){
-    try{ doCoach(); }catch(e){}
-  }, 300);
-}
-window.afterLogin = afterLogin;
-
-// activar el guardian del modo guiado sobre mod()
-_modOrig = mod;
-mod = _modGuard;
-window.mod = _modGuard;

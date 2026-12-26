@@ -26,4 +26,4 @@ P('remisiones a Leyes sin destino',Q.flatMap(q=>[...q.explain.matchAll(/Leyes �
 P('textos con cifras viejas del banco (1487)',[...(idx+app+T.map(l=>l.art+l.txt).join(' ')).matchAll(/1[.,]?487/g)].map(m=>m[0]));
 P('claves léxicas con búlgaro que ya no sale en el banco',(()=>{const b=Q.map(q=>q.bg+' '+q.a.map(a=>a.t).join(' ')).join(' ').toLowerCase();return ['LEX_PALABRAS','LEX_BLOQUES'].flatMap(k=>(c[k]||[]).filter(w=>!b.includes(w.bg.toLowerCase().replace(/…|\.\.\./g,'').trim())).map(w=>w.bg))})());
 P('fotos o vídeos que se piden a internet (no propios)',Q.filter(q=>q.v).length);
-const loose=fs.readdirSync('.').filter(f=>/\.(js|json|jpg|png)$/.test(f)&&!scr.includes(f)&&!todo.includes(f)&&!sw.includes(f));P('archivos sueltos del repositorio que la app no usa',loose);
+const loose=fs.readdirSync('.').filter(f=>/\.(js|json|jpg|png)$/.test(f)&&!scr.includes(f)&&!todo.includes(f)&&!sw.includes(f)&&!fs.readFileSync('manifest.json','utf8').includes(f));P('archivos sueltos del repositorio que la app no usa',loose);

@@ -54,15 +54,6 @@ var AGENTS = (function() {
     (copias || []).concat([todas]).forEach(function (l) { l.forEach(function (q) { if (q && V[q.id]) Object.assign(q, V[q.id]); }); });
   }
 
-  // Nombres de fases para el Coach
-  var FASE_INFO = {
-    1: {n:'Las que más puntos dan', desc:'Semáforo y agente, 3 puntos cada una', emoji:'🎯'},
-    2: {n:'Vídeos', desc:'Siempre salen 2 en el examen', emoji:'🎬'},
-    3: {n:'3 Puntos',  desc:'Las de 3 puntos de normas: casi la mitad de los puntos', emoji:'💎'},
-    4: {n:'Banco Completo', desc:'resto del banco para cobertura total', emoji:'📚'},
-  };
-
-  // ─── AGENTE 1: Coach Máxima Puntuación ───────────────────────────
   // ── AFIRMACIONES ESTABLES DEL BANCO ───────────────────────────────
   // Una misma frase aparece como opción en varias preguntas distintas.
   // En 258 de ellas el veredicto NO cambia nunca: o es siempre correcta
@@ -116,86 +107,6 @@ var AGENTS = (function() {
     return _AFIRM;
   }
 
-  // ── EL PASO DE AHORA ──────────────────────────────────────────────
-  // El plan del día es una SECUENCIA, no un menú. Esta función devuelve
-  // el único bloque que toca ahora: el primero sin hacer que cabe en el
-  // tiempo declarado. Todo lo demás se cierra hasta que este se termine.
-  // Elegir entre cuatro botones devuelve la decisión a quien todavía no
-  // sabe qué le conviene, que es justo lo que este modo evita.
-  function pasoActual(all, vids, presupuesto) {
-    var plan = planDia(all || [], vids || [], presupuesto || null);
-    var caben = plan.bloques.filter(function(x){ return x.cabe !== false; });
-    var pend  = caben.filter(function(x){ return !x.hecho; });
-    var hechos = caben.filter(function(x){ return x.hecho; }).length;
-    return {
-      bloque: pend.length ? pend[0] : null,
-      paso: hechos + 1,
-      total: caben.length,
-      cerrado: !pend.length,
-      plan: plan
-    };
-  }
-
-  function _recorta(t, n) {
-    t = String(t || '');
-    if (t.length <= n) return t;
-    var corte = t.slice(0, n);
-    var p = corte.lastIndexOf('. ');
-    return (p > 40 ? corte.slice(0, p + 1) : corte.trim() + '…');
-  }
-
-  function _presupuestoDeHoy() {
-    try { if (typeof _presupuestoHoy === 'function') return _presupuestoHoy(); }
-    catch (e) {}
-    return null;
-  }
-
-  function runCoach(onResult) {
-    var m = BRAIN.getMetrics();
-    var s = BRAIN.get();
-    var prediction = BRAIN.predictReadyDate();
-    var fase = _detectarFaseActual(s);
-
-    var h = new Date().getHours();
-    var saludo = h < 6 ? 'Madrugador' : h < 12 ? 'Buenos días'
-               : h < 19 ? 'Buenas tardes' : 'Buenas noches';
-
-    var p = pasoActual(typeof ALL !== 'undefined' ? ALL : [],
-                       typeof VIDS !== 'undefined' ? VIDS : [],
-                       _presupuestoDeHoy());
-
-    // Día cerrado. No se ofrece «algo más»: seguir ahora rinde menos que
-    // dormir, y ofrecerlo desmonta el propio plan.
-    if (!p.bloque) {
-      onResult({
-        msg: saludo + '! <b>Día cerrado.</b> Has hecho los ' + p.total + ' bloques de hoy. ' +
-          'Lo que estudies ahora de más rinde menos que lo que hagas mañana temprano.',
-        acts: [], urgency: 'normal', prediction: prediction, fase: fase,
-        paso: p.paso, total: p.total, cerrado: true
-      });
-      return;
-    }
-
-    var b = p.bloque;
-    var foco = cadena().focos[0];
-    var debil = foco && b.id !== 'familia'
-      ? '<br><span style="color:var(--fg3)">🔎 Tu punto flojo: ' + fraseFoco(foco) + '</span>' : '';
-    var aviso = '';
-    if (m.regression)          aviso = '📉 Bajada en las últimas sesiones, lo tengo en cuenta. ';
-    else if (m.hotStreak >= 5) aviso = '🔥 ' + m.hotStreak + ' seguidas. ';
-
-    var msg = aviso + saludo + '! <b>Paso ' + p.paso + ' de ' + p.total + ': ' + b.t + '.</b> ' +
-      (b.detalle ? b.detalle + '. ' : '') + _recorta(b.porque, 200) + debil;
-
-    onResult({
-      msg: msg,
-      acts: [{ t: (b.emoji || '▶') + ' Empezar: ' + b.t, fn: b.fn }],
-      urgency: m.regression ? 'high' : 'normal',
-      prediction: prediction, fase: fase,
-      paso: p.paso, total: p.total, cerrado: false
-    });
-  }
-
 
   // ─── Detectar fase actual ─────────────────────────────────────────
   function _detectarFaseActual(s) {
@@ -224,17 +135,6 @@ var AGENTS = (function() {
     return BRAIN.countDominated((PTS3||[]).map(function(q){return q.id;}));
   }
 
-  var TIPS = [
-    'Las señales (R3) son 8 de las 45 preguntas y unos 17 puntos: después de las normas, lo que más vale.',
-    'Para terminar en 20 min: no leas respuestas que ya sabes. Reconocimiento instantáneo = velocidad.',
-    'Los vídeos siempre son 2 en el examen: hasta 6 puntos entre los dos.',
-    'Técnica de velocidad: en el examen real, responde primero las que sabes al 100%. Deja las dudosas para el final.',
-    'No hay preguntas casi seguras: cada una sale en el 2-4 % de los exámenes. Lo que da puntos es la regla, no la pregunta suelta.',
-    'R4 (Normas) tiene 25 preguntas por test — el bloque más grande. Vale unos 60 de los 97 puntos.',
-    'Examen seco cronometrado 2x por semana: la única forma de entrenar la velocidad real.',
-    'Las multirespuesta: selecciona la 1ª, PAUSA, busca la 2ª antes de confirmar.',
-  ];
-  function _getTip() { return TIPS[new Date().getDay()%TIPS.length]; }
 
   // ─── AGENTE 2: SRS con pesos reales ──────────────────────────────
   function getSRSQueue(all) {
@@ -252,35 +152,6 @@ var AGENTS = (function() {
   // hay atencion fresca), material nuevo en el medio, y cierre con practica
   // cronometrada para entrenar la velocidad, que es un objetivo aparte.
 
-  function _diasHastaExamen() {
-    try {
-      var ed = localStorage.getItem('exam_date');
-      if (!ed) return null;
-      var ex = new Date(ed + 'T00:00:00'), hoy = new Date(); hoy.setHours(0,0,0,0);
-      return Math.round((ex - hoy) / 86400000);
-    } catch(e) { return null; }
-  }
-
-  // Cuantas preguntas NUEVAS toca hoy para llegar al examen sin atracones
-  function _cargaNuevas(all) {
-    var s = BRAIN.get();
-    var pendientes = all.filter(function(q){ return !s.seen[q.id]; }).length;
-    var dias = _diasHastaExamen();
-    if (pendientes === 0) return 0;
-    if (dias === null || dias <= 0) return 20;              // sin fecha: ritmo comodo
-    var necesarias = Math.ceil(pendientes / Math.max(1, dias));
-    // REACCIÓN A LA ÚLTIMA MEDICIÓN: si la prueba patrón salió por debajo de
-    // lo que hace falta, se sube la carga; si salió holgada, se relaja. Medir
-    // sin reaccionar no sirve de nada.
-    var cps = BRAIN.getCheckpoints();
-    if (cps.length) {
-      var pts = cps[cps.length-1].pts;
-      if (pts < 70)       necesarias = Math.ceil(necesarias * 1.35);
-      else if (pts < 87)  necesarias = Math.ceil(necesarias * 1.15);
-      else if (pts >= 94) necesarias = Math.ceil(necesarias * 0.85);
-    }
-    return Math.max(10, Math.min(45, necesarias));
-  }
 
   // ═══════════════════════════════════════════════════════════════
   // FAMILIAS DE REGLAS
@@ -290,11 +161,6 @@ var AGENTS = (function() {
   // seccion Leyes es una familia: lleva la lista de preguntas que dependen
   // de el, asi que el diagnostico sale de ahi sin inventar agrupaciones.
 
-  function _idsDeCaso(c) {
-    return String(c.p || '').split(',')
-      .map(function(x){ return parseInt(x, 10); })
-      .filter(function(x){ return !isNaN(x); });
-  }
 
   function getFamilias() {
     // Desde la 5.5 las familias son los TIPOS (data-tipos.js): cubren las
@@ -325,31 +191,19 @@ var AGENTS = (function() {
     });
   }
 
-  // Familia debil: la has tocado lo suficiente para tener datos y aun asi
-  // fallas en varias de sus preguntas. Ordenadas por cuantas fallas.
-  function familiasDebiles(minFallos) {
-    var min = minFallos || 2;
-    return getFamilias()
-      .filter(function(f){ return f.falladas >= min && f.pct < 70; })
-      .sort(function(a, b){
-        if (b.falladas !== a.falladas) return b.falladas - a.falladas;
-        return a.pct - b.pct;
-      });
-  }
 
   function familiaPorId(id) {
     return getFamilias().filter(function(f){ return f.id === id; })[0] || null;
   }
 
   // ═══════════════════════════════════════════════════════════════
-  // CADENA: Detector → Predictor → Adaptador → Coach
+  // CADENA: Detector → Predictor → Adaptador
   // ═══════════════════════════════════════════════════════════════
   // Cada agente trabaja con lo que le entrega el anterior. Tus respuestas
   // de la sesión vuelven a entrar por el Detector y el ciclo se repite.
   //   Detector  : en qué tipos de pregunta flojeas y por qué
   //   Predictor : cuántos puntos por examen te cuesta cada uno
   //   Adaptador : la sesión que más puntos recupera
-  //   Coach     : lo mete en el plan de hoy y te lo dice
 
   var CAUSAS = {
     falsa:  'crees que la sabes y eliges otra',
@@ -450,15 +304,6 @@ var AGENTS = (function() {
     return '«' + x.fam.t + '»: ' + x.porque + '. Te cuesta unos ' + _puntos(x.riesgo) + ' por examen.';
   }
 
-  // Frase de diagnostico lista para mostrar
-  function fraseFamilia(f) {
-    if (!f) return '';
-    if (f.falladas) {
-      return 'Fallas ' + f.falladas + ' de las ' + f.total + ' preguntas de «' + f.t + '»' +
-             (f.leida ? '' : ' — y todavía no has leído la regla');
-    }
-    return 'Dominas ' + f.dominadas + ' de ' + f.total + ' en «' + f.t + '»';
-  }
 
   // ═══════════════════════════════════════════════════════════════
   // PROYECCIÓN: ¿vas a llegar?
@@ -467,111 +312,7 @@ var AGENTS = (function() {
   // Aquí se calcula hacia atrás: cuántas te faltan, cuántos días quedan,
   // a qué ritmo vas de verdad, y si con ese ritmo llegas o no.
 
-  var META_PTS = 97, APROBADO = 87;
 
-  function proyeccion(all) {
-    var banco = all || (typeof ALL !== 'undefined' ? ALL : []);
-    if (!banco.length) return null;
-    var dias = _diasHastaExamen();
-    var pendientes = banco.filter(function(q){ return !BRAIN.isDominated(q.id); }).length;
-    var dominadas = banco.length - pendientes;
-    var ritmo = BRAIN.ritmoDominio(7);
-    var est = BRAIN.getSkillEstimate(banco) || {pts:0};
-    var cps = BRAIN.getCheckpoints();
-
-    var necesario = (dias && dias > 0) ? pendientes / dias : null;
-    var proyectadas = (ritmo && dias && dias > 0) ? dominadas + ritmo.porDia * dias : null;
-    var pctProy = proyectadas !== null ? Math.min(1, proyectadas / banco.length) : null;
-    // el nivel proyectado no es lineal con las dominadas: se apoya en la
-    // misma estimación que ya usamos, escalada por la cobertura prevista
-    var ptsProy = pctProy !== null
-      ? Math.round(97 * (0.42 + 0.55 * pctProy))
-      : null;
-
-    var veredicto = 'sin_datos', margen = null;
-    if (ritmo && necesario !== null) {
-      margen = ritmo.porDia - necesario;
-      if (ritmo.porDia >= necesario * 1.15)      veredicto = 'holgado';
-      else if (ritmo.porDia >= necesario * 0.95) veredicto = 'justo';
-      else                                       veredicto = 'no_llegas';
-    }
-
-    return {
-      dias: dias, total: banco.length, dominadas: dominadas, pendientes: pendientes,
-      necesarioPorDia: necesario !== null ? Math.ceil(necesario) : null,
-      ritmoPorDia: ritmo ? Math.round(ritmo.porDia * 10) / 10 : null,
-      diasDeHistoria: ritmo ? ritmo.muestras : 0,
-      ptsHoy: est.pts, ptsProyectados: ptsProy,
-      veredicto: veredicto, margen: margen,
-      mediciones: cps.length,
-      ultima: cps.length ? cps[cps.length-1] : null,
-      fiable: !!ritmo && cps.length >= 3
-    };
-  }
-
-  // ─── Qué ley toca leer hoy ────────────────────────────────────────
-  // Elegimos el caso de estudio que cubre MÁS preguntas que aún no dominas.
-  // Leer la regla antes de practicarla es lo que convierte el acierto en
-  // comprensión: sin la regla delante, aciertas por reconocimiento visual
-  // y eso no se transfiere a las preguntas gemelas del examen.
-  function leyDeHoy() {
-    if (typeof CASOS === 'undefined' || !CASOS.length) return null;
-    // Prioridad 1: la familia en la que MAS fallas y cuya regla no has leido.
-    // Es el diagnostico mas directo que existe: fallas ahi porque no sabes
-    // la regla, no porque te despistes.
-    var debiles = cadena().focos.map(function(x){ return x.fam; })
-      .filter(function(f){ return !f.leida; });
-    if (debiles.length) {
-      return _leyDeFamilia(debiles[0], 'fallos');
-    }
-    // Prioridad 2: el tipo con más preguntas sin dominar cuya ley no has leído.
-    var porTipo = getFamilias().filter(function(f){ return !f.leida && f.dominadas < f.total; })
-      .sort(function(a, b){ return (b.total - b.dominadas) - (a.total - a.dominadas); });
-    if (porTipo.length) return _leyDeFamilia(porTipo[0], 'cobertura');
-    // Prioridad 3: el caso de estudio que cubre más preguntas sin dominar.
-    var mejor = null, mejorN = 0;
-    CASOS.forEach(function(c) {
-      if (BRAIN.leyLeida(c.id)) return;
-      var ids = _idsDeCaso(c);
-      if (!ids.length) return;
-      var pendientes = ids.filter(function(id){ return !BRAIN.isDominated(id); }).length;
-      if (pendientes > mejorN) { mejorN = pendientes; mejor = c; }
-    });
-    if (!mejor) {
-      // Sin casos pendientes, quedan los principios generales que no
-      // cuelgan de ningún caso todavía. Leerlos también es estudiar.
-      var suelta = (typeof LEYES !== 'undefined' ? LEYES : [])
-        .filter(function(l){ return !BRAIN.leyLeida(l.id); })[0];
-      if (!suelta) return null;
-      return { caso: null, ley: suelta, esLey: true, pendientes: 0, total: 0,
-               motivo: 'principio' };
-    }
-    return _conPrincipio({ caso: mejor, pendientes: mejorN, total: _idsDeCaso(mejor).length,
-             motivo: 'cobertura' });
-  }
-
-  // La ley de un tipo puede ser un principio (LEYES) o un caso (CASOS).
-  function _leyDeFamilia(f, motivo) {
-    var L = LEYES.filter(function(l){ return l.id === f.ley; })[0];
-    var C = L ? null : CASOS.filter(function(c){ return c.id === f.ley; })[0];
-    var r = { caso: C, pendientes: f.total - f.dominadas, total: f.total, motivo: motivo, fam: f };
-    if (L) { r.ley = L; r.esLey = true; }
-    return r;
-  }
-
-  // EL PRINCIPIO ANTES QUE EL CASO. Un caso es la aplicación de una ley a
-  // una escena concreta. Si se estudia el caso sin haber leído la ley, se
-  // aprende esa escena y no se transfiere a la siguiente, que es el fallo
-  // que este proyecto lleva persiguiendo desde el principio. Así que si la
-  // ley del caso elegido no está leída, hoy toca la ley.
-  function _conPrincipio(r) {
-    if (!r || !r.caso || !r.caso.ley || typeof LEYES === 'undefined') return r;
-    if (BRAIN.leyLeida(r.caso.ley)) return r;
-    var L = LEYES.filter(function(l){ return l.id === r.caso.ley; })[0];
-    if (!L) return r;
-    r.ley = L; r.esLey = true; r.casoDespues = r.caso;
-    return r;
-  }
 
   // ═══════════════════════════════════════════════════════════════
   // LÉXICO DE LECTURA (data-lex.js), contrarreloj
@@ -620,239 +361,6 @@ var AGENTS = (function() {
     return { decisivas: BRAIN.estadoLex(_clavesDecisivas()), todo: eT, superada: eT.automatizadas >= eT.total };
   }
 
-  // OJO: no vale (x.prio||5). En JS el 0 es falso, así que un bloque con
-  // prioridad 0 — el máximo — caería al valor por defecto y perdería.
-  function _n(v) { return (v === undefined || v === null) ? 5 : v; }
-
-  function planDia(all, vids, presupuesto) {
-    var s = BRAIN.get();
-    var m = BRAIN.getMetrics();
-    var hechos = BRAIN.bloquesHechos();
-    var fase = _detectarFaseActual(s);
-    var nuevas = _cargaNuevas(all);
-    var dias = _diasHastaExamen();
-    var confus = BRAIN.getConfusiones(2).length;
-    var hoy = new Date().toDateString();
-    var falladasHoy = Object.keys(s.err || {}).filter(function(id){
-      var r = s.seen[id]; return r && r.last === hoy && (r.streak||0) === 0;
-    }).length;
-
-    var b = [];
-
-    // PALABRAS DE HOY: el búlgaro del examen, un poco cada día y antes de
-    // las preguntas en las que salen. Aconseja, no bloquea (palabras.js).
-    if (typeof PAL !== 'undefined' && typeof PALABRAS !== 'undefined') {
-      var pal = PAL.pendientes(), lee = PAL.lectura(), nPal = pal.nuevas.length + pal.repaso.length;
-      if (nPal || hechos.palabras) b.push({ prio:0, orden:0, id:'palabras', emoji:'🔤', n:nPal,
-        t:'Palabras de hoy', detalle:pal.nuevas.length + ' nuevas y ' + pal.repaso.length + ' de repaso',
-        porque:'Salen en las preguntas de hoy. Ya sabes leer el ' + lee.pct + ' % del texto del examen; la meta es el 95 %.',
-        min:Math.max(2, Math.round(nPal * 0.4)), fn:'PAL.abrir()' });
-    }
-
-    // CIFRAS DURAS. Teoría, no práctica de preguntas: es lo que queda
-    // por hacer los días en que el
-    // léxico ya está al día y el espaciado manda esperar.
-    if (typeof CIFRAS !== 'undefined' && CIFRAS.length) {
-      var clavesCif = CIFRAS.map(function(c){ return c.k; });
-      var colaCif = BRAIN.colaLex(clavesCif, 12);
-      var eCif = BRAIN.estadoLex(clavesCif);
-      if (colaCif.length) {
-        b.push({ prio:5, orden:6,
-          id:'cifras', emoji:'🔢', escalable:1, n:colaCif.length,
-          t:'Cifras duras',
-          detalle: eCif.automatizadas + '/' + eCif.total + ' fijadas · ' + colaCif.length + ' para hoy',
-          porque:'Metros, plazos y porcentajes no se deducen de ninguna regla: o se saben o se fallan. Son 38 preguntas del banco y 66 puntos, y aquí dentro está el triángulo: a 30 metros o, en autopista, a 100.',
-          min: Math.max(3, Math.round(colaCif.length * 0.4)), fn:"openCifras()" });
-      }
-    }
-
-    // La lectura va PRIMERA: la regla antes que la práctica.
-    var ley = leyDeHoy();
-    if (ley) {
-      var _idL = ley.esLey ? ley.ley.id : ley.caso.id;
-      var _tL  = ley.esLey ? ley.ley.t   : ley.caso.t;
-      b.push({ prio:1, orden:1, id:'ley', emoji:'📖',
-        t: (ley.esLey ? 'Estudiar el principio: ' : 'Estudiar el caso: ') + _tL,
-        detalle: ley.esLey && ley.casoDespues
-          ? 'La regla de la que salen ' + ley.pendientes + ' preguntas sin dominar'
-          : (ley.total
-              ? ley.pendientes + ' de ' + ley.total + ' preguntas sin dominar dependen de ella'
-              : 'Principio general, sin caso todavía'),
-        porque: ley.esLey
-          ? 'Primero el principio, después la escena. Un caso es una ley aplicada a una foto concreta: si estudias la foto sin la regla, aciertas esa y fallas la siguiente, que es la misma ley con otro dibujo. Léela, escúchala si quieres, y márcala como estudiada.'
-          : 'Va primero a propósito. Si practicas sin haber leído la regla aciertas por reconocer la foto, y eso no te sirve cuando el examen te pregunta lo mismo con otra imagen. Léela, escúchala si quieres, y márcala como estudiada.',
-        min: 6, fn: "abrirLey('" + _idL + "')", ley: _idL });
-    }
-
-    if (m.due > 0) {
-      b.push({ prio:2, orden:5, id:'srs', emoji:'🔁', escalable:1, n:m.due, t:'Repaso vencido',
-        detalle: m.due + ' preguntas tocan hoy',
-        porque:'Lo vencido es lo que estás a punto de olvidar. Repasarlo hoy vale mucho más que mañana.',
-        min: Math.max(2, Math.round(m.due * 0.4)), fn:"mod('srs')" });
-    }
-
-    // Los pares trampa van ANTES que el refuerzo de familia: una incoherencia
-    // es la senal mas fuerte que existe de que estas memorizando en vez de
-    // aplicar la regla, y ademas son preguntas de f x p muy alto.
-    var inco = BRAIN.incoherencias(false);
-    if (inco.length) {
-      var npreg = inco.reduce(function(a,g){ return a + g.ids.length; }, 0);
-      b.push({ prio:4, orden:3, id:'pares', emoji:'🎭', t:'Pares trampa: aciertas una y fallas su gemela',
-        detalle: inco.length + (inco.length===1?' grupo':' grupos') + ' · ' + npreg + ' preguntas',
-        porque:'Estas preguntas tienen el MISMO enunciado y las MISMAS opciones que otra, y distinta respuesta porque cambia la imagen. Que aciertes una y falles la otra significa que respondes por el texto, no por la regla. Se estudian juntas y seguidas.',
-        min: Math.max(4, Math.round(npreg * 0.7)), fn:"mod('pares')" });
-    }
-
-    // DESTETE: preguntas que ya dominas CON la traducción delante y que
-    // todavía no has confirmado en búlgaro puro. El examen no lleva español,
-    // así que hasta que no las aciertes sin muleta no están realmente hechas.
-    var sinDestetar = BRAIN.colaDestete(all, 60);
-    if (sinDestetar.length >= 5) {
-      var lote = Math.min(20, sinDestetar.length);
-      b.push({ prio:4, orden:3, id:'destete', emoji:'🇧🇬', escalable:1, n:lote,
-        t:'Confirmar en búlgaro',
-        detalle: lote + ' de ' + sinDestetar.length + ' que dominas solo con traducción',
-        porque:'Ya sabes la respuesta; lo que falta es reconocer la pregunta sin español delante. El examen es entero en búlgaro, así que una pregunta dominada con muleta todavía no está dominada.',
-        min: Math.max(4, Math.round(lote * 0.5)), fn:"mod('destete')" });
-    }
-
-    // El bloque que sale de la cadena de agentes.
-    var cad = cadena(), foco = cad.focos[0];
-    if (foco) {
-      b.push({ prio:5, orden:4, id:'familia', emoji:'🧩', t:'Reforzar: ' + foco.fam.t,
-        detalle: foco.ids.length + ' tropiezos · sesión de ' + cad.sesion.length,
-        porque: fraseFoco(foco) + ' Primero van tus tropiezos y después preguntas nuevas de la misma regla.',
-        min: Math.max(4, Math.round(cad.sesion.length * 0.6)), fn: "mod('foco')",
-        familia: foco.fam.id });
-    }
-
-    if (confus > 0) {
-      b.push({ prio:6, orden:6, id:'confus', emoji:'🔀', t:'Corregir confusiones',
-        detalle: confus + ' donde fallas siempre igual',
-        porque:'No son despistes: eliges siempre la misma opción equivocada. Hasta que no rompas el patrón seguirán costándote puntos.',
-        min: Math.max(3, Math.round(confus * 0.5)), fn:"mod('confus')" });
-    }
-
-    if (nuevas > 0) {
-      var nomFase = FASE_INFO[fase];
-      b.push({ prio:3, orden:2, id:'nuevas', emoji: nomFase.emoji, escalable:1, n:nuevas, t:'Material nuevo — ' + nomFase.n,
-        detalle: nuevas + ' preguntas que aún no has visto',
-        porque: dias !== null
-          ? 'A este ritmo cubres todo el banco antes del examen (' + dias + ' días). Menos hoy significa más mañana.'
-          : nomFase.desc,
-        min: Math.round(nuevas * 0.6), fn: "mod('fase" + fase + "')" });
-    }
-
-    if (falladasHoy > 0) {
-      b.push({ prio:7, orden:7, id:'errores', emoji:'🎯', t:'Cerrar los fallos de hoy',
-        detalle: falladasHoy + ' falladas sin recuperar',
-        porque:'Una pregunta fallada y no vuelta a acertar el mismo día se pierde. Volver a acertarla hoy es lo que la fija.',
-        min:4, fn:"mod('errors')" });
-    }
-
-    b.push({ prio:8, orden:8, id:'velocidad', emoji:'⚡', t:'Cierre cronometrado',
-      detalle:'10 preguntas contrarreloj',
-      porque:'Acertar y acertar RÁPIDO son dos habilidades distintas. Los <20 min se entrenan aparte.',
-      min:5, fn:"mod('quick')" });
-
-    var toca = BRAIN.tocaCheckpoint();
-    if (toca) {
-      b.push({ prio:9, orden:9, id:'prueba', emoji:'📏', t:'Prueba patrón semanal',
-        detalle:'45 preguntas • 97 puntos • forma nueva',
-        porque:'Misma estructura que el examen real y mismo reparto de puntos cada semana, para que la nota de una semana se pueda comparar con la de otra.',
-        min:25, fn:"mod('prueba')" });
-    }
-
-    b.forEach(function(x){ x.hecho = !!hechos[x.id]; });
-    var hechosN = b.filter(function(x){ return x.hecho; }).length;
-
-    // PRESUPUESTO DE TIEMPO. Si declaras cuántos minutos tienes hoy, los
-    // bloques entran por PRIORIDAD (lo que más importa si el tiempo es corto)
-    // y se muestran por ORDEN (lo que más cabeza exige, primero).
-    var pres = presupuesto || null;
-    if (pres) {
-      var acum = 0;
-      b.slice().sort(function(x,y){ return _n(x.prio) - _n(y.prio); })
-       .forEach(function(x){
-         if (x.hecho) { x.cabe = true; return; }
-         if (acum + x.min <= pres) { x.cabe = true; acum += x.min; return; }
-         // Un bloque por cantidad no se tira: se RECORTA. Si no, en los dias
-         // cortos nunca avanzas en material nuevo, que es justo lo que mas
-         // cuesta recuperar despues.
-         var resto = pres - acum;
-         if (x.escalable && x.n > 0 && resto >= 4) {
-           var porPreg = x.min / x.n;
-           var caben = Math.max(3, Math.floor(resto / porPreg));
-           if (caben < x.n) {
-             x.recortado = x.n;
-             x.n = caben;
-             x.min = Math.max(3, Math.round(caben * porPreg));
-             x.detalle = caben + ' de ' + x.recortado + ' (recortado a tu tiempo)';
-           }
-           x.cabe = true; acum += x.min; return;
-         }
-         x.cabe = false;
-       });
-    } else {
-      b.forEach(function(x){ x.cabe = true; });
-    }
-    b.sort(function(x,y){
-      if (!!x.cabe !== !!y.cabe) return x.cabe ? -1 : 1;   // lo que no cabe, al final
-      return _n(x.orden) - _n(y.orden);
-    });
-
-    return {
-      bloques: b,
-      hechos: hechosN,
-      total: b.length,
-      cerrado: hechosN >= b.length,
-      minutos: b.reduce(function(a,x){ return a + ((x.hecho || x.cabe === false) ? 0 : x.min); }, 0),
-      presupuesto: presupuesto || null,
-      fuera: b.filter(function(x){ return x.cabe === false; }).length,
-      minutosTotal: b.reduce(function(a,x){ return a + x.min; }, 0),
-      fase: fase,
-      dias: dias,
-      semana: BRAIN.semanaDeEstudio(),
-      tocaPrueba: toca
-    };
-  }
-
-  // ─── Prueba patron: formas paralelas ──────────────────────────────
-  // Para poder comparar semana con semana hace falta un instrumento estable.
-  // Repetir el MISMO test lo invalida (te lo aprendes). Repetir uno aleatorio
-  // tampoco sirve (la nota oscila por suerte). La solucion estandar son formas
-  // PARALELAS: preguntas distintas cada semana pero con el mismo reparto exacto
-  // de puntos que el examen real (12 de 1pt + 14 de 2pt + 19 de 3pt = 97).
-  function _prng(seed) {
-    var a = seed >>> 0;
-    return function() {
-      a += 0x6D2B79F5; var x = a;
-      x = Math.imul(x ^ (x >>> 15), x | 1);
-      x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
-      return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-
-  var CUOTA = {1:12, 2:14, 3:19};   // 12 + 28 + 57 = 97 puntos exactos
-
-  function buildPrueba(all, semana) {
-    var sem = semana || BRAIN.semanaDeEstudio();
-    var rnd = _prng(sem * 7919 + 13);
-    var out = [];
-    [1,2,3].forEach(function(pts) {
-      var pool = all.filter(function(q){ return (q.p||1) === pts; });
-      // barajado determinista: la misma semana da siempre la misma forma
-      var orden = pool.map(function(q){ return {q:q, k:rnd()}; })
-                      .sort(function(a,b){ return a.k - b.k; })
-                      .map(function(x){ return x.q; });
-      out = out.concat(orden.slice(0, CUOTA[pts]));
-    });
-    return _shA(_int(out));
-  }
-
-  function _int(qs) {
-    return (BRAIN.interleave ? BRAIN.interleave(qs) : qs);
-  }
 
   // ─── AGENTE 3: Las que más puntos dan ───────────────────────────
   // 20 por sesión. Primero las que no has visto; si no quedan, las que aún
@@ -884,108 +392,8 @@ var AGENTS = (function() {
     }
   }
 
-  // ─── AGENTE 4: Simulacro Real con pesos reales ───────────────────
-  function buildRealExam(all, vids) {
-    var s = BRAIN.get();
-    var byS={1:[],2:[],3:[],4:[],5:[],6:[],mrest:[]};
 
-    all.forEach(function(q){
-      if(q.v||q.rta_v) return;
-      var m2=(q.s||'').match(/[0-9]/); var sec=m2?+m2[0]:0;
-      if(sec>=1&&sec<=6) byS[sec].push(q); else byS.mrest.push(q);
-    });
-
-    function scoreQ(q) {
-      var r=(s.seen||{})[q.id];
-      // Score = valor estratégico + penalización si dominada + boost si fallada
-      var score = q.val || BRAIN.getFreq(q.id)*q.p||0;
-      if(r) {
-        var er=r.w/(r.c+r.w+0.1);
-        score += er*30;
-        if(BRAIN.isDominated(q.id)) score -= 15; // dominada, baja prioridad
-        if((s.conf||{})[q.id]==='unsure') score += 10;
-      } else {
-        score += 20; // no vista aún
-      }
-      return score;
-    }
-
-    // Primero los vídeos: ocupan plaza de su sección
-    var dv = _dosVideos(vids, BRAIN.shuffle([].concat(vids||[]).sort(function(a,b){return scoreQ(b)-scoreQ(a);}).slice(0,12)));
-    var out=[];
-    Object.keys(dv.d).forEach(function(sec){
-      var pool=(byS[sec]||[]).sort(function(a,b){return scoreQ(b)-scoreQ(a);});
-      out=out.concat(BRAIN.shuffle(pool.slice(0,dv.d[sec]*3)).slice(0,dv.d[sec]));
-    });
-
-    out=out.concat(dv.v);
-
-    while(out.length>45) out.pop();
-    // Se ajusta a 45 preguntas y 97 puntos exactos.
-    var libres=all.filter(function(q){
-      return !(q.v||q.rta_v) && !out.find(function(o){return o.id===q.id;});
-    }).sort(function(a,b){return scoreQ(b)-scoreQ(a);});
-    libres=BRAIN.shuffle(libres.slice(0,60)).concat(libres.slice(60));
-    while(out.length<45&&libres.length) out.push(libres.shift());
-    _cuadrarPuntos(out, libres, 97);
-    return _shA(BRAIN.shuffle(out));
-  }
-
-  // ─── AGENTE 5: Adaptativo con Interleaving ────────────────────────
-  function buildAdaptive(all, vids) {
-    var s = BRAIN.get();
-    var now = new Date();
-    // lo que señalan el Detector y el Predictor entra antes
-    var extra = {};
-    cadena().focos.slice(0, 3).forEach(function(x, i){
-      x.ids.forEach(function(id){ extra[id] = 30 - i * 8; });
-    });
-
-    var scored = all.map(function(q){
-      var r=(s.seen||{})[q.id];
-      var score = (q.val||0) * 0.5; // base por valor estratégico real
-
-      if(!r) {
-        score += 15 + (q.val||0)*0.3;
-      } else {
-        var er=r.w/(r.c+r.w+0.1);
-        score += er*35 + (new Date(r.due)<=now?8:0);
-        if(BRAIN.isDominated(q.id)) score -= 10;
-      }
-
-      if((s.conf||{})[q.id]==='unsure'||(s.conf||{})[q.id]==='doubt') score += 12;
-      // Boost por fase (F1 siempre prioritaria)
-      var fase = q.fase||4;
-      score += (5-fase)*5;
-      score += extra[q.id] || 0;
-
-      return {q, score, sec: +((q.s||'').match(/[0-9]/)||[4])[0]};
-    }).sort(function(a,b){return b.score-a.score;});
-
-    // Interleaving: mezclar secciones
-    var bySec={};
-    scored.forEach(function(x){
-      if(!bySec[x.sec]) bySec[x.sec]=[];
-      bySec[x.sec].push(x.q);
-    });
-    var secs=Object.keys(bySec).sort(function(a,b){return (bySec[b]||[]).length-(bySec[a]||[]).length;});
-    var result=[];
-    for(var round=0;round<45;round++){
-      var added=false;
-      for(var i=0;i<secs.length;i++){
-        if(bySec[secs[i]]&&bySec[secs[i]].length>0){
-          result.push(bySec[secs[i]].shift());
-          added=true; if(result.length>=40) break;
-        }
-      }
-      if(!added||result.length>=40) break;
-    }
-    // Añadir videos top
-    var topVids=ordenVids(vids).slice(0,20);
-    return _shA(result.concat(BRAIN.shuffle(topVids).slice(0,Math.max(0,45-result.length))));
-  }
-
-  // ─── AGENTE 6: Última Hora ────────────────────────────────────────
+  // ─── Última hora ────────────────────────────────────────
   function buildUltimaHora(all, vids, n) {
     n=n||45;
     var s=BRAIN.get();
@@ -1010,18 +418,6 @@ var AGENTS = (function() {
     return _shA(out);
   }
 
-  // ─── Builders de soporte ─────────────────────────────────────────
-  function buildFlash(all) {
-    var s=BRAIN.get();
-    // Los 5 con mayor valor estratégico no dominados
-    return _shA(BRAIN.shuffle(all.filter(function(q){return !(q.v||q.rta_v) && !BRAIN.isDominated(q.id);}))
-      .map(function(q){
-        var r=(s.seen||{})[q.id];
-        var score=Math.round(q.val||0);
-        if(r) {var er=r.w/(r.c+r.w+0.1);score+=er*20;}
-        return {q,score};
-      }).sort(function(a,b){return b.score-a.score;}).slice(0,5).map(function(x){return x.q;}));
-  }
 
   function buildVideoCrit(vids) {
     if(!vids||!vids.length) return [];
@@ -1077,22 +473,15 @@ var AGENTS = (function() {
 
   function getFullAnalysis(all) {
     var s=BRAIN.get(), m=BRAIN.getMetrics(), patterns=detectPatterns();
-    var prediction=BRAIN.predictReadyDate();
     var insights=[], seenArr=Object.entries(s.seen||{});
     if(seenArr.length<5) return {ready:false};
 
     var fase=_detectarFaseActual(s);
 
-    // Estado de la fase actual
-    insights.push({c:'i',
-      t:'🎯 Fase actual: F'+fase+' — '+FASE_INFO[fase].n,
-      b:FASE_INFO[fase].desc
-    });
-
     // F1: las que más puntos dan
     var f1done=BRAIN.countDominated(IDS_FASE1);
     insights.push({c:f1done>=IDS_FASE1.length*0.9?'g':f1done>=IDS_FASE1.length/2?'w':'b',
-      t:'F1 Las que más puntos dan: '+f1done+'/'+IDS_FASE1.length+' dominadas',
+      t:'Las que más puntos dan: '+f1done+'/'+IDS_FASE1.length+' dominadas',
       b:'Son las de 3 puntos de dos temas: el semáforo y el agente.'
     });
 
@@ -1100,13 +489,13 @@ var AGENTS = (function() {
     var vidsDone=_countVideoDominados(s);
     var totalVids=typeof VIDS!=='undefined'?VIDS.length:56;
     insights.push({c:vidsDone>=15?'g':vidsDone>=8?'w':'b',
-      t:'F2 Vídeos: '+vidsDone+'/'+totalVids+' dominados',
+      t:'Vídeos: '+vidsDone+'/'+totalVids+' dominados',
       b:'Siempre salen 2 en el examen. No todos valen 3 puntos. Son 58 preguntas y 57 clips: el 30 lleva dos (12008 y 12050), así que se estudian juntas.'
     });
 
     // F3: 3pt
     insights.push({c:m.p3pct>=80?'g':m.p3pct>=50?'w':'b',
-      t:'F3 Tres Puntos: '+m.p3pct+'% dominadas',
+      t:'Las de 3 puntos: '+m.p3pct+'% dominadas',
       b:'Las de 3 puntos dan más de la mitad de la nota: unas 19 preguntas y 57 de los 97 puntos.'
     });
 
@@ -1115,24 +504,25 @@ var AGENTS = (function() {
       insights.push({c:m.avgTime<25?'g':m.avgTime<40?'w':'b',
         t:'Velocidad: '+Math.round(m.avgTime)+'s/preg',
         b:'Meta: <27s/preg para terminar en 20 min. '+
-          (m.avgTime>40?'Demasiado lento — practica reconocimiento instantáneo en F1 y vídeos.':
+          (m.avgTime>40?'Demasiado lento — se arregla leyendo mejor el búlgaro: haz las palabras a diario.':
            m.avgTime<25?'¡Excelente velocidad! Mantén la precisión.':'Buen ritmo.')
       });
     }
 
     // Simulacros
     if(m.realExamsCount>0){
-      var diff=m.avgRealPts-87;
-      insights.push({c:m.avgRealPts>=90?'g':m.avgRealPts>=87?'w':'b',
-        t:'Simulacros: '+m.avgRealPts+'% media ('+m.realPassed+'/'+m.realExamsCount+' aprobados)',
-        b:diff>=0?'Aprobando. Meta final: 95%+ estable antes del КАТ real.':
-          'Faltan '+(87-m.avgRealPts)+'% para aprobado. F3 es la clave — más preg de 3pt.'
+      // En PUNTOS: 87 de 97 es el 89,7 %. Antes se comparaba el porcentaje con 87.
+      var re=s.realExams, media=Math.round(re.reduce(function(a,e){return a+(e.pts||0);},0)/re.length);
+      insights.push({c:media>=90?'g':media>=87?'w':'b',
+        t:'Simulacros: '+media+' de 97 de media ('+m.realPassed+'/'+m.realExamsCount+' aprobados)',
+        b:media>=87?'Aprobando. Antes del examen, tres seguidos de 90 o más sin mirar el español.':
+          'Te faltan '+(87-media)+' puntos para el aprobado. Las de 3 puntos son las que más suben la nota.'
       });
     }
 
     if(m.regression){
-      insights.push({c:'b',t:'📉 Regresión detectada',
-        b:'Tu nota bajó en las últimas sesiones. SRS inmediato para recuperar.'});
+      insights.push({c:'b',t:'📉 Tu nota ha bajado',
+        b:'Bajó en las últimas sesiones. Haz primero los repasos de «Estudiar».'});
     }
 
     var sN={1:'Vehículo',2:'Vías',3:'Señales',4:'Normas',5:'Factores',6:'Obligaciones'};
@@ -1147,7 +537,7 @@ var AGENTS = (function() {
       });
     });
 
-    return {ready:true,insights,prediction,metrics:m,patterns,fase,
+    return {ready:true,insights,metrics:m,patterns,fase,
       f1done,vidsDone,topErrors:Object.entries(s.err||{})
         .sort(function(a,b){return b[1]-a[1];}).slice(0,5)
         .map(function(e){var q=(typeof ALL_MAP!=='undefined')?ALL_MAP[+e[0]]:null;
@@ -1164,14 +554,13 @@ var AGENTS = (function() {
   }
 
   return {
-    planDia, pasoActual, afirmaciones, buildPrueba, leyDeHoy, proyeccion, estadoLexico, clavesLex: _clavesLex,
-    getFamilias, familiasDebiles, familiaPorId, fraseFamilia,
+    afirmaciones, estadoLexico, clavesLex: _clavesLex,
+    getFamilias, familiaPorId,
     cadena, buildFoco, fraseFoco,
-    runCoach, getSRSQueue, buildFase1,
-    buildRealExam, buildAdaptive, buildUltimaHora,
-    buildFlash, buildVideoCrit, buildCorrectiveFeedback, buildExamFrom,
+    getSRSQueue, buildFase1, buildUltimaHora,
+    buildVideoCrit, buildCorrectiveFeedback, buildExamFrom,
     detectPatterns, getFullAnalysis,
-    prob, valorar, ordenVids, IDS_FASE1, DIST_REAL, FASE_INFO
+    prob, valorar, ordenVids, IDS_FASE1, DIST_REAL
   };
 
 })();

@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════════
-// PALABRAS DE HOY · 10 palabras búlgaras al día, sacadas de las 10
-// preguntas de hoy. Sustituye al candado de lectura: no bloquea nada.
+// PALABRAS DE HOY · 10 palabras búlgaras al día, sacadas de las
+// preguntas de hoy (estudio.js). Sustituye al candado de lectura: no bloquea nada.
 // Datos: data-palabras.js (tools/palabras.py). Memoria: BRAIN.voc().
 //   · Una palabra se da por sabida cuando se acierta a la primera en
 //     dos días distintos. El porcentaje de lectura cuenta solo esas.
@@ -30,7 +30,7 @@ var PAL = (function () {
   function elegir() {
     var v = BRAIN.voc(), en = {}, ids = [], gram = 0;
     try {
-      _diezEstado().ids.forEach(function (i) {
+      EST.estado().nue.concat(EST.estado().rep).forEach(function (i) {
         var q = ALL_MAP[i]; if (!q) return;
         trozos(q.bg + ' ' + (q.a || []).map(function (a) { return a.t || ''; }).join(' '))
           .forEach(function (w) { if (DE[w]) en[DE[w].k] = 1; });
@@ -54,8 +54,8 @@ var PAL = (function () {
   function estado() {
     var hoy = new Date().toDateString(), e = null;
     try { e = JSON.parse(localStorage.getItem('palabras') || 'null'); } catch (err) {}
-    if (e && e.d === hoy && e.ids && e.h) return e;
-    e = { d: hoy, ids: elegir(), h: [] };
+    if (e && e.d === hoy && e.ids && e.h && e.rep) return e;
+    e = { d: hoy, ids: elegir(), rep: repasos(), h: [] };   // los repasos también se fijan una vez al día
     guarda(e); return e;
   }
   function guarda(e) { try { localStorage.setItem('palabras', JSON.stringify(e)); } catch (err) {} }
@@ -70,7 +70,7 @@ var PAL = (function () {
     var e = estado(), v = BRAIN.voc();
     return {
       nuevas: e.ids.filter(function (k) { return e.h.indexOf(k) < 0 && !v[k]; }),
-      repaso: repasos(), total: e.ids.length
+      repaso: e.rep.filter(function (k) { return e.h.indexOf(k) < 0; }), total: e.ids.length + e.rep.length
     };
   }
 
@@ -159,7 +159,7 @@ var PAL = (function () {
     if (!x.otra) {                       // solo cuenta el primer intento del día
       _s.n++; if (bien) _s.ok++;
       BRAIN.vocMarca(p.k, bien);
-      var e = estado(); if (e.ids.indexOf(p.k) >= 0 && e.h.indexOf(p.k) < 0) { e.h.push(p.k); guarda(e); }
+      var e = estado(); if (e.ids.concat(e.rep).indexOf(p.k) >= 0 && e.h.indexOf(p.k) < 0) { e.h.push(p.k); guarda(e); }
     }
     if (!bien) _s.pasos.splice(Math.min(_s.i + 4, _s.pasos.length), 0, { t: 'q', k: p.k, rep: x.rep, otra: 1 });
     document.getElementById('pal-res').innerHTML =
@@ -170,13 +170,12 @@ var PAL = (function () {
   function oir() { speak(_s.pasos[_s.i].k.split(/[,/]/)[0].replace(/\(.*?\)/g, '')); }
 
   function fin() {
-    BRAIN.marcarBloque('palabras'); BRAIN.saveNow();
-    var l = lectura(), d = 0;
-    try { var e = _diezEstado(); d = e.ids.length - e.h.length; } catch (err) {}
+    BRAIN.saveNow();
+    var l = lectura(), f = EST.falta(), d = f.rep.length + f.nue.length;
     cuerpo('<div style="font-size:1.1rem;font-weight:800;color:var(--fg);margin-bottom:8px">✅ Palabras de hoy, hechas</div>' +
       (_s.n ? '<div style="font-size:0.85rem;color:var(--fg2);margin-bottom:14px">' + _s.ok + ' de ' + _s.n + ' a la primera</div>' : '') +
       barra(l) + '<div style="font-size:0.72rem;color:var(--fg3);line-height:1.5;margin:8px 0 16px">Una palabra cuenta como sabida cuando la aciertas en dos días distintos.</div>' +
-      (d ? '<button class="rbtn p" style="width:100%" onclick="diezHoy()">▶ Ahora, las preguntas de hoy (' + d + ')</button>' : '') +
+      (d ? '<button class="rbtn p" style="width:100%" onclick="EST.seguir()">▶ Seguir con las preguntas (' + d + ')</button>' : '') +
       '<button class="rbtn s" style="width:100%;margin-top:8px" onclick="show(\'home\')">Inicio</button>');
   }
 
@@ -187,13 +186,6 @@ var PAL = (function () {
       '<div style="font-size:0.66rem;color:var(--fg3)">' + l.sabidas + ' palabras sabidas y ' + l.curso + ' en curso, de ' + l.total + '</div></div>';
   }
 
-  function boton() {      // botón de la portada
-    if (typeof PALABRAS === 'undefined') return '';
-    var p = pendientes(), n = p.nuevas.length, r = p.repaso.length, fin = !n && !r;
-    return '<button onclick="PAL.abrir()" style="width:100%;margin-top:10px;padding:11px;border-radius:9px;border:0;font-size:0.8rem;font-weight:800;background:' +
-      (fin ? 'var(--bg3)' : 'var(--acc)') + ';color:' + (fin ? 'var(--fg2)' : '#fff') + '">' +
-      (fin ? '✅ Palabras de hoy, hechas' : '🔤 Palabras de hoy: ' + [n ? n + (n === 1 ? ' nueva' : ' nuevas') : '', r ? r + ' de repaso' : ''].filter(Boolean).join(' y ')) + '</button>';
-  }
 
   // ── en la pregunta: cada palabra se puede tocar para ver qué significa
   function tocable(t) {
@@ -205,7 +197,7 @@ var PAL = (function () {
   }
   function toca(el) { var p = deForma(el.textContent); if (p) toast(el.textContent + ' = ' + p.es, 4000); }
 
-  return { abrir: abrir, sigue: sigue, responde: responde, oir: oir, boton: boton, barra: barra, lectura: lectura,
+  return { abrir: abrir, sigue: sigue, responde: responde, oir: oir, barra: barra, lectura: lectura,
            pendientes: pendientes, estado: estado, tocable: tocable, toca: toca, deForma: deForma, _s: function () { return _s; } };
 })();
 window.PAL = PAL;
