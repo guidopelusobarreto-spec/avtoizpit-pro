@@ -58,7 +58,7 @@ var JUEGO_SUCESO = {
   function elegirPreguntas(tipos, cuantas, fuera) {
     var ids = []; TIPOS.forEach(function (t) { if (tipos.indexOf(t.id) >= 0) ids = ids.concat(t.ids); });
     return ids.filter(function (i) { return ALL_MAP[i] && fuera.indexOf(i) < 0; }).map(function (i) { return {i:i, n:nota(ALL_MAP[i])}; })
-      .sort(function (a, b) { return b.n - a.n; }).slice(0, cuantas).map(function (x) { return x.i; });
+      .sort(function (a, b) { return b.n - a.n; }).filter(function (x, k, l) { return k < cuantas && x.n > l[0].n - 25; }).map(function (x) { return x.i; });
   }
   function todosTipos() { return JUEGO_RUTAS.reduce(function (a, r) { return a.concat(r.tipos); }, []); }
   // Un viaje: 7 sucesos con 2 preguntas cada uno. En el completo, además,
