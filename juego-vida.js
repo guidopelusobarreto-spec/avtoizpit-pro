@@ -119,7 +119,7 @@
   function control(G, sig) {
     var x = G.vida, hoy = new Date(), n = V().multas.length;
     elegir('<div class="jg-t">👮 Control de policía</div><div class="jq-bg">Добър ден! Документите и пожарогасителя, моля.</div><div class="jq-es">¡Buenos días! Los documentos y el extintor, por favor.</div>' +
-      '<div class="jq-apa" style="font-size:1rem">🧯 Годен до: ' + fecha(x.ext) + '<br><span style="font-size:.7rem">Válido hasta · hoy es ' + fecha(hoy) + '</span></div><div class="jg-p">El agente te enseña la etiqueta. ¿Tu extintor está en vigor?</div>', ['Sí, está en vigor', 'No, está caducado'], function (i) {
+      '<div class="jq-apa" style="font-size:1rem">🧯 Годен до: ' + fecha(x.ext) + '<br><span style="font-size:.77rem">Válido hasta · hoy es ' + fecha(hoy) + '</span></div><div class="jg-p">El agente te enseña la etiqueta. ¿Tu extintor está en vigor?</div>', ['Sí, está en vigor', 'No, está caducado'], function (i) {
         var cad = x.ext < hoy, l = [];
         l.push((i === (cad ? 1 : 0) ? '✅ Leíste bien la fecha.' : '❌ Mira otra vez la fecha.') + (cad ? ' Está caducado.' : ' Está en vigor.'));
         if (cad) { multar('Extintor sin revisar', 25.56, 'agente', 'чл. 183, ал. 2, т. 5'); l.push('🧯 Extintor sin revisar: 25,56 €'); } else l.push('🧯 Extintor: bien');

@@ -101,7 +101,16 @@ var EST = (function () {
       '<div class="est-p" style="margin-top:12px">Preguntas nuevas al día:</div><div class="est-l">' + RITMOS.map(function (n) {
         return '<button class="est-r' + (n === r ? ' on' : '') + '" onclick="EST.poner(' + n + ')">' + n + '<small>~' + MIN[n] + ' min</small></button>'; }).join('') + '</div>' +
       '<div class="est-p">' + (q ? 'Te quedan ' + q + ' por ver: unas ' + Math.max(1, Math.round(dias / 7)) + ' semanas si estudias todos los días. Es un cálculo aproximado.' : '✅ Ya has visto todas las preguntas.') +
-      (ex > 0 ? ' Examen en ' + ex + (ex === 1 ? ' día' : ' días') + (q && dias > ex ? ': <b style="color:#ef4444">no llegas a verlas todas; sube el ritmo.</b>' : '.') : '') + '</div></div>' + semaforo();
+      (ex > 0 ? ' Examen en ' + ex + (ex === 1 ? ' día' : ' días') + (q && dias > ex ? ': <b style="color:#ef4444">no llegas a verlas todas; sube el ritmo.</b>' : '.') : '') + '</div></div>' + copia() + semaforo();
+  }
+  // Una vez por semana, cuando ya hay algo que perder
+  function copia() {
+    var d = diasSinCopia(), n = Object.keys(BRAIN.get().seen).length;
+    if (n < 20 || (d !== null && d < 7)) return '';
+    return '<div class="est-c" id="est-copia" style="border-color:var(--yellow)"><b>💾 Guarda una copia de tu progreso</b>' +
+      '<div class="est-p">' + (d === null ? 'Todavía no tienes ninguna.' : 'La última es de hace ' + d + ' días.') + ' Lo estudiado solo está en este móvil.</div>' +
+      (_archivoCopia() ? '<button class="est-s" onclick="compartirProgreso()">📤 Enviarla a Drive o al correo (mejor)</button>' : '') +
+      '<button class="est-s" onclick="exportarProgreso()">💾 Guardarla en el móvil</button></div>';
   }
   function poner(n) { localStorage.setItem('ritmo', n); portada(); }
 

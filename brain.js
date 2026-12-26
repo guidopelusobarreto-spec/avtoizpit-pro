@@ -325,8 +325,8 @@ var BRAIN = (function() {
   }
 
   // ─── Reset de progreso ────────────────────────────────────────────
-  // Borra SOLO el estudio. Conserva contrasena, tema, tamano de letra,
-  // clave de API y fecha de examen.
+  // Borra SOLO el estudio. Conserva tema, tamano de letra y
+  // fecha de examen.
   function resetProgress() {
     try { localStorage.removeItem(VERSION); } catch(e) {}
     try {

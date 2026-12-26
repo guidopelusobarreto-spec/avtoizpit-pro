@@ -98,22 +98,22 @@ var PAL = (function () {
   }
   function ejemplo(p) {
     return p.ej[0] ? '<div style="background:var(--bg2);border-radius:10px;padding:12px 14px;margin:14px 0;text-align:left">' +
-      '<div style="font-size:0.66rem;color:var(--fg3);margin-bottom:4px">En el examen</div>' +
+      '<div style="font-size:.76rem;color:var(--fg3);margin-bottom:4px">En el examen</div>' +
       '<div style="font-size:0.9rem;color:var(--fg);line-height:1.4">' + marcada(p) + '</div>' +
       '<div style="font-size:0.8rem;color:var(--fg2);line-height:1.4;margin-top:3px">' + esc(p.ej[1]) + '</div></div>' : '';
   }
   function formas(p) {
     var w = p.w.filter(function (x) { return p.k.toLowerCase().indexOf(x) < 0; }).slice(0, 5);
-    return w.length ? '<div style="font-size:0.72rem;color:var(--fg3);line-height:1.5">También la verás así: ' + esc(w.join(', ')) + '</div>' : '';
+    return w.length ? '<div style="font-size:.77rem;color:var(--fg3);line-height:1.5">También la verás así: ' + esc(w.join(', ')) + '</div>' : '';
   }
   function ojo(p) {   // aviso de las que se confunden (data-lex.js)
     var x = null;
     p.k.split(/[^А-Яа-я]+/).some(function (w) { x = w ? _lexPorClave(w) : null; return x && x.op; });
-    return x && x.op ? '<div style="border:1px solid #ef4444;border-radius:8px;padding:9px 12px;margin:10px 0;font-size:0.76rem;color:var(--fg2)">No la confundas con <b>' +
+    return x && x.op ? '<div style="border:1px solid #ef4444;border-radius:8px;padding:9px 12px;margin:10px 0;font-size:.79rem;color:var(--fg2)">No la confundas con <b>' +
       esc(x.op.bg) + '</b> = ' + esc(x.op.es) + '</div>' : '';
   }
   function cabeza(p, txt) {
-    return '<div style="font-size:0.7rem;color:var(--fg3);margin-bottom:12px">' + txt + ' · ' + (_s.i + 1) + ' de ' + _s.pasos.length + '</div>' +
+    return '<div style="font-size:.77rem;color:var(--fg3);margin-bottom:12px">' + txt + ' · ' + (_s.i + 1) + ' de ' + _s.pasos.length + '</div>' +
       '<div style="font-size:1.7rem;font-weight:800;color:var(--fg);line-height:1.25;word-break:break-word">' + esc(p.k) + '</div>' +
       '<button class="audio-btn" style="font-size:1.2rem;margin:6px 0 10px" onclick="PAL.oir()" aria-label="Escuchar">🔊</button>';
   }
@@ -174,16 +174,16 @@ var PAL = (function () {
     var l = lectura(), f = EST.falta(), d = f.rep.length + f.nue.length;
     cuerpo('<div style="font-size:1.1rem;font-weight:800;color:var(--fg);margin-bottom:8px">✅ Palabras de hoy, hechas</div>' +
       (_s.n ? '<div style="font-size:0.85rem;color:var(--fg2);margin-bottom:14px">' + _s.ok + ' de ' + _s.n + ' a la primera</div>' : '') +
-      barra(l) + '<div style="font-size:0.72rem;color:var(--fg3);line-height:1.5;margin:8px 0 16px">Una palabra cuenta como sabida cuando la aciertas en dos días distintos.</div>' +
+      barra(l) + '<div style="font-size:.77rem;color:var(--fg3);line-height:1.5;margin:8px 0 16px">Una palabra cuenta como sabida cuando la aciertas en dos días distintos.</div>' +
       (d ? '<button class="rbtn p" style="width:100%" onclick="EST.seguir()">▶ Seguir con las preguntas (' + d + ')</button>' : '') +
       '<button class="rbtn s" style="width:100%;margin-top:8px" onclick="show(\'home\')">Inicio</button>');
   }
 
   function barra(l) {
     l = l || lectura();
-    return '<div style="text-align:left;margin-top:10px"><div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--fg2)"><span>Texto del examen que ya sabes leer</span><b>' + l.pct + ' %</b></div>' +
+    return '<div style="text-align:left;margin-top:10px"><div style="display:flex;justify-content:space-between;font-size:.77rem;color:var(--fg2)"><span>Texto del examen que ya sabes leer</span><b>' + l.pct + ' %</b></div>' +
       '<div style="height:7px;background:var(--bg3);border-radius:4px;overflow:hidden;margin:4px 0"><div style="height:100%;width:' + l.pct + '%;background:var(--acc)"></div></div>' +
-      '<div style="font-size:0.66rem;color:var(--fg3)">' + l.sabidas + ' palabras sabidas y ' + l.curso + ' en curso, de ' + l.total + '</div></div>';
+      '<div style="font-size:.76rem;color:var(--fg3)">' + l.sabidas + ' palabras sabidas y ' + l.curso + ' en curso, de ' + l.total + '</div></div>';
   }
 
 

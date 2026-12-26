@@ -5,7 +5,7 @@ if(typeof MREST==='undefined')var MREST=[];
 
 // Versión visible en Inicio y en Ajustes. Cambiarla en cada publicación,
 // a la vez que BUILD_ID de sw.js.
-var APP_VERSION = '9.1';
+var APP_VERSION = '9.2';
 var APP_FECHA   = '26.12.2026';   // última actualización de la app
 var BANCO_FECHA = '01.12.2026';   // edición del banco oficial
 
@@ -81,7 +81,7 @@ function loadImg(el, id) {
     this.onerror = null;
     this.style.display = '';
     this.alt = '🖼️ Imagen no disponible (ID: ' + id + ')';
-    this.style.cssText += ';min-height:60px;display:flex;align-items:center;justify-content:center;background:var(--bg3);color:var(--fg3);font-size:0.62rem;text-align:center;border:1px dashed var(--bg4)';
+    this.style.cssText += ';min-height:60px;display:flex;align-items:center;justify-content:center;background:var(--bg3);color:var(--fg3);font-size:.74rem;text-align:center;border:1px dashed var(--bg4)';
   };
   el.src = _fuentesImg(id)[0];
 }
@@ -195,35 +195,28 @@ function _ponerFotograma(el, qId) {
   };
   el.parentNode.insertBefore(img, el);
   var nota = document.createElement('div');
-  nota.style.cssText = 'font-size:0.62rem;color:var(--fg3);margin-bottom:8px;line-height:1.4';
+  nota.style.cssText = 'font-size:.74rem;color:var(--fg3);margin-bottom:8px;line-height:1.4';
   nota.textContent = 'El vídeo no está disponible ahora. Este es el instante que decide la escena: con él la pregunta se responde igual.';
   el.parentNode.insertBefore(nota, el);
 }
 var TTS_SPEED = parseFloat(localStorage.getItem('tts_speed') || '0.85');
 var _deferredInstall = null;
 
-// ── PASSWORD ──────────────────────────────────
-// checkPW handled by doPW in index.html
+// ── BORRAR EL PROGRESO ────────────────────────
 function resetProgreso() {
   var st = BRAIN.get();
   var n  = Object.keys(st.seen || {}).length;
   if (!confirm('\u26A0\uFE0F ¿Borrar TODO el progreso de estudio?\n\n' +
       n + ' preguntas respondidas, racha, simulacros y estadísticas.\n\n' +
-      'Se conservan: contraseña, tema, tamaño de letra, fecha de examen y clave de API.')) return;
+      'Se conservan: tema, tamaño de letra y fecha de examen.')) return;
   if (!confirm('Última confirmación. Esto NO se puede deshacer.\n\nPulsa Aceptar para reiniciar.')) return;
   BRAIN.resetProgress();
+  // lo del día, el juego y la fecha de la copia también son progreso
+  ['estudio', 'palabras', 'juego', 'juego_vida', 'copia'].forEach(function(k){ localStorage.removeItem(k); });
   alert('\u2705 Progreso reiniciado. La app se recarga.');
   location.reload();
 }
 window.resetProgreso = resetProgreso;
-
-function changePassword() {
-  var np = document.getElementById('new-pw-inp').value.trim();
-  if (!np || np.length < 4) { toast('Mínimo 4 caracteres'); return; }
-  localStorage.setItem('app_pw', np);
-  document.getElementById('new-pw-inp').value = '';
-  toast('Contraseña cambiada');
-}
 
 // ── PWA ───────────────────────────────────────
 window.addEventListener('beforeinstallprompt', function(e) {
@@ -254,13 +247,7 @@ function actualizarBotonInstalar() {
     b.disabled = true; b.style.opacity = '.5';
   }
 }
-function cerrarSesion() {
-  localStorage.removeItem('pw_session');
-  sessionStorage.removeItem('banner_oculto');
-  location.reload();
-}
 window.actualizarBotonInstalar = actualizarBotonInstalar;
-window.cerrarSesion = cerrarSesion;
 
 function installPWA() {
   if (_deferredInstall) {
@@ -366,7 +353,7 @@ var ALL_MAP = {}, ALL = [];
 
 // Número de la opción tal como la cita la explicación (solo imágenes).
 function numExp(a) {
-  return (a && a.num) ? '<div class="num-exp" style="font-size:0.72rem;font-weight:700;'+
+  return (a && a.num) ? '<div class="num-exp" style="font-size:.77rem;font-weight:700;'+
     'color:var(--acc);margin-top:4px">N.º '+a.num+' en la explicación</div>' : '';
 }
 // Lee en voz alta la explicación de una pregunta. Recibe el id y no el
@@ -622,7 +609,7 @@ function esVerificada(q) {
 window.esVerificada = esVerificada;
 
 function _avisoSinRevisar() {
-  return '<div class="exp-b" style="text-align:left;font-size:0.68rem;color:var(--fg3);'+
+  return '<div class="exp-b" style="text-align:left;font-size:.76rem;color:var(--fg3);'+
     'border-left:3px solid #eab308;margin:10px 0">⏳ <b>Explicación pendiente de revisión.</b> '+
     'La respuesta correcta es la oficial y puedes fiarte de ella, pero el porqué todavía no '+
     'está comprobado y prefiero no enseñarte algo que puede estar mal. Se desbloquea cuando '+
@@ -802,7 +789,7 @@ function renderQ() {
     '<button class="conf-btn" id="cb-u" onclick="setConf(\'unsure\')">\uD83E\uDD14 Dudo</button>'+
     '<button class="conf-btn" id="cb-d" onclick="setConf(\'doubt\')">\uD83C\uDFB2 Adivino</button>';
   var ct=document.createElement('div'); ct.id='conf-tit';
-  ct.style.cssText='font-size:0.68rem;color:var(--fg3);margin:2px 0 5px';
+  ct.style.cssText='font-size:.76rem;color:var(--fg3);margin:2px 0 5px';
   ct.textContent='\u00BFCu\u00E1nto te f\u00EDas de tu respuesta? (opcional)';
   body.appendChild(ct); body.appendChild(cr);
 
@@ -890,12 +877,12 @@ function mostrarLex() {
   _LEX.t0 = Date.now();
   c.innerHTML =
     '<div style="text-align:center;padding:24px 8px">'+
-      '<div style="font-size:0.68rem;color:var(--fg3);margin-bottom:14px">'+etiqueta+
+      '<div style="font-size:.76rem;color:var(--fg3);margin-bottom:14px">'+etiqueta+
         ' &nbsp;·&nbsp; '+(_LEX.i+1)+' de '+_LEX.cola.length+'</div>'+
       '<div style="font-size:1.55rem;font-weight:800;color:var(--fg);line-height:1.3;'+
         'margin-bottom:22px;word-break:break-word">'+esc(pregunta)+'</div>'+
       '<button class="rbtn p" style="width:100%;max-width:320px" onclick="revelarLex()">Ver respuesta</button>'+
-      '<div style="font-size:0.62rem;color:var(--fg3);margin-top:14px;line-height:1.5">'+
+      '<div style="font-size:.74rem;color:var(--fg3);margin-top:14px;line-height:1.5">'+
         'Responde mentalmente ANTES de destapar. Solo cuenta si lo reconoces '+
         'en menos de '+_umbralSegs()+' segundos.</div>'+
     '</div>';
@@ -914,18 +901,18 @@ function revelarLex() {
     '<div style="text-align:center;padding:20px 8px">'+
       '<div style="font-size:1.35rem;font-weight:800;color:var(--acc);margin-bottom:6px;'+
         'word-break:break-word">'+esc(resp)+'</div>'+
-      '<div style="font-size:0.72rem;color:'+col+';font-weight:700;margin-bottom:16px">'+
+      '<div style="font-size:.77rem;color:'+col+';font-weight:700;margin-bottom:16px">'+
         (ms/1000).toFixed(1)+' s'+(ms<=U?' · automático':' · aún estás traduciendo')+'</div>'+
       (e.op ? '<div style="background:rgba(239,68,68,.10);border:1px solid #ef4444;border-radius:8px;'+
-        'padding:10px 12px;margin-bottom:12px;font-size:0.72rem;color:var(--fg2)">'+
+        'padding:10px 12px;margin-bottom:12px;font-size:.77rem;color:var(--fg2)">'+
         'No lo confundas con <b>'+esc(e.op.bg)+'</b> = '+esc(e.op.es)+'</div>' : '')+
-      (e.nota ? '<div class="exp-b" style="text-align:left;font-size:0.68rem;color:var(--fg3);'+
+      (e.nota ? '<div class="exp-b" style="text-align:left;font-size:.76rem;color:var(--fg3);'+
         'margin-bottom:12px">'+esc(e.nota)+'</div>' : '')+
       (e.ej ? '<div style="background:var(--bg2);border-radius:8px;padding:10px 12px;'+
         'margin-bottom:16px;text-align:left">'+
-        '<div style="font-size:0.62rem;color:var(--fg3);margin-bottom:4px">En el banco:</div>'+
-        '<div style="font-size:0.72rem;color:var(--fg)">'+esc(e.ej.bg)+'</div>'+
-        '<div style="font-size:0.68rem;color:var(--acc)">'+esc(e.ej.es)+'</div></div>' : '')+
+        '<div style="font-size:.74rem;color:var(--fg3);margin-bottom:4px">En el banco:</div>'+
+        '<div style="font-size:.77rem;color:var(--fg)">'+esc(e.ej.bg)+'</div>'+
+        '<div style="font-size:.76rem;color:var(--acc)">'+esc(e.ej.es)+'</div></div>' : '')+
       '<div style="display:flex;gap:8px">'+
         '<button class="rbtn" style="flex:1;background:#7f1d1d;color:#fff" onclick="calificarLex(0)">No lo sabía</button>'+
         '<button class="rbtn p" style="flex:1" onclick="calificarLex(1)">Lo sabía</button>'+
@@ -948,10 +935,10 @@ function _finLex() {
   var c = document.getElementById('lex-body');
   c.innerHTML = '<div style="padding:22px 12px;text-align:center">'+
     '<div style="font-size:1.05rem;font-weight:800;color:var(--fg);margin-bottom:10px">Sesión terminada</div>'+
-    '<div style="font-size:0.78rem;color:var(--fg2);margin-bottom:16px">'+
+    '<div style="font-size:.79rem;color:var(--fg2);margin-bottom:16px">'+
       _LEX.rapidas+' de '+_LEX.cola.length+' reconocidas en menos de '+_umbralSegs()+' segundos</div>'+
     '<div style="background:var(--bg2);border-radius:10px;padding:12px 14px;text-align:left;'+
-      'font-size:0.68rem;color:var(--fg3);line-height:1.6;margin-bottom:16px">'+
+      'font-size:.76rem;color:var(--fg3);line-height:1.6;margin-bottom:16px">'+
       'Palabras decisivas: <b>'+e.decisivas.automatizadas+' de '+e.decisivas.total+'</b><br>'+
       'Léxico entero: <b>'+e.todo.automatizadas+' de '+e.todo.total+'</b><br>'+
       (e.superada ? 'Léxico terminado.'
@@ -1015,7 +1002,7 @@ function mostrarAf() {
   _AF.actual = a; _AF.t0 = Date.now();
   c.innerHTML =
     '<div style="padding:20px 10px;text-align:center">'+
-      '<div style="font-size:0.62rem;color:var(--fg3);margin-bottom:14px">'+
+      '<div style="font-size:.74rem;color:var(--fg3);margin-bottom:14px">'+
         (_AF.i+1)+' de '+_AF.cola.length+' &nbsp;·&nbsp; sale en '+a.n+' preguntas</div>'+
       '<div style="font-size:1.05rem;font-weight:800;color:var(--fg);line-height:1.35;'+
         'margin-bottom:20px">'+esc(a.bg)+'</div>'+
@@ -1023,7 +1010,7 @@ function mostrarAf() {
         '<button class="rbtn" style="flex:1;background:#7f1d1d;color:#fff" onclick="responderAf(0)">Falsa</button>'+
         '<button class="rbtn p" style="flex:1" onclick="responderAf(1)">Verdadera</button>'+
       '</div>'+
-      '<div style="font-size:0.62rem;color:var(--fg3);margin-top:14px;line-height:1.5">'+
+      '<div style="font-size:.74rem;color:var(--fg3);margin-top:14px;line-height:1.5">'+
         'Decide sin traducir. Si tienes que traducirla, ya has tardado demasiado.</div>'+
     '</div>';
 }
@@ -1041,9 +1028,9 @@ function responderAf(v) {
         'margin-bottom:8px">'+(bien?'✅ ':'❌ ')+(a.v?'VERDADERA':'FALSA')+'</div>'+
       '<div style="font-size:0.95rem;color:var(--fg);line-height:1.35;margin-bottom:8px">'+
         esc(a.bg)+'</div>'+
-      '<div style="font-size:0.78rem;color:var(--acc);line-height:1.35;margin-bottom:14px">'+
+      '<div style="font-size:.79rem;color:var(--acc);line-height:1.35;margin-bottom:14px">'+
         esc(a.es || '')+'</div>'+
-      '<div class="exp-b" style="text-align:left;font-size:0.68rem;color:var(--fg3);margin-bottom:14px">'+
+      '<div class="exp-b" style="text-align:left;font-size:.76rem;color:var(--fg3);margin-bottom:14px">'+
         'Sale en '+a.n+' preguntas del banco y en todas es '+(a.v?'correcta':'falsa')+'. '+
         'Preguntas: '+a.ids.slice(0,6).join(', ')+(a.ids.length>6?'…':'')+'</div>'+
       '<button class="rbtn p" style="width:100%" onclick="siguienteAf()">Siguiente</button>'+
@@ -1060,7 +1047,7 @@ function _finAf() {
     '<div style="padding:22px 12px;text-align:center">'+
       '<div style="font-size:1.05rem;font-weight:800;color:var(--fg);margin-bottom:10px">'+
         _AF.ok+' de '+_AF.cola.length+'</div>'+
-      '<div style="font-size:0.72rem;color:var(--fg2);margin-bottom:16px">'+
+      '<div style="font-size:.77rem;color:var(--fg2);margin-bottom:16px">'+
         e.automatizadas+' de '+e.total+' afirmaciones fijadas</div>'+
       _pausaHTML()+
       '<button class="rbtn p" style="width:100%" onclick="show(\'s-reglas\')">Volver</button></div>';
@@ -1114,7 +1101,7 @@ function verGaleria(idx) {
   if (idx === undefined) {
     var top = F.filter(function(f){ return f.n >= 3; });
     c.innerHTML =
-      '<div style="font-size:0.68rem;color:var(--fg3);line-height:1.5;margin-bottom:12px">'+
+      '<div style="font-size:.76rem;color:var(--fg3);line-height:1.5;margin-bottom:12px">'+
         top.length+' familias en las que el enunciado se repite y lo que cambia es el dibujo. '+
         'Aquí la respuesta no está en las palabras: cada imagen tiene la suya, y el repertorio '+
         'de respuestas posibles es cerrado. Míralas juntas y deja de dudar.</div>'+
@@ -1123,9 +1110,9 @@ function verGaleria(idx) {
         return '<button onclick="verGaleria('+real+')" style="display:block;width:100%;'+
           'text-align:left;background:var(--bg2);border:1px solid var(--bg4);border-radius:10px;'+
           'padding:10px 12px;margin-bottom:8px;cursor:pointer">'+
-          '<div style="font-size:0.72rem;font-weight:700;color:var(--fg);line-height:1.35">'+
+          '<div style="font-size:.77rem;font-weight:700;color:var(--fg);line-height:1.35">'+
             esc(f.es || f.bg)+'</div>'+
-          '<div style="font-size:0.62rem;color:var(--acc);margin-top:3px">'+
+          '<div style="font-size:.74rem;color:var(--acc);margin-top:3px">'+
             f.n+' imágenes · '+f.distintas+' respuestas distintas'+
             (f.distintas < f.n ? ' · se repiten' : '')+'</div>'+
           '</button>';
@@ -1137,17 +1124,17 @@ function verGaleria(idx) {
   c.innerHTML =
     '<button class="rbtn" style="margin-bottom:12px" onclick="verGaleria()">← Todas las familias</button>'+
     '<div style="font-size:0.86rem;font-weight:800;color:var(--fg);line-height:1.35">'+esc(f.bg)+'</div>'+
-    '<div style="font-size:0.72rem;color:var(--acc);margin-bottom:12px">'+esc(_sinPista(f.es))+'</div>'+
+    '<div style="font-size:.77rem;color:var(--acc);margin-bottom:12px">'+esc(_sinPista(f.es))+'</div>'+
     f.qs.map(function(q){
       var ok = q.a.filter(function(a){ return a.ok; })
-        .map(function(a){ return '<div style="font-size:0.72rem;color:var(--fg);line-height:1.35">'+
-          esc(a.t||'')+'</div>'+(a.es?'<div style="font-size:0.68rem;color:var(--acc);line-height:1.35">'+
+        .map(function(a){ return '<div style="font-size:.77rem;color:var(--fg);line-height:1.35">'+
+          esc(a.t||'')+'</div>'+(a.es?'<div style="font-size:.76rem;color:var(--acc);line-height:1.35">'+
           esc(a.es)+'</div>':''); }).join('');
       return '<div style="background:var(--bg2);border-radius:10px;padding:10px;margin-bottom:10px">'+
         imgTag(q.i, 'width:100%;border-radius:8px;background:#fff;margin-bottom:8px', 'Imagen de la pregunta')+
         '<div style="border-left:3px solid #22c55e;padding-left:8px">'+ok+'</div>'+
         (esVerificada(q) && q.explain
-          ? '<div style="font-size:0.66rem;color:var(--fg3);line-height:1.45;margin-top:8px">'+
+          ? '<div style="font-size:.76rem;color:var(--fg3);line-height:1.45;margin-top:8px">'+
             esc(q.explain)+'</div>' : '')+
         '</div>';
     }).join('')+
@@ -1183,35 +1170,35 @@ function pintarFlashVid() {
   var q = _VF.pool[_VF.i];
   if (!q) { _VF = null; return show('s-examen'); }
   c.innerHTML =
-    '<div style="font-size:0.62rem;color:var(--fg3);text-align:center;margin-bottom:8px">'+
+    '<div style="font-size:.74rem;color:var(--fg3);text-align:center;margin-bottom:8px">'+
       (_VF.i+1)+' de '+_VF.pool.length+' · clip '+(q.v||q.rta_v)+' · '+(q.p||1)+' pt</div>'+
     frameTag(q.id, 'width:100%;border-radius:10px;margin-bottom:10px')+
-    '<div id="fvid-falta" style="display:none;font-size:0.68rem;color:var(--fg3);'+
+    '<div id="fvid-falta" style="display:none;font-size:.76rem;color:var(--fg3);'+
       'background:var(--bg2);border-radius:8px;padding:10px;margin-bottom:10px">'+
       'No encuentro el fotograma de esta pregunta. Debe estar en '+
       'Download/avtoizpit_offline/vidjpg/'+q.id+'.jpg</div>'+
     '<div style="font-size:0.82rem;font-weight:700;color:var(--fg);line-height:1.35;margin-bottom:4px">'+
       esc(q.bg||'')+'</div>'+
-    '<div style="font-size:0.72rem;color:var(--fg3);margin-bottom:12px">'+esc(_sinPista(q.es||''))+'</div>'+
+    '<div style="font-size:.77rem;color:var(--fg3);margin-bottom:12px">'+esc(_sinPista(q.es||''))+'</div>'+
     (_VF.visto
       ? q.a.filter(function(a){ return a.ok; }).map(function(a){
           return '<div style="background:var(--bg2);border-left:3px solid #22c55e;border-radius:6px;'+
             'padding:8px 10px;margin-bottom:6px">'+
-            '<div style="font-size:0.72rem;color:var(--fg);line-height:1.4">'+esc(a.t||'')+'</div>'+
-            (a.es?'<div style="font-size:0.68rem;color:var(--acc);line-height:1.4">'+esc(a.es)+'</div>':'')+
+            '<div style="font-size:.77rem;color:var(--fg);line-height:1.4">'+esc(a.t||'')+'</div>'+
+            (a.es?'<div style="font-size:.76rem;color:var(--acc);line-height:1.4">'+esc(a.es)+'</div>':'')+
             '</div>';
         }).join('')+
-        (q.explain ? '<div class="exp-b" style="text-align:left;font-size:0.68rem;color:var(--fg3);'+
+        (q.explain ? '<div class="exp-b" style="text-align:left;font-size:.76rem;color:var(--fg3);'+
           'margin:10px 0">'+esc(q.explain)+'</div>' : '')+
         (q.rta_url ? '<a href="'+q.rta_url+'" target="_blank" rel="noopener" '+
-          'style="display:block;text-align:center;font-size:0.68rem;color:var(--acc);'+
+          'style="display:block;text-align:center;font-size:.76rem;color:var(--acc);'+
           'margin-bottom:10px">Ver el clip entero ↗</a>' : '')+
         '<div style="display:flex;gap:8px">'+
           '<button class="rbtn" style="flex:1" onclick="pasarFlashVid(-1)">Anterior</button>'+
           '<button class="rbtn p" style="flex:1" onclick="pasarFlashVid(1)">Siguiente</button>'+
         '</div>'
       : '<button class="rbtn p" style="width:100%" onclick="revelarFlashVid()">Ver la respuesta</button>'+
-        '<div style="font-size:0.62rem;color:var(--fg3);margin-top:10px;text-align:center;line-height:1.5">'+
+        '<div style="font-size:.74rem;color:var(--fg3);margin-top:10px;text-align:center;line-height:1.5">'+
         'Mira el fotograma y decide qué harías ANTES de destapar.</div>');
 }
 window.pintarFlashVid = pintarFlashVid;
@@ -1273,17 +1260,17 @@ function mostrarCua() {
   _CUA.actual = q; _CUA.t0 = Date.now();
   var ops = q.a.map(function(a){
     return '<div style="background:var(--bg2);border:1px solid var(--bg4);border-radius:8px;'+
-      'padding:8px 10px;margin-bottom:6px;font-size:0.72rem;color:var(--fg2);text-align:left">'+
+      'padding:8px 10px;margin-bottom:6px;font-size:.77rem;color:var(--fg2);text-align:left">'+
       (a.t ? esc(a.t) : '🖼️ (opción con imagen)')+'</div>';
   }).join('');
   c.innerHTML =
     '<div style="padding:16px 8px">'+
-      '<div style="font-size:0.62rem;color:var(--fg3);margin-bottom:10px;text-align:center">'+
+      '<div style="font-size:.74rem;color:var(--fg3);margin-bottom:10px;text-align:center">'+
         (_CUA.i+1)+' de '+_CUA.cola.length+' &nbsp;·&nbsp; '+(q.p||1)+' pt</div>'+
       '<div style="font-size:0.9rem;font-weight:700;color:var(--fg);line-height:1.35;'+
         'margin-bottom:12px">'+esc(q.bg||'')+'</div>'+
       ops+
-      '<div style="font-size:0.62rem;color:var(--fg3);margin:12px 0 8px;text-align:center">'+
+      '<div style="font-size:.74rem;color:var(--fg3);margin:12px 0 8px;text-align:center">'+
         '¿Cuántas casillas pide esta pregunta?</div>'+
       '<div style="display:flex;gap:8px">'+
         '<button class="rbtn p" style="flex:1" onclick="responderCua(1)">1</button>'+
@@ -1313,9 +1300,9 @@ function responderCua(n) {
     '<div style="padding:22px 10px;text-align:center">'+
       '<div style="font-size:1.55rem;font-weight:800;color:'+(bien?'#22c55e':'#ef4444')+';'+
         'margin-bottom:6px">'+(bien?'✅':'❌')+' '+real+'</div>'+
-      '<div style="font-size:0.78rem;color:var(--fg2);margin-bottom:14px">'+
+      '<div style="font-size:.79rem;color:var(--fg2);margin-bottom:14px">'+
         (bien?'Correcto':'Eran '+real)+'</div>'+
-      '<div class="exp-b" style="text-align:left;font-size:0.68rem;color:var(--fg3);'+
+      '<div class="exp-b" style="text-align:left;font-size:.76rem;color:var(--fg3);'+
         'margin-bottom:16px">'+esc(pista)+'</div>'+
       '<button class="rbtn p" style="width:100%" onclick="siguienteCua()">Siguiente</button>'+
     '</div>';
@@ -1331,7 +1318,7 @@ function _finCua() {
     '<div style="padding:22px 12px;text-align:center">'+
       '<div style="font-size:1.05rem;font-weight:800;color:var(--fg);margin-bottom:10px">'+
         _CUA.ok+' de '+_CUA.cola.length+' &nbsp;('+pct+'%)</div>'+
-      '<div style="font-size:0.72rem;color:var(--fg2);margin-bottom:16px">'+
+      '<div style="font-size:.77rem;color:var(--fg2);margin-bottom:16px">'+
         (pct >= 80
           ? 'Ese reflejo ya lo tienes. En el examen no perderás puntos por marcar de menos.'
           : 'Repásalo: en el examen, marcar una de menos vale lo mismo que fallarlas todas.')+
@@ -1388,13 +1375,13 @@ function mostrarCif() {
   _CIF.t0 = Date.now();
   c.innerHTML =
     '<div style="text-align:center;padding:24px 8px">'+
-      '<div style="font-size:0.68rem;color:var(--fg3);margin-bottom:14px">'+esc(e.t)+
+      '<div style="font-size:.76rem;color:var(--fg3);margin-bottom:14px">'+esc(e.t)+
         ' &nbsp;·&nbsp; '+(_CIF.i+1)+' de '+_CIF.cola.length+'</div>'+
       (e.img ? imgTag(e.img, 'max-width:170px;width:60%;border-radius:8px;background:#fff;margin-bottom:14px', 'Señal de la pregunta') : '')+
       '<div style="font-size:1.15rem;font-weight:800;color:var(--fg);line-height:1.35;'+
         'margin-bottom:22px">'+esc(e.q)+'</div>'+
       '<button class="rbtn p" style="width:100%;max-width:320px" onclick="revelarCif()">Ver respuesta</button>'+
-      '<div style="font-size:0.62rem;color:var(--fg3);margin-top:14px;line-height:1.5">'+
+      '<div style="font-size:.74rem;color:var(--fg3);margin-top:14px;line-height:1.5">'+
         'Di la cifra en voz alta antes de destapar. Si son dos números, hacen falta los dos.</div>'+
     '</div>';
 }
@@ -1410,14 +1397,14 @@ function revelarCif() {
       (e.img ? imgTag(e.img, 'max-width:120px;width:45%;border-radius:8px;background:#fff;margin-bottom:10px', 'Señal de la pregunta') : '')+
       '<div style="font-size:1.05rem;font-weight:800;color:var(--acc);margin-bottom:6px;'+
         'line-height:1.35">'+esc(e.r)+'</div>'+
-      '<div style="font-size:0.72rem;color:'+col+';font-weight:700;margin-bottom:14px">'+
+      '<div style="font-size:.77rem;color:'+col+';font-weight:700;margin-bottom:14px">'+
         (ms/1000).toFixed(1)+' s</div>'+
       '<div style="background:var(--bg2);border-radius:8px;padding:10px 12px;'+
         'margin-bottom:12px;text-align:left">'+
-        '<div style="font-size:0.62rem;color:var(--fg3);margin-bottom:4px">Así aparece en el examen:</div>'+
-        '<div style="font-size:0.78rem;color:var(--fg);line-height:1.4">'+esc(e.bg)+'</div>'+
-        '<div style="font-size:0.68rem;color:var(--acc);line-height:1.4">'+esc(e.bges)+'</div></div>'+
-      (e.nota ? '<div class="exp-b" style="text-align:left;font-size:0.68rem;color:var(--fg3);'+
+        '<div style="font-size:.74rem;color:var(--fg3);margin-bottom:4px">Así aparece en el examen:</div>'+
+        '<div style="font-size:.79rem;color:var(--fg);line-height:1.4">'+esc(e.bg)+'</div>'+
+        '<div style="font-size:.76rem;color:var(--acc);line-height:1.4">'+esc(e.bges)+'</div></div>'+
+      (e.nota ? '<div class="exp-b" style="text-align:left;font-size:.76rem;color:var(--fg3);'+
         'margin-bottom:14px">'+esc(e.nota)+'</div>' : '')+
       '<div style="display:flex;gap:8px">'+
         '<button class="rbtn" style="flex:1;background:#7f1d1d;color:#fff" onclick="calificarCif(0)">No la sabía</button>'+
@@ -1441,7 +1428,7 @@ function _finCif() {
   document.getElementById('cif-body').innerHTML =
     '<div style="padding:22px 12px;text-align:center">'+
       '<div style="font-size:1.05rem;font-weight:800;color:var(--fg);margin-bottom:10px">Sesión terminada</div>'+
-      '<div style="font-size:0.78rem;color:var(--fg2);margin-bottom:16px">'+
+      '<div style="font-size:.79rem;color:var(--fg2);margin-bottom:16px">'+
         _CIF.ok+' de '+_CIF.cola.length+' acertadas &nbsp;·&nbsp; '+
         e.automatizadas+' de '+e.total+' cifras fijadas</div>'+
       _pausaHTML()+
@@ -1455,7 +1442,7 @@ window._finCif = _finCif;
 // cifra medida.
 function _pausaHTML() {
   return '<div style="background:rgba(59,130,246,.10);border:1px solid #3b82f6;border-radius:10px;'+
-    'padding:10px 12px;margin-bottom:14px;font-size:0.68rem;color:var(--fg2);line-height:1.5;text-align:left">'+
+    'padding:10px 12px;margin-bottom:14px;font-size:.76rem;color:var(--fg2);line-height:1.5;text-align:left">'+
     '\uD83E\uDDE0 <b>Ahora no abras nada.</b> Lo que acabas de estudiar se fija en la pausa, no '+
     'mientras sigues leyendo. Quince minutos sin pantalla, o directamente a dormir, valen más '+
     'que otra sesión seguida.</div>';
@@ -1510,15 +1497,15 @@ function openReglas() {
         'background:var(--bg2);border:1px solid var(--bg4);border-radius:8px;'+
         'padding:10px 12px;margin-bottom:6px;cursor:pointer">'+
         '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center">'+
-          '<div style="font-size:0.68rem;font-weight:700;color:var(--fg);flex:1">'+esc(f.t)+'</div>'+
-          '<div style="font-size:0.68rem;font-weight:700;color:'+col+'">'+f.dominadas+'/'+f.total+'</div>'+
+          '<div style="font-size:.76rem;font-weight:700;color:var(--fg);flex:1">'+esc(f.t)+'</div>'+
+          '<div style="font-size:.76rem;font-weight:700;color:'+col+'">'+f.dominadas+'/'+f.total+'</div>'+
         '</div>'+
         '<div style="height:5px;background:var(--bg4);border-radius:3px;overflow:hidden;margin:6px 0 4px">'+
           '<div style="height:100%;width:'+f.pct+'%;background:'+col+'"></div></div>'+
-        '<div style="font-size:0.62rem;color:var(--fg3)">'+
+        '<div style="font-size:.74rem;color:var(--fg3)">'+
           (f.falladas ? '\u2717 fallas '+f.falladas+' de '+f.total : 'sin fallos pendientes')+
           (f.leida ? ' \u00b7 ley le\u00edda' : ' \u00b7 \ud83d\udcd6 ley sin leer')+'</div>'+
-        '<div style="font-size:0.66rem;color:var(--fg2);line-height:1.4;margin-top:4px">'+esc(f.regla)+'</div>'+
+        '<div style="font-size:.76rem;color:var(--fg2);line-height:1.4;margin-top:4px">'+esc(f.regla)+'</div>'+
         '</button>';
     });
     c.innerHTML = h || '<div class="sett-row"><div class="sett-sub">Todav\u00eda no hay datos. '+
@@ -1642,7 +1629,7 @@ function confA() {
     // Modo seco: solo muestra "→ Respuesta guardada"
     ex.className='exp-box show';
     ex.innerHTML='<div class="exp-h ok">✏️ Respuesta registrada</div>'+
-      '<div class="exp-b" style="color:var(--fg3);font-size:0.65rem">El resultado se revela al final del examen.</div>';
+      '<div class="exp-b" style="color:var(--fg3);font-size:.75rem">El resultado se revela al final del examen.</div>';
   } else {
     ex.className='exp-box show'+(isOK?'':' err');
     var _cuerpo = '<div class="exp-h '+(isOK?'ok':'err')+'">'+(isOK?'✅ Correcto':'❌ Incorrecto')+'</div>'+
@@ -1688,7 +1675,7 @@ function confA() {
     var meta  = _metaSeg(q.id);
     var color = timeSpent<=meta?'#22c55e':timeSpent<=meta*1.6?'#eab308':'#ef4444';
     var icon  = timeSpent<=meta?'⚡':timeSpent<=meta*1.6?'✓':'🐢';
-    speedEl.innerHTML = '<span style="color:'+color+';font-size:0.62rem">'+icon+' '+timeSpent+'s / meta '+meta+'s</span>';
+    speedEl.innerHTML = '<span style="color:'+color+';font-size:.74rem">'+icon+' '+timeSpent+'s / meta '+meta+'s</span>';
   }
 
   document.getElementById('btn-ok').style.display='none';
@@ -1787,15 +1774,15 @@ function endS() {
       var html='<div style="padding:10px 0">';
       html+='<div style="font-size:0.82rem;font-weight:700;margin-bottom:10px;color:'+(pass?'var(--green)':'var(--red)')+'">'+
         (pass?'✅ APROBADO':'❌ SUSPENDIDO')+' — '+S.score+'/'+S.maxS+' pts ('+pct+'%)</div>';
-      html+='<div style="font-size:0.72rem;color:var(--fg3);margin-bottom:8px">Revisión completa:</div>';
+      html+='<div style="font-size:.77rem;color:var(--fg3);margin-bottom:8px">Revisión completa:</div>';
       EXAM_LOG.forEach(function(log,idx){
         var q=log.q;
         var correctA=(q.a||[]).filter(function(a){return a.ok;}).map(function(a){return a.es||a.t||'';}).join(', ');
         html+='<div style="padding:8px;margin-bottom:6px;border-radius:8px;background:var(--bg2);border-left:3px solid '+(log.ok?'var(--green)':'var(--red)')+'">'+
-          '<div style="font-size:0.72rem;font-weight:600;color:'+(log.ok?'var(--green)':'var(--red)')+'">'+
+          '<div style="font-size:.77rem;font-weight:600;color:'+(log.ok?'var(--green)':'var(--red)')+'">'+
           (log.ok?'✅':'❌')+' '+(idx+1)+'. '+(q.es||q.bg||'').substring(0,60)+'</div>'+
-          (log.ok?'':'<div style="font-size:0.68rem;color:var(--fg3);margin-top:3px">✓ '+correctA+'</div>')+
-          (q.explain&&!log.ok&&esVerificada(q)?'<div style="font-size:0.68rem;color:var(--acc2);margin-top:3px">'+q.explain.substring(0,120)+'</div>':'')+
+          (log.ok?'':'<div style="font-size:.76rem;color:var(--fg3);margin-top:3px">✓ '+correctA+'</div>')+
+          (q.explain&&!log.ok&&esVerificada(q)?'<div style="font-size:.76rem;color:var(--acc2);margin-top:3px">'+q.explain.substring(0,120)+'</div>':'')+
           '</div>';
       });
       html+='</div>';
@@ -1803,7 +1790,7 @@ function endS() {
       extra.style.display='';
     } else if(S.failedIds&&S.failedIds.length>0&&S.mode==='ultimahora') {
       // Corrective feedback disponible
-      extra.innerHTML='<div style="padding:8px 0;font-size:0.78rem;color:var(--red)">'+
+      extra.innerHTML='<div style="padding:8px 0;font-size:.79rem;color:var(--red)">'+
         '❌ Fallaste '+S.ko+' pregunta'+(S.ko>1?'s':'')+'. ¿Repasar las falladas ahora?</div>';
       extra.style.display='';
     } else {
@@ -1878,9 +1865,9 @@ function _bloqueTipo(q) {
   var t = (typeof TIPO_DE !== 'undefined') ? TIPO_DE[q.id] : null;
   if (!t) return '';
   return '<div style="margin-top:12px;padding:10px 12px;background:var(--bg3);border-radius:9px;border-left:3px solid var(--acc)">'+
-    '<div style="font-size:0.62rem;color:var(--fg3)">TIPO DE PREGUNTA</div>'+
-    '<div style="font-size:0.78rem;font-weight:800;color:var(--fg)">'+esc(t.t)+'</div>'+
-    '<div style="font-size:0.74rem;color:var(--fg2);line-height:1.45;margin-top:3px">'+esc(t.r)+'</div>'+
+    '<div style="font-size:.74rem;color:var(--fg3)">TIPO DE PREGUNTA</div>'+
+    '<div style="font-size:.79rem;font-weight:800;color:var(--fg)">'+esc(t.t)+'</div>'+
+    '<div style="font-size:.78rem;color:var(--fg2);line-height:1.45;margin-top:3px">'+esc(t.r)+'</div>'+
     '<button class="btn-speak-es" style="margin-top:8px" onclick="verLeyAqui(\''+t.id+'\')">📖 Ver la ley</button>'+
     '<div id="ley-aqui" style="display:none"></div></div>';
 }
@@ -1889,7 +1876,7 @@ function verLeyAqui(idTipo) {
   if (c.style.display !== 'none') { c.style.display = 'none'; return; }
   var t = TIPOS.filter(function(x){ return x.id === idTipo; })[0], L = t && _leyPorId(t.ley);
   if (!L) return;
-  c.innerHTML = '<div style="font-size:0.74rem;line-height:1.55;color:var(--fg);margin-top:10px">'+
+  c.innerHTML = '<div style="font-size:.78rem;line-height:1.55;color:var(--fg);margin-top:10px">'+
     '<b>'+esc(L.t)+'</b>'+(L.art ? ' · '+esc(L.art) : '')+'<div style="height:8px"></div>'+_parrafos(esc(L.txt))+(L.txt2 ? _parrafos(esc(L.txt2)) : '')+
     '<div style="margin-top:8px;color:var(--acc2)"><b>Clave:</b> '+esc(L.cl)+'</div></div>';
   c.style.display = '';
@@ -1919,8 +1906,8 @@ function openReview(){
                    '🐢 Ritmo lento — entrena velocidad con F1 y F2';
     resumenVel =
       '<div style="padding:12px 16px;background:var(--bg2);border-radius:10px;margin-bottom:12px;border-left:3px solid '+velColor+'">'+
-      '<div style="font-size:0.72rem;font-weight:700;color:'+velColor+'">'+velMsg+'</div>'+
-      '<div style="display:flex;gap:16px;margin-top:8px;font-size:0.68rem;color:var(--fg3)">'+
+      '<div style="font-size:.77rem;font-weight:700;color:'+velColor+'">'+velMsg+'</div>'+
+      '<div style="display:flex;gap:16px;margin-top:8px;font-size:.76rem;color:var(--fg3)">'+
       '<span>⏱ Media: <b style="color:var(--fg)">'+avgTime+'s</b>/preg</span>'+
       '<span>⚡ Rápidas ≤20s: <b style="color:#22c55e">'+rapidas.length+'</b></span>'+
       '<span>🐢 Lentas >40s: <b style="color:#ef4444">'+lentas.length+'</b></span>'+
@@ -1936,7 +1923,7 @@ function openReview(){
     html += '<div class="rev-item">';
     html += '<div style="display:flex;justify-content:space-between;align-items:flex-start">';
     html += '<div class="rev-q" style="flex:1">'+(entry.ok?'✅':'❌')+' '+(i+1)+'. '+esc(entry.q.bg||'')+'</div>';
-    if (t>0) html += '<div style="font-size:0.62rem;color:'+velColor+';font-weight:700;margin-left:6px;flex-shrink:0">'+velIcon+' '+t+'s</div>';
+    if (t>0) html += '<div style="font-size:.74rem;color:'+velColor+';font-weight:700;margin-left:6px;flex-shrink:0">'+velIcon+' '+t+'s</div>';
     html += '</div>';
     if (entry.q.es) html += '<div class="rev-q-es">'+esc(entry.q.es)+'</div>';
     (entry.q.a||[]).forEach(function(a,ai){
@@ -1951,7 +1938,7 @@ function openReview(){
       '<button class="btn-speak-es" onclick="leerExp('+entry.q.id+')">🔊</button></div>';
     // Preg lenta: sugerir práctica
     if (t>40 && entry.q.fase<=2) {
-      html += '<div style="font-size:0.62rem;color:var(--acc);margin-top:4px">⚡ Esta preg de F'+entry.q.fase+' debería salir en <15s — practica hasta reconocimiento inmediato</div>';
+      html += '<div style="font-size:.74rem;color:var(--acc);margin-top:4px">⚡ Esta preg de F'+entry.q.fase+' debería salir en <15s — practica hasta reconocimiento inmediato</div>';
     }
     html += '</div>';
   });
@@ -2097,8 +2084,8 @@ function rendPodcastOptions() {
       'border:1px solid var(--bg4);border-radius:10px;padding:14px 16px;'+
       'margin-bottom:8px;cursor:pointer;text-align:left">'+
       '<div style="font-size:1.15rem">'+op.label.split(' ')[0]+'</div>'+
-      '<div><div style="font-size:0.78rem;font-weight:600;color:var(--fg)">'+op.label.substring(op.label.indexOf(' ')+1)+'</div>'+
-      '<div style="font-size:0.68rem;color:var(--fg3)">'+op.desc+' ('+op.n+' preg)</div></div>'+
+      '<div><div style="font-size:.79rem;font-weight:600;color:var(--fg)">'+op.label.substring(op.label.indexOf(' ')+1)+'</div>'+
+      '<div style="font-size:.76rem;color:var(--fg3)">'+op.desc+' ('+op.n+' preg)</div></div>'+
       '</button>';
   }).join('');
 }
@@ -2230,7 +2217,7 @@ function verLeyes(tipo) {
   var pend = [];
   var html = '<div style="display:flex;gap:8px;margin-bottom:10px">' +
     '<button class="sett-btn" style="flex:1;margin-top:0" onclick="leerTodo(\'' + tipo + '\')">\u25b6\ufe0f Escuchar todo</button>' +
-    '<button class="sett-btn" style="flex:0 0 auto;margin-top:0;background:var(--bg3);color:var(--fg)" onclick="pararLey()">\u23f9\ufe0f</button></div>';
+    '<button class="sett-btn" style="flex:0 0 auto;width:auto;margin-top:0;background:var(--bg3);color:var(--fg)" onclick="pararLey()">\u23f9\ufe0f</button></div>';
   for (var i = 0; i < arr.length; i++) {
     var L = arr[i];
     html += '<div class="sett-row" id="' + (tipo === 'casos' ? 'caso-' : 'ley-') + L.id + '">' +
@@ -2239,7 +2226,7 @@ function verLeyes(tipo) {
       '<div class="sett-sub" style="margin-bottom:0">' +
       (tipo === 'casos' ? 'Preguntas ' + L.p : L.art) + '</div></div>' +
       '<button class="btn-speak-es" style="flex-shrink:0" onclick="leerLey(\'' + tipo + '\',' + i + ')">\ud83d\udd0a</button></div>' +
-      '<details><summary style="margin-top:8px;padding:6px 0;font-size:0.74rem;font-weight:700;color:var(--acc);cursor:pointer">Leer</summary>' +
+      '<details><summary style="margin-top:8px;padding:6px 0;font-size:.78rem;font-weight:700;color:var(--acc);cursor:pointer">Leer</summary>' +
       '<div class="exp-b" style="margin-top:8px">' + _parrafos(L.txt) + (L.txt2 ? _parrafos(L.txt2) : '') + '</div>' +
       '<div class="exp-b" style="margin-top:8px;color:var(--acc2)"><b>Clave:</b> ' + L.cl + '</div>';
     if (L.im) {
@@ -2306,7 +2293,7 @@ function leyEstudiada(id) {
   verLeyes(esLey ? 'leyes' : 'casos');
 }
 window.leyEstudiada = leyEstudiada;
-function openAjustes() { show('s-sett'); actualizarBotonInstalar(); estadoOffline(); estadoVideos(); }
+function openAjustes() { show('s-sett'); actualizarBotonInstalar(); estadoOffline(); estadoVideos(); infoCopia(); }
 window.openAjustes = openAjustes;
 window.openLeyes = openLeyes;
 window.verLeyes  = verLeyes;
@@ -2336,13 +2323,13 @@ function doSearch() {
   if (!res) return;
   if (!found.length) { res.innerHTML='<div style="color:#8b949e;padding:12px 0">Sin resultados para "'+esc(q)+'"</div>'; return; }
 
-  res.innerHTML = '<div style="color:#8b949e;font-size:0.68rem;margin-bottom:8px">'+found.length+' resultado'+(found.length>1?'s':'')+'</div>' +
+  res.innerHTML = '<div style="color:#8b949e;font-size:.76rem;margin-bottom:8px">'+found.length+' resultado'+(found.length>1?'s':'')+'</div>' +
     found.map(function(item){
       var es = (item.es||'').substring(0,80);
       var bg = (item.bg||'').substring(0,60);
       return '<div class="search-result" onclick="launchSearch('+item.id+')" style="padding:10px;margin-bottom:6px;background:var(--bg2);border-radius:8px;cursor:pointer;border-left:3px solid '+((item.p||1)===3?'#f97316':'var(--bg4)')+'">'+
-        '<div style="font-size:0.72rem;font-weight:600;color:var(--fg)">'+esc(es||bg)+'</div>'+
-        '<div style="font-size:0.62rem;color:#8b949e;margin-top:2px">'+(item.p||1)+'pt • '+(item.s||'')+'</div>'+
+        '<div style="font-size:.77rem;font-weight:600;color:var(--fg)">'+esc(es||bg)+'</div>'+
+        '<div style="font-size:.74rem;color:#8b949e;margin-top:2px">'+(item.p||1)+'pt • '+(item.s||'')+'</div>'+
         '</div>';
     }).join('');
 }
@@ -2485,27 +2472,61 @@ window.diagnosticoOffline = diagnosticoOffline;
 // móvil— significa empezar de cero, y borrar los datos de Chrome también.
 // Con esto el progreso deja de estar atrapado: sale a un fichero y entra
 // donde haga falta.
+// Lo que se guarda: todo menos la contraseña antigua y la fecha de la copia.
+function _copiaProgreso() {
+  BRAIN.saveNow();                                  // que no falten las últimas respuestas
+  var datos = { app: 'avtoizpit-pro', fecha: new Date().toISOString(), claves: {} };
+  for (var i = 0; i < localStorage.length; i++) {
+    var k = localStorage.key(i);
+    if (['app_pw', 'pw_session', 'copia', 'claude_api_key'].indexOf(k) < 0) datos.claves[k] = localStorage.getItem(k);
+  }
+  return { texto: JSON.stringify(datos), nombre: 'progreso-avtoizpit-' + datos.fecha.slice(0, 10) };
+}
+function _copiaHecha() {
+  localStorage.setItem('copia', String(Date.now()));
+  EST.portada(); infoCopia();
+}
+function diasSinCopia() {                           // null: nunca se ha hecho
+  var t = +localStorage.getItem('copia');
+  return t ? Math.floor((Date.now() - t) / 86400000) : null;
+}
+function infoCopia() {
+  var c = document.getElementById('copia-info'), b = document.getElementById('btn-compartir'), d = diasSinCopia();
+  if (c) c.textContent = d === null ? '⚠️ Todavía no has guardado ninguna copia.' : 'Última copia: ' + (d === 0 ? 'hoy.' : 'hace ' + d + (d === 1 ? ' día.' : ' días.'));
+  if (b) b.style.display = _archivoCopia() ? '' : 'none';
+}
 function exportarProgreso() {
   try {
-    var datos = {
-      app: 'avtoizpit-pro',
-      fecha: new Date().toISOString(),
-      claves: {}
-    };
-    for (var i = 0; i < localStorage.length; i++) {
-      var k = localStorage.key(i);
-      datos.claves[k] = localStorage.getItem(k);
-    }
-    var blob = new Blob([JSON.stringify(datos)], { type: 'application/json' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'progreso-avtoizpit-' + new Date().toISOString().slice(0,10) + '.json';
+    var c = _copiaProgreso(), a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([c.texto], { type: 'application/json' }));
+    a.download = c.nombre + '.json';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
-    toast('Progreso exportado a Descargas');
-  } catch (e) { toast('No se pudo exportar: ' + e.message); }
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
+    _copiaHecha();
+    toast('💾 Copia enviada a Descargas');
+  } catch (e) { toast('No se pudo guardar: ' + e.message); }
 }
 window.exportarProgreso = exportarProgreso;
+
+// El archivo que el teléfono acepte compartir: .json si puede y, si no, .txt.
+function _archivoCopia(c) {
+  if (!navigator.canShare || !navigator.share) return null;
+  var t = c ? c.texto : '{}', n = c ? c.nombre : 'x', f = null;
+  [['.json', 'application/json'], ['.txt', 'text/plain']].some(function(x) {
+    var y = new File([t], n + x[0], { type: x[1] });
+    try { if (navigator.canShare({ files: [y] })) f = y; } catch (e) {}
+    return !!f;
+  });
+  return f;
+}
+function compartirProgreso() {
+  var f = _archivoCopia(_copiaProgreso());
+  if (!f) { exportarProgreso(); return Promise.resolve(); }
+  return navigator.share({ files: [f], title: 'Copia de mi progreso' })
+    .then(function(){ _copiaHecha(); toast('📤 Copia enviada'); })
+    .catch(function(e){ if (e.name !== 'AbortError') toast('No se pudo enviar. Usa «Guardar copia en el móvil».'); });
+}
+window.compartirProgreso = compartirProgreso;
 
 function abrirImportProgreso() {
   var inp = document.getElementById('imp-prog');
@@ -2524,9 +2545,10 @@ function importarProgreso(inp) {
     if (!confirm('Esto reemplaza el progreso actual de este dispositivo por el del fichero (' +
         (datos.fecha || '').slice(0,10) + '). ¿Seguir?')) return;
     try {
+      BRAIN.saveNow();                              // nada pendiente que pise lo restaurado al salir
+      ['estudio', 'palabras', 'juego', 'juego_vida'].forEach(function(k){ localStorage.removeItem(k); });
       Object.keys(datos.claves).forEach(function(k){ localStorage.setItem(k, datos.claves[k]); });
-      toast('Progreso restaurado. Recargando...');
-      setTimeout(function(){ location.reload(); }, 900);
+      location.reload();
     } catch (e) { toast('No se pudo restaurar: ' + e.message); }
   };
   lector.readAsText(f);
@@ -2941,7 +2963,7 @@ function rendProg(){
       svg+='</svg>';
       chartEl.innerHTML=svg;
     } else {
-      chartEl.innerHTML='<div style="color:#8b949e;font-size:0.68rem;text-align:center;padding:40px 0">Haz al menos 2 simulacros para ver el gráfico</div>';
+      chartEl.innerHTML='<div style="color:#8b949e;font-size:.76rem;text-align:center;padding:40px 0">Haz al menos 2 simulacros para ver el gráfico</div>';
     }
   }
 
@@ -2957,7 +2979,7 @@ function rendProg(){
     }
     if(hourData.length>=2){
       var best=hourData.reduce(function(a,b){return b.rate>a.rate?b:a;});
-      var html='<div style="margin-bottom:8px;font-size:0.68rem;color:var(--fg3)">Tu mejor hora: <span style="color:#f97316;font-weight:700">'+best.h+'h-'+(best.h+1)+'h ('+best.rate+'% acierto)</span></div>';
+      var html='<div style="margin-bottom:8px;font-size:.76rem;color:var(--fg3)">Tu mejor hora: <span style="color:#f97316;font-weight:700">'+best.h+'h-'+(best.h+1)+'h ('+best.rate+'% acierto)</span></div>';
       html+='<div class="hour-bars">';
       hourData.forEach(function(d){
         var col=d.rate>=85?'#22c55e':d.rate>=70?'#eab308':'#ef4444';
@@ -2968,7 +2990,7 @@ function rendProg(){
       html+='</div>';
       hourEl.innerHTML=html;
     } else {
-      hourEl.innerHTML='<div style="color:#8b949e;font-size:0.68rem;text-align:center;padding:12px 0">Estudia en distintas horas para ver cuándo rindes mejor</div>';
+      hourEl.innerHTML='<div style="color:#8b949e;font-size:.76rem;text-align:center;padding:12px 0">Estudia en distintas horas para ver cuándo rindes mejor</div>';
     }
   }
 
@@ -3001,7 +3023,7 @@ function rendProg(){
       var col=e.pct>=90?'#22c55e':e.pct>=75?'#eab308':'#ef4444';
       return '<div class="pex"><div class="pex-l">'+e.label+' &bull; '+e.date+'</div>'+
         '<div class="pex-r" style="color:'+col+'">'+e.pct+'%'+(e.pct>=90?' ✅':'')+'</div></div>';
-    }).join(''):'<div style="color:#8b949e;font-size:0.68rem;padding:5px 0">Sin simulacros aún. Haz uno ahora.</div>';
+    }).join(''):'<div style="color:#8b949e;font-size:.76rem;padding:5px 0">Sin simulacros aún. Haz uno ahora.</div>';
   }
 
   // ── LOGROS ───────────────────────────────────────────────────────
@@ -3010,7 +3032,7 @@ function rendProg(){
   BRAIN.getAchievements().forEach(function(ach){
     var d=document.createElement('div');d.className='ach'+(ach.earned?' earned':'');
     d.innerHTML='<div class="ach-icon" style="opacity:'+(ach.earned?'1':'.3')+'">'+ach.icon+'</div>'+
-      '<div class="ach-lbl">'+ach.label+(ach.earned?'<br><span style="font-size:0.62rem;color:#f97316">'+ach.earned+'</span>':'')+'</div>';
+      '<div class="ach-lbl">'+ach.label+(ach.earned?'<br><span style="font-size:.74rem;color:#f97316">'+ach.earned+'</span>':'')+'</div>';
     ag.appendChild(d);
   });}
 
@@ -3028,6 +3050,8 @@ function rendProg(){
 
 // ── INIT ──────────────────────────────────────
 function initApp(){
+  ['app_pw', 'pw_session'].forEach(function(k){ localStorage.removeItem(k); });   // hasta la 9.1 había contraseña
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}   // que el móvil no borre el progreso por falta de espacio
   applyTheme(localStorage.getItem('theme')||'dark');
   loadFontScale();
   if (window.speechSynthesis) {
