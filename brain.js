@@ -653,6 +653,18 @@ var BRAIN = (function() {
     return !!r && (r.racha || 0) >= LEX_RACHA;
   }
 
+  // ─── PALABRAS DE HOY (palabras.js) ────────────────────────────────
+  // r = días seguidos acertada a la primera. Con 2 se da por sabida.
+  var VOC_IV = [1, 1, 3, 7, 16, 35, 60];
+  function voc() { if (!STATE.voc) STATE.voc = {}; return STATE.voc; }
+  function vocMarca(k, ok) {
+    var v = voc(), r = v[k] || (v[k] = { r: 0, ok: 0, ko: 0 });
+    if (ok) { r.r++; r.ok++; } else { r.r = 0; r.ko++; }
+    var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + VOC_IV[Math.min(r.r, VOC_IV.length - 1)]);
+    r.due = d.toDateString();
+    _actividad(); save();
+  }
+
   function msMedio(clave) {
     var r = (STATE.lex || {})[clave];
     if (!r || !r.ms || !r.ms.length) return null;
@@ -1086,7 +1098,7 @@ var BRAIN = (function() {
     getGrupos, incoherencias, indiceTransferencia, colaPares,
     fotoDelDia, ritmoDominio,
     nivelIdioma, isDominatedBG, destete, colaDestete,
-    recordLex, automatizado, msMedio, colaLex, estadoLex, umbralLex,
+    voc, vocMarca, recordLex, automatizado, msMedio, colaLex, estadoLex, umbralLex,
     saveNow, flush: saveNow, statsEscritura,
     interleave: _interleave,
     shuffle: _shuffle, shA: _shA,

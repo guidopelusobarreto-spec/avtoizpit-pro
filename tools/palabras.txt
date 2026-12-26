@@ -1,0 +1,593 @@
+# Familias de palabras del banco. cabeza|español|raíces (prefijo; =palabra exacta)|marcas (g gramática, d decisiva)
+на|de / en / a|=на|g
+да|que (une dos verbos: «трябва да спра» = debo parar)|=да|g
+е / са|es, está / son, están|=е =са =съм =сте =сме =било =би =били =беше =бил|g
+си|su, sus (propio)|=си|g
+за|para / de (sobre)|=за|g
+с / със|con|=с =със|g
+от|de / desde / por|=от|g
+при|en caso de / al / junto a|=при|g
+се|se (verbo reflexivo)|=се|g
+в / във|en|=в =във|g
+този, тази, това, тези|este, esta, esto, estos|=този =тази =това =тези =то =тъй|g
+не|no|=не|gd
+по|por; delante de un adjetivo, «más» (по-малко = menos)|=по|g
+и|y|=и|g
+който, която, което, които|que, el cual, la cual|=който =която =което =които =когото|g
+кой, коя, кое, кои|quién, cuál, cuáles|=кой =коя =кое =кои|g
+ли|(hace la pregunta: «разрешено ли е?» = ¿está permitido?)|=ли|g
+до|hasta / junto a|=до|g
+му, го, ги, я|le, lo, los, la|=го =му =ги =им =я =й|g
+той, те, него, тя|él, ellos, ella|=той =те =него =тях =нея =тя|g
+у|en (dentro de una persona)|=у|g
+че|que (dice que…)|=че|g
+като|como / al (hacer algo)|=като|g
+ще|(marca el futuro: ще спра = pararé)|=ще|g
+най|el más (най-малко = como mínimo)|=най|g
+или|o|=или|g
+но|pero|=но|g
+ако|si (condición)|=ако|g
+дали|si (duda: no sé si…)|=дали|g
+неговият, моят|su, mi|негов =моята =моят =моето =нейното =нейната =техни =тяхната =тяхното =техните|g
+чиято, чието|cuyo, cuya|=чиято =чието =чийто =чиито|g
+само|solo, únicamente|=само|d
+когато|cuando|=когато|
+кога|cuándo|=кога|
+където|donde|=където|
+къде|dónde|=къде|
+защото|porque|=защото|
+защо|por qué|=защо|
+какво, какъв|qué, qué tipo de|=какво =какъв =каква =какви|
+как|cómo|=как|
+след|después de / detrás de|=след|d
+преди|antes de|=преди|d
+през|por, a través de / durante|=през|
+без|sin|=без|d
+над|por encima de, más de|=над|d
+под|por debajo de, bajo|=под|d
+върху|sobre, encima de|=върху|
+към|hacia|=към|
+между|entre|=между =помежду|
+пред|delante de|=пред|d
+зад|detrás de|=зад|d
+срещу|frente a, contra|=срещу|
+покрай|al lado de, bordeando|=покрай|
+поради / заради|a causa de|=поради =заради|
+чрез|por medio de|=чрез|
+относно|respecto a|=относно|
+освен|excepto, salvo|=освен|d
+докато|mientras, hasta que|=докато|
+вместо|en vez de|=вместо|
+извън|fuera de|=извън|d
+включително|incluido, inclusive|=включително|d
+винаги|siempre|=винаги|d
+незабавно|inmediatamente|=незабавно|
+повече|más|=повече|d
+малко, по-малко|poco, menos|=малко =малкото|d
+много|mucho, muy|=много|
+често|a menudo|=често|
+достатъчно|suficiente|достатъч|
+недостатъчен|insuficiente|недостатъч|
+автомобил|coche, automóvil|=автомобил =автомобила =автомобили =автомобилите =автомобилът|
+автомобилен|de automóviles (автомобилен път = vía para automóviles)|автомобилен автомобилн|
+автомобилист|automovilista|автомобилист|
+движение|circulación, tráfico|движени|
+движа се|circular, moverse|движа движи движещ движат|
+пътен|de tráfico, vial (пътен знак = señal de tráfico)|пътен пътна пътни пътно пьтн|
+път|vía, camino|=път =пътя =пътят =пътища =пътищата|
+водач|conductor|водач|
+знак|señal|=знак =знаци =знака =знакът =знаците|
+ситуация|situación|ситуаци|
+трябва|debo, hay que|трябва|d
+мога / може|puedo / puede|=мога =може =могат =можем|d
+възможно|posible|възмож|
+невъзможно|imposible|невъзмож|
+разрешено|permitido|разреш|d
+забранено|prohibido|забран|d
+допустим|admisible, permitido|допуст допуск|
+задължен|obligado|=задължен =задължени =задължава|d
+задължение|obligación|задължение задължения|
+задължителен|obligatorio|задължителн задължителен|d
+длъжен|obligado, tiene el deber|длъжен длъжн|d
+превозно средство|vehículo (превозно = de transporte)|=превозно =превозни =превозното =превозните|
+средство|medio (превозно средство = vehículo)|=средство =средства =средството =средствата|
+ППС|vehículo de carretera, con o sin motor|=ппс|d
+МПС|vehículo a motor|=мпс|d
+лента|carril|=лента =лентата =ленти =лентите|
+платно|calzada, banda (платно за движение = calzada)|платно платна|
+скорост|velocidad|=скорост =скоростта =скорости|
+скоростен|de velocidad (скоростен път = vía rápida; скоростен механизъм = caja de cambios)|скоростн скоростен|
+сигнал|señal, aviso (de luz o de sonido)|=сигнал =сигнала =сигнали =сигналът =сигналите =сигналните|
+сигнализирам|indicar, señalizar|сигнализ сигнарл|
+място|lugar|=място =места =мястото =местата|
+местоположение|ubicación|местополож =местността|
+метър (м)|metro|=м =метра =метър|
+пропусна|dejar pasar, ceder el paso|пропус|d
+преминавам|pasar, cruzar|премин|
+спирам|parar, detenerse|спира спре спря спрял =спре =спра =спрат =спри|d
+спирачка|freno|спирач|
+спирка|parada (de bus o tranvía)|=спирка =спирката =спирки =спирките|
+престой|parada breve|престо|d
+паркиране|aparcamiento, aparcar|паркира|d
+предимство|prioridad|предимств|d
+светлина|luz|светлин|
+светлоотразител|reflectante|светлоотраз|
+светя|encenderse, estar encendido|светят светван свети|
+светофар|semáforo|светофар|
+посока|sentido, dirección|посок|
+направление|dirección|направлени|
+насрещен|contrario, de frente|насрещ|d
+обратен|contrario, inverso (обратна посока = sentido contrario)|обратн|
+червен|rojo|черве|
+син|azul|=син =синия =синият =синьото =синята =синя =сини|
+жълт|amarillo|жълт|
+зелен|verde|зелен|
+бял|blanco|=бял =бяла =белия =белият =бели|
+цвят|color|=цвят =цвета =цветовете|
+тегля|remolcar, tirar de|тегл теглен|
+въже|cuerda, cable|=въже|
+товарен|de carga (товарен автомобил = camión)|товарн товарен|
+товар|carga|=товар =товара =товарът =товарите =товари|
+натоварване|carga, cargar|натовар|
+разтоварвам|descargar|разтовар|
+товароносимост|capacidad de carga|товароносим|
+друг|otro|=друг =други =друго =другите =другия =другата =друга =другият =другото|
+правилно|correcto, correctamente|=правилно =правилният =правилна =правилното =правилната =правилни =правилен|d
+неправилно|incorrecto, incorrectamente|неправил|d
+правило|regla, norma|=правило =правила =правилата =правилото|
+участък|tramo|участък участъц|
+участник|participante, usuario|участни участва|
+намалявам|reducir, disminuir|намал|d
+увеличавам|aumentar|увелич|d
+навлизам|entrar, penetrar|навлиз навлез навлязъл навляза|
+влизам|entrar|влиза влезе|
+излизам|salir|излиз излез|
+изход|salida|=изход =изходът|
+вход|entrada|=вход =входовете|
+предупреждавам|advertir, avisar|предупре|
+пешеходец|peatón|пешеходец пешеходц|
+пешеходен|de peatones (пешеходна пътека = paso de peatones)|пешеходен пешеходн|
+пътека|paso, sendero (пешеходна пътека = paso de peatones)|пътек =зебра|
+завивам|girar|=завивам завива завив завия завие|d
+завой|curva|=завой =завои =завоя|
+управлявам|conducir|управлява|
+управление|conducción, manejo|управлени управляем|
+всички, всеки|todos, cada uno|=всички =всяка =всеки =всяко|d
+лек|ligero (лек автомобил = turismo)|=лек =леки =лекия =леките =лекият|
+разстояние|distancia|разстояни|
+дистанция|distancia con el de delante|дистанци|
+населено място|población (lugar habitado)|населен|d
+опасност|peligro|опасност|
+опасен|peligroso|опасен опасн|
+безопасен, безопасност|seguro, seguridad|безопас|
+имам|tener|=има =имат =имам =имате =имаме|d
+няма|no hay, no tiene|=няма =нямам =нямат =нямате|d
+голям|grande|=голям =голяма =голямо =големи =големината|
+малък|pequeño|=малка =малък =малки|
+случай|caso|случа|
+видимост|visibilidad|видимост =видимо =видими|
+виждам|ver|вижда|
+два, две, двата|dos, los dos|=два =две =двата =двете =двама =двамата|
+един, една, едно|uno, una|=един =една =едно =едни|
+три|tres|=три =трите|
+четири|cuatro|=четири|
+първи|primero|=първи =първата =първият =пръв =първа|
+изпреварвам|adelantar|изпревар|d
+заобикалям|rodear, esquivar|заобикал заобикол|d
+разминаване|cruzarse con el que viene de frente|размин|
+указвам|indicar|указва указан|
+показвам|mostrar|показ покаж|
+означавам|significar|=означава =означават|
+означен|indicado, señalado|означен|
+обозначен|señalizado, marcado|обознач|
+обозначавам|señalizar|=обозначава =обозначават|
+маркировка|marca vial|маркир|
+допълнителен|adicional|допълнител|
+табела|placa, letrero|табел|
+табло|panel, cuadro de mandos|=табло =таблото =арматурното|
+десен|derecho|=десен =дясна =дясната =десния =дясно|d
+ляв|izquierdo|=ляв =лява =лявата =левия|d
+надясно|a la derecha (girar)|=надясно|d
+наляво|a la izquierda (girar)|=наляво|d
+вдясно / вляво|a la derecha / a la izquierda (estar)|=вдясно =вляво|d
+отдясно / отляво|por la derecha / por la izquierda|=отдясно =отляво|d
+направо|recto, de frente|=направо|d
+назад|hacia atrás|=назад|
+напред / отпред|hacia delante / por delante|=напред =отпред|
+отзад|por detrás|=отзад|
+встрани|a un lado|=встрани =отстрани|
+маса|masa, peso|=маса =масата|
+тон|tonelada|=тон =т =тона|
+изброените|los enumerados (de la lista)|изброен|
+кръстовище|cruce, intersección|кръстовищ|
+страна|lado|=страна =страни =страната|
+страничен|lateral|странич|
+максимален|máximo|максимал|d
+минимален|mínimo|минимал|d
+повреда|avería, daño|повред|
+авариен|de emergencia, por avería|авари|
+неизправност|fallo, defecto|неизправ|
+изправен|en buen estado, que funciona|изправ|
+ремонт|reparación|ремонт|
+дължина|longitud|дължин|
+дълъг|largo|=дълъг =дълги =дългите =дълго|
+къс|corto (къси светлини = luces de cruce)|=къс =къси =късите|
+широчина|anchura|широчин|
+височина|altura|височин|
+висок|alto|=висок =висока =високи =високо =високото =високата|
+нисък|bajo|=нисък =ниска =ниско =ниското =ниски|
+нагоре|hacia arriba|=нагоре|
+трамвай|tranvía|трамва|
+релса / релсов|raíl / sobre raíles|релс|
+нерелсов|sin raíles|нерелс|
+автобус|autobús|автобус|
+тролейбус|trolebús|тролейбус|
+мотоциклет|motocicleta|=мотоциклет =мотоциклети =мотоциклета =мотоциклетите|
+мотоциклетист|motociclista|мотоциклетист|
+мотопед|ciclomotor|мотопед|
+велосипед|bicicleta|=велосипед =велосипеда =велосипеди =велосипедите =велосипедна|
+велосипедист|ciclista|велосипедист|
+трактор|tractor|трактор|
+каруца|carro de caballos|каруц|
+влак|tren|=влак =влака|
+ремарке|remolque|ремарке|
+полуремарке|semirremolque|полуремарке|
+машина|máquina|=машини =машина|
+самоходен|autopropulsado|самоход|
+двуколесен|de dos ruedas|двуколес|
+четириколесен|de cuatro ruedas|четириколес|
+едноосен|de un solo eje|едноос|
+ос|eje|=ос =оси =осите|
+колело|rueda|=колело =колела =колелата =колелото|
+гума|neumático|=гума =гуми =гумите =гумата|
+протектор|dibujo del neumático|протектор|
+верига|cadena|вериг|
+налягане|presión|наляган|
+въздух|aire|въздух|
+произшествие|accidente|произшестви|
+ПТП|accidente de tráfico|=птп пътнотранспорт|
+пострадал|herido, víctima|пострада|
+категория|categoría|категори =ам =ве =ткт|
+автомагистрала|autopista|автомагистрал|d
+значение|significado|=значение =значението|
+специален|especial|специал|
+режим|régimen (специален режим = vehículo de emergencia)|=режим =режима|
+ограничение|límite, restricción|ограничен огранич|
+пътник|pasajero|=пътник =пътници =пътниците =пътника|
+пътувам|viajar|пътува|
+нарушение|infracción|наруш|
+глоба|multa|глоб =фиш =фиша|
+наказание|sanción|наказ|
+лишаване|privación (del permiso)|лиша отнем|
+внимание, внимателен|atención, atento|внимани внимател внимава|
+дете, деца|niño, niños|=дете =деца =децата =детето|
+училище|escuela|училищ|
+хора / човек|personas / persona|=хора =хората =човек =човека =човекът|
+лице|persona, individuo|=лице =лица =лицето =лицата|
+възрастен, възраст|mayor, adulto / edad|възраст|
+използвам|usar, utilizar|използ|
+ползвам|usar|ползв|
+употреба|uso, consumo|употреб|
+линия|línea|=линия =линии =линията =линиите|
+непрекъсната|continua (línea)|непрекъснат|d
+прекъсната|discontinua (línea)|прекъс|d
+надлъжен / напречен|longitudinal / transversal|надлъж напреч|
+действие|acción, efecto|=действие =действия =действието =действията =действат =действа =действащите дейност|
+въздействие|efecto, influencia|въздейст|
+влияя, влияние|influir, influencia|влия|
+оказвам|ejercer, prestar (ayuda)|оказ окаж|
+помощ|ayuda|=помощ =помощта|
+продължавам|seguir, continuar|продълж|
+продължителен|prolongado|продължителн|
+нощ|noche|=нощ =нощта|
+ден|día|=ден =деня =дни =дневен =дневните|
+денонощие|las 24 horas del día|денонощи|
+тъмен, тъмнина|oscuro, oscuridad|тъмн|
+здрач|crepúsculo|здрач|
+включвам|encender, conectar|включ|
+изключвам|apagar, desconectar|=изключи =изключени изключва|
+изключение|excepción|=изключение =изключения|d
+двигател|motor|двигател|
+моторен|a motor|=моторно =моторни =моторните|
+поставям|colocar|постав|
+извършвам|realizar, hacer|извърш|
+край|final|=край =края =краят|d
+крайната|la última, la del extremo|крайн|
+начало|comienzo|=начало =началото|d
+връзка|relación, enganche|връзк свърза свърж|
+част|parte|=част =части =частта|
+звуков|sonoro, acústico|звуков|
+намирам се|encontrarse, estar|намир|
+орган|órgano, autoridad / mando|=орган =органи =органите|
+контролен|de control|контрол|
+начин|manera, modo|=начин =начина =начини|
+маневра|maniobra|маневр|
+готовност|disposición (с готовност за спиране = listo para parar)|готовност|
+осигуря|asegurar, garantizar|осигур|
+регулировчик|agente que regula el tráfico|регулировчик|
+регулирам|regular|регулира|
+прелез|paso a nivel|прелез|
+железопътен|ferroviario|железопът =жп|
+бариера|barrera|бариер|
+съобразявам|tener en cuenta, adaptarse a|съобраз|
+пресичам|cruzar, atravesar|пресич пресеч|
+ръка|mano, brazo|=ръка =ръката =ръцете|
+палка|bastón (del agente)|=палка|
+вдигнат|levantado|вдигнат|
+изпънат|extendido|изпънат|
+тунел|túnel|тунел|
+мост|puente|=мост =моста =мостове|
+надлез / подлез|paso elevado / paso subterráneo|надлез подлез|
+наклон|pendiente|=наклон =наклона =наклони|
+стръмен|empinado|стръм|
+изкачвам|subir (una cuesta)|изкачв|
+спускам|bajar (una cuesta)|спуск|
+качвам|subir (al vehículo)|качв|
+слизам|bajar (del vehículo)|слиз слез сляз|
+алкохол|alcohol|алкохол|
+концентрация|concentración, tasa|=концентрация =концентрацията|
+концентрирам се|concentrarse|концентрир|
+кръв|sangre|кръв|
+подавам|dar, emitir (una señal)|пода|
+отменям|anular|отмен|
+време|tiempo|=време =времето|
+временен|temporal, provisional|времен|
+едновременно|al mismo tiempo|едновремен|
+кратковременен|breve, de corta duración|кратковремен|
+необходим|necesario|необходим|
+уредба|instalación (de señales)|=уредба =уредбата|
+устройство|dispositivo|устройств|
+съоръжение|equipamiento, instalación|съоръжен|
+банкет|arcén|банкет|
+тротоар|acera|тротоар|
+принуден|forzado, obligado|принуд|
+обществен|público|обществен|
+приближавам|acercarse|приближ|
+близо, близост|cerca, cercanía|близ|
+условие|condición|услови|
+превоз, превозвам|transporte, transportar|превоз|
+кош|sidecar (cesto lateral de la moto)|=кош =коша|
+свободен|libre|свободен свободн освобод|
+зает|ocupado|зает заем|
+непосредствено|inmediatamente, justo|непосредств|
+бавно / бавнодвижещ се|despacio / lento (vehículo lento)|бавно|
+бързо|rápido|=бързо =бързото =бързи|
+рязко|bruscamente|рязк резк|
+внезапно|de repente|внезап|
+стеснен|estrechado|стесн|
+течност|líquido|течност|
+система|sistema|систем|
+антиблокираща|antibloqueo (ABS)|антиблок|
+блокиране|bloqueo|блокир|
+свидетелство|permiso (de conducir), certificado|свидетелств|
+документ|documento|документ|
+правоспособност|habilitación para conducir|правоспособ|
+регистрация|matrícula, matriculación|регистрац|
+номер|número, placa|=номер =номера =номерът|
+собственик|propietario|собствен|
+застраховка|seguro|застрахов|
+умора|cansancio|=умора =умората умор|
+почивка|descanso|почивк|
+лекарство|medicamento|лекарств|
+независимо|independientemente de, sin importar|независим|d
+посочен|indicado|посоч|
+постъпя|actuar, proceder|постъп|
+преча|estorbar|пречи пречат преча пречк|
+препятствие|obstáculo|препятств възпрепят|
+безпрепятствено|sin obstáculos|безпрепят|
+предназначен|destinado|предназнач|
+твърд|rígido|=твърда =твърдата =твърд|
+гъвкав|flexible|гъвкав|
+предприема|emprender, tomar (medidas)|предприем|
+мярка|medida|=мярка =мерки|
+година|año|=година =години|
+час|hora|=час =часа|
+секунда|segundo|секунд|
+вземам|tomar, coger|вземе взема взиман|
+право|derecho (имам право = tengo derecho)|=право =правото|
+удобен|cómodo, adecuado|удоб подходящ|
+съответен|correspondiente|съответн съответен съответств|
+несъответствие|desajuste|несъответств|
+двупосочен|de doble sentido|двупосоч|d
+еднопосочен|de sentido único|еднопосоч|d
+двулентов|de dos carriles|двулент|
+състояние|estado|състояни|
+прилагам|aplicar|прилаг|
+последователен|sucesivo|последователн|
+опознавателен|distintivo|опознавател|
+отнася се|referirse a, afectar a|отнася|
+реакция|reacción|реакц|
+поява|aparición|поява|
+единичен|simple, sencillo|единич|
+ивица|franja|ивиц|
+ред|orden, fila|=ред =реда =редът|
+редовен|en servicio regular|редовн|
+животно|animal|животн|
+променям|cambiar|промен измен|
+разделителен|de separación (разделителна ивица = mediana)|разделител|
+очертан|marcado, dibujado|очерт|
+водя|llevar, conducir a|=води =водят =воденето =водене довед|
+гориво|combustible|горив|
+разход|consumo|разход|
+среден|medio|=средна =средната =средни =средата =средно|
+поведение|comportamiento|поведени|
+закривам|tapar, cubrir|закри покрив покрит|
+оставам|quedar (останалите = los demás)|остан остав|
+настилка|pavimento|настилк|
+сух|seco|=сух =суха =сухо|
+мокър|mojado|=мокър =мокра =мокро|
+хлъзгав|resbaladizo|хлъзг|
+сцепление|adherencia|сцеплен|
+вид|tipo, clase|=вид =вида =видът|
+изчаквам|esperar|изчак|
+очаквам|esperar, prever|очакв|
+убедя се|asegurarse, comprobar|убед|
+технически|técnico|технич|
+състав|conjunto (camión con remolque)|=състав =състава =съставите|
+превишавам|superar, sobrepasar|превиш надвиш|
+мигам|parpadear|мига|
+немигащ|fijo, que no parpadea|немига|
+мъгла|niebla|мъгл|
+дъжд|lluvia|=дъжд|
+сняг|nieve|=сняг снегов|
+заледен|helado|залед|
+вятър|viento|вятър|
+подобрявам|mejorar|подобр|
+влошавам|empeorar|влош|
+съседен|contiguo, de al lado|съсед|
+пътепоказател|intermitente (luz de giro)|пътепоказ|
+предмет|objeto|предмет|
+обект|objeto, establecimiento|обект|
+работя|trabajar, funcionar|работ|
+силен|fuerte|=силен =силна =силни =силният =силно|
+обстановка|entorno, situación (del tráfico)|обстановк|
+отворен|abierto|отвор|
+затворен|cerrado|затвор|
+триъгълник|triángulo|триъгълник|
+определям|determinar, fijar|определ|
+интензивен|intenso|интензив|
+охладителен|de refrigeración|охладител|
+признак|síntoma, indicio|признак признаци|
+ниво|nivel|=ниво =нивото|
+изисквам|exigir|изисква|
+наличие|presencia, existencia|налич|
+граница|límite, frontera|=граница =границата|
+отстранявам|eliminar, retirar|отстран|
+устойчивост|estabilidad|устойчив|
+стоящ, стои|que está parado|=стои =стоящият =стоим дясностоя|
+положение|posición, estado|=положение =положението|
+тяло|cuerpo|=тяло =тялото|
+издаден|saliente (най-издадената част = la parte más saliente)|издад|
+брой|número, cantidad|=брой =броя =броят|
+количество|cantidad|количеств|
+разположение|disposición, colocación|разполож|
+създавам|crear, causar|създа|
+педал|pedal|педал|
+съединител|embrague|съединител|
+равнозначен|de igual importancia (cruce sin prioridad)|равнознач|d
+уведомя|informar, avisar|уведом|
+установя|comprobar, detectar|установ|
+налагам|imponer|налаг налож|
+неравност|irregularidad, bache|неравн|
+зависимост, зависи|depender, dependencia|завис|
+цел|finalidad|=цел =цели =целта|
+предписание|prescripción, orden|предписан|
+държа|sujetar, mantener|държ|
+въведен|establecido, implantado|въвед|
+сядане|sentarse|сядан седалк|
+способност|capacidad|способност|
+проверка|control, comprobación|провер|
+жилищен|residencial|жилищ|
+зона|zona|=зона =зоната|
+МВР|Ministerio del Interior|=мвр|
+символ|símbolo|символ|
+вещество|sustancia|веществ|
+отказвам|negarse|отказ откаж|
+медицински|médico|медицин болниц|
+коефициент|coeficiente|коефициент|
+отклонение|desvío|отклон|
+потеглям|arrancar, ponerse en marcha|потегл|
+позволявам|permitir|позвол|
+започвам|empezar|започ|
+следващ|siguiente|=следва =следващите =следващото =следващия =следните|
+следи|huellas, rastros|=следи =следите|
+габаритен|de posición (габаритни светлини)|габарит|
+извънгабаритен|que excede las medidas|извънгабарит|
+заден|trasero, marcha atrás|=задна =задната =задните =заден =задния|
+преден|delantero|=предната =предния =предните =предното|
+радиус|radio|радиус|
+осветен|iluminado|осветен освет|
+неосветен|sin iluminar|неосвет|
+флаг|bandera|=флаг|
+приемам|tomar, aceptar|прием =приели|
+спазвам|respetar, cumplir|спазв|
+коловоз|vía del tranvía, rodada|коловоз|
+повишавам|aumentar, elevar|повиш|
+понижавам|reducir, bajar|пониж|
+кръгов|circular (кръгово движение = rotonda)|кръгов|
+проблем|problema|проблем|
+превключвам|cambiar (de luces o de marcha)|превключ|
+обслужвам|atender, dar servicio|обслуж|
+температура|temperatura|температур|
+огледало|espejo|огледал|
+отделям|apartar, separar|отдел|
+остров|isleta|остров|
+отговорност|responsabilidad|отговорност|
+гражданска|civil (Гражданска отговорност = seguro obligatorio)|гражданск|
+износване|desgaste|износ|
+координация|coordinación|координац|
+валиден|válido|валид|
+вода|agua|=вода =водата|
+значителен|considerable|значител|
+колан|cinturón|=колан =колани|
+фар|faro|=фар =фарове =фаровете|
+телефон|teléfono|телефон|
+напитка|bebida|напитк =пие =изпие =кафе =чай тонизир|
+заведение|centro, establecimiento|заведени|
+данни|datos|=данни =данните|
+искам|querer|=иска =искате =искам|
+преценка|valoración|прецен|
+настъпвам|producirse, llegar|настъп|
+предавка|marcha (de la caja de cambios)|предавк|
+улица|calle|улиц|
+причина|causa|причин|
+придвижване|desplazamiento|придвиж|
+крайпътен|al borde de la carretera|крайпът|
+намерение|intención|намерен|
+стаж|antigüedad, experiencia|=стаж|
+увреждане|discapacidad, daño|уврежд|
+траен|permanente|трайн|
+зимен|de invierno|зимн =зимата|
+схема|esquema|=схема =схемата|
+буква|letra|букв|
+група|grupo|=група =групата|
+кормилен|de la dirección (volante)|кормил|
+проблясващ|destellante|пробляс|
+камък|piedra|камъ|
+ускорявам|acelerar|ускор|
+обстоятелство|circunstancia|обстоятелств|
+такса|tasa|=такса =таксата|
+резултат|resultado|резултат|
+ме, ми, мен|me, mí|=ме =ми =мен|g
+ви, вас, ни|os, a usted; nos|=ви =вас =нас =ни|g
+бъде, бъдат|sea, sean (трябва да бъде = debe ser)|бъде бъда|
+своевременно|a tiempo|своевремен|
+отговаря|cumplir, responder|=отговаря =отговори =отговор|
+направя|hacer|направи =прави|
+задръстване|atasco|задръств|
+същ|mismo|=същата =същия =същи =същото =същите|
+стоп|stop|=стоп|
+масло|aceite|=масло =маслото|
+предотвратявам|evitar, prevenir|предотврат|
+винетна|de viñeta (винетна такса = viñeta)|винетн|
+добре|bien|=добре|
+носи|llevar (encima)|=носи =носят|
+хиляда|mil (на хиляда = por mil)|=хиляда|
+гледам|mirar|=гледа =гледам =гледат|
+съществува|existir|=съществува|
+върна се|volver, devolver|=върне =върна|
+налице|existe, está presente (налице е = hay)|=налице|
+жилетка|chaleco|жилетк|
+напускам|abandonar, salir de|напуск напусн|
+прекратявам|cesar, interrumpir|прекрат преустанов|
+привличам|atraer|привлеч привлек привлич|
+точен|exacto, preciso|=точно =точното =точните =точност =точността =точен|
+цял|entero, todo|=цяла =цялата =цяло =цял|
+общ|general, total|=обща =общата =общо =общ|
+размер|tamaño|=размер =размера =размерът|
+здравен|de salud|здрав|
+притежавам|poseer|притежав|
+платен|pagado, de pago|плате заплат заплащ|
+съгласие|acuerdo, consentimiento|съглас|
+постоянен|permanente|постоян|
+предпазлив|prudente|предпаз|
+врата|puerta|=врата =врати =вратата =вратите|
+спешен|urgente|спешн|
+идва|venir|=идва =идващи =идващите|
+вреден, вреда|dañino, daño|вред|
+подлежи|estar sujeto a|подлеж|
+счита се|considerarse|счита|
+препоръчителен|recomendado|препоръч|
+елемент|elemento|елемент|
+обем|volumen|=обем =обема|
+образуван|formado|образув|

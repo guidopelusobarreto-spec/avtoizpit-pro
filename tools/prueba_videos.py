@@ -13,7 +13,7 @@ with sync_playwright() as p:
     pg.set_input_files('#vid-files',['/tmp/v/mal/av_35 (1).mp4','/tmp/v/mal/a.txt']); pg.wait_for_function(T+".includes('✅')"); print('suelto',ev(T))
     print('MB',ev("navigator.storage.estimate().then(e=>Math.round(e.usage/1e6))"))
     c.set_offline(True); pg.reload(); pg.wait_for_timeout(2500)
-    ev("window._puertaCerrada=()=>false;_puertaCerrada=window._puertaCerrada;localStorage.setItem('guiado_off','1')")
+    ev("1")
     r=ev("""async()=>{const out=[];for(const q of VIDS){begin({mode:'t',title:'t',sub:'',qs:[q],explain:true});const v=document.querySelector('#qbody video');
       await new Promise(r=>{v.onloadeddata=r;setTimeout(r,4000)});v.muted=true;let ok=1;try{await v.play();v.currentTime=13;await new Promise(r=>{v.onseeked=r;setTimeout(r,3000)})}catch(e){ok=String(e)}
       out.push([q.id,q.v||q.rta_v,v.src.slice(0,5),v.videoWidth,Math.round(v.currentTime),ok])}return out}""")

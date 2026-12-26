@@ -114,11 +114,11 @@ var JUEGO_SUCESO = {
   // ── La pregunta real ──────────────────────────────────────────────
   function preguntar(G, id, otra) {
     var q = ALL_MAP[id], niv = 0; try { niv = BRAIN.nivelIdioma(id); } catch (e) {}
-    Q = {q:q, G:G, sel:[], otra:!!otra, t0:Date.now(), niv:niv, es:niv === 0, pista:false, orden:mezcla(q.a.map(function (a, i) { return i; }))};
+    Q = {q:q, G:G, sel:[], otra:!!otra, t0:Date.now(), niv:niv, es:false, pista:false, orden:mezcla(q.a.map(function (a, i) { return i; }))};
     Q.nc = q.a.filter(function (a) { return a.ok; }).length;
     panel(cabeza(G) + '<div id="jq-img"></div>' +
-      '<div class="jg-chips"><span>' + (q.p || 1) + ' pt</span>' + (Q.nc > 1 ? '<span>' + Q.nc + ' correctas</span>' : '') + '<button onclick="JUEGO_VIAJE.oir()">🔊</button>' + (niv ? '<button id="jq-tr" onclick="JUEGO_VIAJE.traducir()">👁️ Español</button>' : '') + '</div>' +
-      '<div class="jq-bg">' + esc(q.bg) + '</div><div class="jq-es">' + esc(_sinPista(q.es || '')) + '</div>' +
+      '<div class="jg-chips"><span>' + (q.p || 1) + ' pt</span>' + (Q.nc > 1 ? '<span>' + Q.nc + ' correctas</span>' : '') + '<button onclick="JUEGO_VIAJE.oir()">🔊</button>' + '<button id="jq-tr" onclick="JUEGO_VIAJE.traducir()">👁️ Español</button>' + '</div>' +
+      '<div class="jq-bg">' + PAL.tocable(q.bg) + '</div><div class="jq-es">' + esc(_sinPista(q.es || '')) + '</div>' +
       '<div id="jq-ops">' + Q.orden.map(function (i, k) { var a = q.a[i]; return '<button class="ans" data-k="' + i + '" onclick="JUEGO_VIAJE.tocar(' + i + ')"><div class="ar"><span class="al">' + 'ABCDEF'[k] + '</span><div class="at"><div class="atxt">' + esc(a.t) + '</div>' + (a.es ? '<div class="aes jq-es">' + esc(a.es) + '</div>' : '') + (a.i ? '<img class="aimg" alt="">' : '') + '</div></div></button>'; }).join('') + '</div>' +
       '<div id="jq-fin"></div><button class="jg-b" id="jq-ok" disabled onclick="JUEGO_VIAJE.responder()">Responder</button>');
     var c = $('jq-img'), m;
@@ -140,7 +140,7 @@ var JUEGO_SUCESO = {
     var q = Q.q, ok = Q.sel.length === Q.nc && Q.sel.every(function (i) { return q.a[i].ok; }), G = Q.G, tx = function (l) { return l.map(function (a) { return a.es || a.t || ''; }).filter(Boolean); };
     document.querySelectorAll('#jq-ops .ans').forEach(function (b) { var i = +b.dataset.k, s = Q.sel.indexOf(i) >= 0; b.disabled = true; b.classList.add(q.a[i].ok ? (s ? 'ok' : 'miss') : s ? 'bad' : 'nada'); if (q.a[i].i) b.querySelector('.at').insertAdjacentHTML('beforeend', numExp(q.a[i])); });
     if (!Q.otra) {                                    // solo cuenta el primer intento
-      BRAIN.recordAnswer(q.id, ok, null, Math.round((Date.now() - Q.t0) / 1000), Q.niv === 0 ? 'es' : Q.pista ? 'pista' : 'bg');
+      BRAIN.recordAnswer(q.id, ok, null, Math.round((Date.now() - Q.t0) / 1000), !Q.pista ? 'bg' : Q.niv === 0 ? 'es' : 'pista');
       if (!ok) BRAIN.recordWrongChoice(q.id, tx(Q.sel.map(function (i) { return q.a[i]; })), tx(q.a.filter(function (a) { return a.ok; })));
       G.total = (G.total || 0) + 1; if (ok) G.buenas = (G.buenas || 0) + 1; else G.bien = false;
     }

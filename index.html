@@ -109,6 +109,7 @@ html,body{height:100%;background:var(--bg);color:var(--fg);font-family:-apple-sy
 .tb{display:flex;gap:6px;padding:8px 16px;border-top:1px solid var(--bg3);flex-shrink:0;background:var(--bg)}
 .tb button{padding:12px 5px;border-radius:8px;border:none;cursor:pointer;font-size:0.7rem;font-weight:700}
 .btn-lang{background:var(--bg3);color:var(--fg2);flex:0 0 64px}
+.btn-es{display:block;width:100%;margin:2px 0 10px;padding:9px;border-radius:8px;border:1px solid var(--acc);background:none;color:var(--acc);font-size:.8rem;font-weight:700}
 .btn-ok{background:var(--acc);color:#fff;flex:1}
 .btn-ok:disabled{background:var(--bg3);color:var(--fg3);cursor:not-allowed}
 .btn-nx{background:var(--blue);color:#fff;flex:1}
@@ -313,8 +314,12 @@ window.onerror = function(msg, src, line, col, err) {
   <div style="height:70px"></div>
  </div>
 </div>
+<div id="s-palabras" class="screen">
+ <div class="hdr"><button class="back" onclick="show('home')">&#8592;</button><div><div class="htitle">&#x1F524; Palabras de hoy</div><div class="hsub">El b&uacute;lgaro de tus preguntas de hoy</div></div></div>
+ <div class="scr"><div id="pal-body"></div></div>
+</div>
 <div id="s-lex" class="screen">
- <div class="hdr"><button class="back" onclick="show('home')">&#8592;</button><div><div class="htitle">&#x1F524; Aprender a leer</div><div class="hsub">Reconocer, no traducir</div></div></div>
+ <div class="hdr"><button class="back" onclick="show('home')">&#8592;</button><div><div class="htitle">&#x1F524; Leer deprisa</div><div class="hsub">Reconocer, no traducir</div></div></div>
  <div class="scr"><div id="lex-body"></div></div>
 </div>
 <div id="s-afirm" class="screen">
@@ -377,7 +382,8 @@ window.onerror = function(msg, src, line, col, err) {
  <div class="scr">
   <div class="sett-row"><div class="sett-sub">Las 1440 preguntas son aplicaciones de unas pocas reglas. Aprende la regla y podr&aacute;s responder cualquier escena, cambie el orden o cambie la foto.</div></div>
   <div class="grid">
-   <button class="card hi full" onclick="openLex()" style="border-color:var(--acc)"><span class="ci">&#x1F524;</span><span class="ct">Aprender a leer</span><span class="cd">El b&uacute;lgaro que necesitas para el examen</span></button>
+   <button class="card hi full" onclick="PAL.abrir()" style="border-color:var(--acc)"><span class="ci">&#x1F524;</span><span class="ct">Palabras de hoy</span><span class="cd">10 nuevas al d&iacute;a, de tus preguntas, y su repaso</span></button>
+   <button class="card full" onclick="openLex()"><span class="ci">&#x23F1;&#xFE0F;</span><span class="ct">Leer deprisa</span><span class="cd">151 palabras y frases hechas del examen, contrarreloj</span></button>
    <button class="card hi full" onclick="openLeyes()"><span class="ci">&#x1F4D6;</span><span class="ct">Leyes y casos</span><span class="cd">Las reglas explicadas, con im&aacute;genes y m&eacute;todo</span></button>
    <button class="card hi full" onclick="openAfirm()"><span class="ci">&#x2696;&#xFE0F;</span><span class="ct">Verdadero o falso</span><span class="cd">249 frases que no cambian de veredicto salgan en la pregunta que salgan</span></button>
    <button class="card hi full" onclick="openGaleria()"><span class="ci">&#x1F5BC;&#xFE0F;</span><span class="ct">Galer&iacute;a visual</span><span class="cd">El mismo enunciado con distinta foto: el diccionario de escenas</span></button>
@@ -444,6 +450,7 @@ window.onerror = function(msg, src, line, col, err) {
    <div class="rs2"><div class="n" id="rp3">0</div><div class="l">3pts OK</div></div>
    <div class="rs2"><div class="n" id="rt">0:00</div><div class="l">Tiempo</div></div>
   </div>
+  <div id="res-bg" style="text-align:center;font-size:.78rem;color:var(--fg2);margin:4px 0 10px"></div>
   <div class="rbs">
    <div id="res-siguiente"></div>
    <div id="res-extra" style="display:none"></div>
@@ -727,7 +734,7 @@ window.onerror = function(msg, src, line, col, err) {
   <div class="sett-row">
    <div class="sett-lbl">&#x1F393; Modo guiado (El Profesor manda)</div>
    <div class="sett-sub">Bloquea los modos que no est&aacute;n en el plan de hoy y te dice exactamente qu&eacute; hacer al terminar cada sesi&oacute;n. Al cerrar el d&iacute;a se desbloquea todo. Desact&iacute;valo si prefieres elegir t&uacute;.</div>
-   <button id="guiado-btn" class="sett-btn" style="margin-top:8px" onclick="toggleGuiado()">Activado</button>
+   <button id="guiado-btn" class="sett-btn" style="margin-top:8px" onclick="toggleGuiado()">Desactivado</button>
   </div>
   <!-- Pausa de recuperacion -->
   <div class="sett-row">
@@ -788,9 +795,11 @@ window.onerror = function(msg, src, line, col, err) {
 <script src="data-vids.js"></script>
 <script src="data-glos.js"></script>
 <script src="data-vocab.js"></script>
+<script src="data-palabras.js"></script>
 
 <!-- ═══ LÓGICA ══════════════════════════════════════════════════ -->
 <script src="brain.js"></script>
+<script src="palabras.js"></script>
 <script src="agents.js"></script>
 <script src="app.js"></script>
 <script src="juego.js"></script>

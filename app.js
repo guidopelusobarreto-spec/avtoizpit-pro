@@ -5,7 +5,7 @@ if(typeof MREST==='undefined')var MREST=[];
 
 // Versión visible en Inicio y en Ajustes. Cambiarla en cada publicación,
 // a la vez que BUILD_ID de sw.js.
-var APP_VERSION = '8.9.3';
+var APP_VERSION = '9.0';
 var APP_FECHA   = '26.12.2026';   // última actualización de la app
 var BANCO_FECHA = '01.12.2026';   // edición del banco oficial
 
@@ -479,6 +479,7 @@ function show(id, sinHistorial) {
     if (!el) { console.warn('[show] elemento no encontrado:', id); return; }
     el.classList.add('active');
     if (id === 'home') { try{aplicarModoGuiado();}catch(e){console.warn(e);} try{uhome();}catch(e){console.warn(e);} try{doCoach();}catch(e){console.warn(e);} try{renderExamCountdown();}catch(e){console.warn(e);} }
+    if (id === 's-sett') { var _gb = document.getElementById('guiado-btn'); if (_gb) _gb.textContent = _guiadoOn() ? 'Activado' : 'Desactivado'; }
     if (id === 's-prog') try{rendProg();}catch(e){console.warn(e);}
     if (id === 's-sett') {
       try {
@@ -543,7 +544,9 @@ function pintarDiario() {
     '<div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:800;color:var(--fg)"><span>🎯 Meta de hoy: '+d.hoy+'/'+d.meta+'</span><span>🔥 '+d.racha+'</span></div>'+
     '<div style="height:9px;background:var(--bg3);border-radius:5px;overflow:hidden;margin:8px 0"><div style="height:100%;width:'+Math.min(100, Math.round(d.hoy/d.meta*100))+'%;background:'+(falta?'var(--acc)':'var(--green)')+'"></div></div>'+
     '<div style="font-size:0.7rem;color:var(--fg2);line-height:1.4">'+frase+'</div>'+
+    PAL.boton()+
     _diezBoton()+
+    PAL.barra()+
     '<div style="display:flex;justify-content:space-between;margin-top:9px">'+d.dias.map(function(x){
       var ok = x.n >= d.meta, algo = x.n > 0;
       return '<div style="text-align:center;font-size:0.6rem;color:var(--fg2)"><div style="width:1.35rem;height:1.35rem;line-height:1.35rem;border-radius:50%;font-weight:700;'+
@@ -823,34 +826,9 @@ function mod(m) {
 // ── SESION ────────────────────────────────────
 var S=null, TIMER=null, EXAM_LOG=[], _qStart=0;
 
-// ── CANDADO DE LA ETAPA A ─────────────────────────────────────────
-// A las preguntas se entra por seis sitios distintos —mod(), los sets,
-// modo velocidad, repaso nocturno, señales visuales y el repaso de
-// falladas— y los seis terminan en begin(). Cerrar aquí es lo único que
-// no deja agujeros. No depende del modo guiado a propósito: ese
-// interruptor reordena el día, no autoriza a estudiar lo que todavía no
-// se sabe leer. Si algo falla al consultarlo, se abre: un error de carga
-// no puede dejar la app entera cerrada.
-function _puertaCerrada() {
-  try { var e = AGENTS.etapaA(); return !!(e && e.activa); }
-  catch (err) { return false; }
-}
-window._puertaCerrada = _puertaCerrada;
-
-function avisoPuerta() {
-  var falta = 0;
-  try { var e = AGENTS.etapaA(); if (e && e.puerta) falta = e.puerta.total - e.puerta.automatizadas; }
-  catch (err) {}
-  toast('🔒 Primero leer' + (falta ? ': faltan ' + falta + ' claves' : ''));
-  try { openMisionDia(); } catch (err) { show('home'); }
-}
-window.avisoPuerta = avisoPuerta;
-
 // ── LAS 10 DE HOY ─────────────────────────────────────────────────
-// Diez preguntas al día, siempre con la traducción a la vista, también
-// con el candado de la Etapa A echado. Las diez se eligen una vez al día
-// y no se reponen: el candado sigue valiendo para todo lo demás.
-var _DIEZ_LLAVE = {};
+// Diez preguntas al día, elegidas una sola vez. De ellas salen también las
+// palabras de hoy (palabras.js).
 function _diezEstado() {
   var hoy = new Date().toDateString(), e = null;
   try { e = JSON.parse(localStorage.getItem('diez') || 'null'); } catch (err) {}
@@ -883,13 +861,11 @@ function diezHoy() {
   var e = _diezEstado();
   var qs = e.ids.filter(function(i){ return e.h.indexOf(i) < 0 && ALL_MAP[i]; }).map(function(i){ return ALL_MAP[i]; });
   if (!qs.length) { toast('✅ Ya hiciste las 10 de hoy. Mañana, otras 10.'); return; }
-  begin({mode:'diez', diez:_DIEZ_LLAVE, title:'Las 10 de hoy', sub:'', qs:qs, explain:true, sinFiltro:true});
+  begin({mode:'diez', diez:true, title:'Las 10 de hoy', sub:'', qs:qs, explain:true, sinFiltro:true});
 }
 window.diezHoy = diezHoy;
 
 function begin(opts) {
-  // única excepción al candado: las 10 de hoy (ver diezHoy)
-  if (_puertaCerrada() && !(opts && opts.diez === _DIEZ_LLAVE)) { avisoPuerta(); return; }
   if (TIMER) { clearInterval(TIMER); TIMER=null; }
   // BARAJAR SIEMPRE LAS OPCIONES. En el fichero del banco la respuesta
   // correcta está la PRIMERA en 800 de las 881 preguntas de respuesta
@@ -916,7 +892,7 @@ function begin(opts) {
   }
   S = Object.assign({}, opts, {
     idx:0, score:0, ok:0, ko:0, t0:Date.now(),
-    sel:[], done:false, showES:true, confidence:null, pista:false,
+    sel:[], done:false, showES:false, confidence:null, pista:false, sinES:0, sinESok:0,
     maxS: opts.qs.reduce(function(s,q){return s+(q.p||1);},0),
     dryRun: opts.dryRun||false,  // Examen Seco: sin feedback inmediato
     failedIds: []  // para corrective feedback
@@ -1122,13 +1098,14 @@ function renderQ() {
 
   // Question row: BG text + audio button
   var qrow=document.createElement('div'); qrow.style.cssText='display:flex;align-items:flex-start;gap:6px;margin-bottom:6px';
-  var qt=document.createElement('div'); qt.className='qtxt'; qt.style.flex='1'; qt.textContent=q.bg||'';
+  var qt=document.createElement('div'); qt.className='qtxt'; qt.style.flex='1'; qt.innerHTML=PAL.tocable(q.bg||'');
   var abt=document.createElement('button'); abt.className='audio-btn'; abt.innerHTML='&#x1F50A;';
   (function(txt){ abt.onclick=function(e){e.stopPropagation();speak(txt);}; })(q.bg||'');
   qrow.appendChild(qt); qrow.appendChild(abt); body.appendChild(qrow);
 
-  // ES translation (always visible)
+  // Español: tapado hasta que lo pidas o respondas
   if (q.es) {
+    var ebt=document.createElement('button'); ebt.id='btn-es'; ebt.className='btn-es'; ebt.onclick=togLang; body.appendChild(ebt);
     var esb=document.createElement('div'); esb.id='qesbox'; esb.className='qes-box';
     esb.innerHTML='<div class="qes-lbl">Traducción ES</div><div class="qes-txt">'+
       esc(_sinPista(q.es))+'</div>';
@@ -1175,13 +1152,13 @@ function renderQ() {
   // Explanation (hidden until confirmed)
   var ex=document.createElement('div'); ex.id='expbox'; ex.className='exp-box'; body.appendChild(ex);
 
-  // DESTETE: el idioma lo decide la pregunta, no un interruptor global.
-  // Nivel 0 -> BG+ES.  Nivel 1 y 2 -> BG, con la traducción a un toque.
+  // BÚLGARO PRIMERO: la traducción está siempre a un toque, antes de
+  // responder. El nivel solo decide si pedirla cuenta como pista.
   var _niv = 0;
-  try { _niv = S.diez ? 0 : BRAIN.nivelIdioma(q.id); } catch(e) {}
+  try { _niv = BRAIN.nivelIdioma(q.id); } catch(e) {}
   S.nivel = _niv;
   S.pista = false;
-  S.showES = (_niv === 0);
+  S.showES = false;
   _pintarIdioma();
   document.getElementById('btn-ok').disabled = true;
   document.getElementById('btn-ok').style.display = '';
@@ -1311,7 +1288,7 @@ window.calificarLex = calificarLex;
 
 function _finLex() {
   BRAIN.marcarBloque('lex');
-  var e = AGENTS.etapaA();
+  var e = AGENTS.estadoLexico();
   var c = document.getElementById('lex-body');
   c.innerHTML = '<div style="padding:22px 12px;text-align:center">'+
     '<div style="font-size:1.05rem;font-weight:800;color:var(--fg);margin-bottom:10px">Sesión terminada</div>'+
@@ -1319,17 +1296,10 @@ function _finLex() {
       _LEX.rapidas+' de '+_LEX.cola.length+' reconocidas en menos de '+_umbralSegs()+' segundos</div>'+
     '<div style="background:var(--bg2);border-radius:10px;padding:12px 14px;text-align:left;'+
       'font-size:0.68rem;color:var(--fg3);line-height:1.6;margin-bottom:16px">'+
-      (e.puerta
-        ? 'Claves de la puerta: <b>'+e.puerta.automatizadas+' de '+e.puerta.total+'</b><br>' : '')+
       'Palabras decisivas: <b>'+e.decisivas.automatizadas+' de '+e.decisivas.total+'</b><br>'+
       'Léxico entero: <b>'+e.todo.automatizadas+' de '+e.todo.total+'</b><br>'+
-      (e.abierta
-        ? (e.superada
-            ? 'Léxico terminado. Ya lees el examen entero sin muleta.'
-            : 'Las preguntas están abiertas. El léxico sigue cada día hasta terminarlo.')
-        : 'Faltan '+(e.puerta.total - e.puerta.automatizadas)+' claves para abrir las preguntas. '+
-          'Cada una necesita 3 aciertos rápidos en días distintos: es el espaciado, no la prisa, '+
-          'lo que las fija.')+
+      (e.superada ? 'Léxico terminado.'
+        : 'Cada una necesita 3 aciertos rápidos en días distintos: es el espaciado, no la prisa, lo que las fija.')+
     '</div>'+
     _pausaHTML()+
     '<button class="rbtn p" style="width:100%" onclick="show(\'home\')">Volver</button></div>';
@@ -1363,12 +1333,10 @@ window.openLex = openLex;
 // veredicto no cambia nunca: o son siempre correctas o siempre falsas.
 // Tocan 361 preguntas y 726 puntos. Aprendida la frase, queda resuelta
 // donde salga, y el examen puede recolocarla en otra pregunta sin que
-// eso te afecte. Va cerrado durante la Etapa A: son frases en búlgaro y
-// juzgarlas sin saber leerlas es adivinar.
+// eso te afecte.
 var _AF = null;
 
 function openAfirm() {
-  if (_puertaCerrada()) { avisoPuerta(); return; }
   var lista;
   try { lista = AGENTS.afirmaciones(ALL); } catch (e) { lista = []; }
   if (!lista.length) { toast('No hay afirmaciones disponibles'); return; }
@@ -1478,7 +1446,6 @@ function _familiasImagen() {
 }
 
 function openGaleria() {
-  if (_puertaCerrada()) { avisoPuerta(); return; }
   if (typeof ALL === 'undefined' || !ALL.length) { toast('Banco no cargado'); return; }
   show('s-galeria');
   verGaleria();
@@ -1549,7 +1516,6 @@ function _fotoVideo(q) {
 }
 
 function openFlashVideos() {
-  if (_puertaCerrada()) { avisoPuerta(); return; }
   var pool = (typeof VIDS !== 'undefined' ? VIDS : []).slice();
   if (!pool.length) { toast('No hay vídeos cargados'); return; }
   pool.sort(function(a,b){ return (b.f||0)*(b.p||1) - (a.f||0)*(a.p||1); });
@@ -1661,7 +1627,6 @@ function _familiasVerdad() {
 }
 
 function openVerdades() {
-  if (_puertaCerrada()) { avisoPuerta(); return; }
   if (typeof ALL === 'undefined' || !ALL.length) { toast('Banco no cargado'); return; }
   show('s-verdades');
   verVerdades('fam');
@@ -1773,7 +1738,6 @@ window.pasarVerdad = pasarVerdad;
 var _CUA = null;
 
 function openCuantas() {
-  if (_puertaCerrada()) { avisoPuerta(); return; }
   if (typeof ALL === 'undefined' || !ALL.length) { toast('Banco no cargado'); return; }
   // mezcla deliberada: la mitad de una sola y la mitad de varias, para
   // que no se pueda acertar respondiendo siempre lo mismo
@@ -1876,10 +1840,7 @@ window._finCua = _finCua;
 // deduzca, o se saben o se fallan. Están repartidos por 38 preguntas y
 // se repiten entre ellas, así que 16 tarjetas los cubren. Reutiliza el
 // motor de repetición espaciada del léxico con claves 'cif:', que no
-// entran en el recuento de la Etapa A ni tocan la puerta.
-// Va abierto durante la Etapa A a propósito: es teoría, no práctica de
-// preguntas, y es lo que se puede hacer los días en que el léxico ya
-// está al día.
+// entran en el recuento del léxico.
 var _CIF = null;
 var CIF_MS = 6000;   // recordar un dato admite más tiempo que reconocer una palabra
 
@@ -2016,82 +1977,54 @@ window.setPresupuesto = setPresupuesto;
 // que no estan en el plan del dia quedan bloqueados: no es un castigo,
 // es que elegir bien que estudiar es justo lo dificil, y esa decision es
 // precisamente el trabajo del entrenador.
-function _guiadoOn() { return localStorage.getItem('guiado_off') !== '1'; }
+// Desde la 9.0 viene apagado: el plan aconseja, no cierra nada.
+function _guiadoOn() { return localStorage.getItem('guiado_on') === '1'; }
 
 // CARRIL ÚNICO. Abierto solo el modo del paso que toca AHORA, no los
 // cuatro bloques del día. El plan es una secuencia: mientras el paso 2
 // esté por delante, abrirlo es saltarse el orden que lo hace funcionar.
 // Con el día cerrado se devuelve null y se abre todo: ya ha hecho lo
-// que tocaba, y de ahí en adelante manda él. Con la Etapa A activa no,
-// porque cerrar el día leyendo no desbloquea preguntas.
+// que tocaba, y de ahí en adelante manda él.
 function _modosPermitidos() {
   var permitidos = {};
   try {
     var p = AGENTS.pasoActual(ALL, VIDS, _presupuestoHoy());
-    if (!p.bloque) return p.plan && p.plan.etapaA ? permitidos : null;
+    if (!p.bloque) return null;
     var m = ((p.bloque.fn || '').match(/mod\('([^']+)'\)/) || [])[1];
     if (m) permitidos[m] = p.bloque.t;
   } catch(e) { return null; }
   return permitidos;
 }
 
-// Botones que abren preguntas sin pasar por mod(). Con el candado
-// echado hay que marcarlos igual: un botón que se pulsa y no hace nada
-// parece una avería, no un candado.
-var _ABRE_PREGUNTAS = ['modoVelocidad(', 'modoNocturno(', 'modoSe\u00f1alesVisual(',
-                       'startSet(', 'startCorrectiveFeedback(', 'openSearch('];
-
 function aplicarModoGuiado() {
   var permitidos = _guiadoOn() ? _modosPermitidos() : null;
-  var cerrada = _puertaCerrada();
   document.querySelectorAll('[onclick]').forEach(function(btn){
     var oc = btn.getAttribute('onclick') || '';
     var m = oc.match(/^mod\('([^']+)'\)/);
-    var otro = _ABRE_PREGUNTAS.some(function(pre){ return oc.indexOf(pre) === 0; });
-    if (!m && !otro) return;
-    var modo = m ? m[1] : null;
+    if (!m) return;
+    var modo = m[1];
     // siempre se parte de limpio: si no, un botón desbloqueado ayer se
     // queda gris para siempre
     btn.classList.remove('bloq');
     var cd = btn.querySelector('.cd');
     if (cd && btn.dataset.cdOrig) { cd.textContent = btn.dataset.cdOrig; }
-    var bloq;
-    if (cerrada)          bloq = (modo !== 'lex');
-    else if (otro)        bloq = false;      // fuera de la Etapa A, como antes
-    else if (!permitidos) bloq = false;
-    else                  bloq = !permitidos[modo];
-    if (!bloq) return;
+    if (!permitidos || permitidos[modo]) return;
     btn.classList.add('bloq');
     if (cd) {
       if (!btn.dataset.cdOrig) btn.dataset.cdOrig = cd.textContent;
-      cd.textContent = cerrada ? '🔒 Primero, aprender a leer' : '🔒 Hoy no toca';
+      cd.textContent = '🔒 Hoy no toca';
     }
   });
   var av = document.getElementById('guiado-aviso');
   if (av) {
-    // guardar el texto original ANTES de pisarlo: si el primer render ya
-    // es con el candado echado y no se guarda aquí, al abrir la puerta el
-    // aviso se queda contando un candado que ya no existe
-    if (!av.dataset.orig) av.dataset.orig = av.innerHTML;
-    av.style.display = ((permitidos || cerrada) ? '' : 'none');
-    if (cerrada) {
-      var falta = 0;
-      try { var eG = AGENTS.etapaA(); if (eG && eG.puerta) falta = eG.puerta.total - eG.puerta.automatizadas; }
-      catch (e) {}
-      av.innerHTML = '\uD83D\uDD12 <b>Etapa A: primero, aprender a leer.</b> Las preguntas est\u00e1n ' +
-        'cerradas (salvo las 10 de hoy) hasta que reconozcas las claves que abren la puerta' +
-        (falta ? ' (faltan ' + falta + ')' : '') + '. Mientras tanto: l\u00e9xico y leyes. ' +
-        'Este candado no lo levanta el interruptor de Ajustes.';
-    } else {
-      av.innerHTML = av.dataset.orig;
-    }
+    av.style.display = permitidos ? '' : 'none';
   }
 }
 window.aplicarModoGuiado = aplicarModoGuiado;
 
 function toggleGuiado() {
-  var off = localStorage.getItem('guiado_off') === '1';
-  localStorage.setItem('guiado_off', off ? '0' : '1');
+  var off = !_guiadoOn();
+  localStorage.setItem('guiado_on', off ? '1' : '0');
   var b = document.getElementById('guiado-btn');
   if (b) b.textContent = off ? 'Activado' : 'Desactivado';
   try { aplicarModoGuiado(); } catch(e) {}
@@ -2101,10 +2034,6 @@ window.toggleGuiado = toggleGuiado;
 // intercepta mod() cuando el modo esta bloqueado
 var _modOrig = null;
 function _modGuard(m) {
-  // Con la puerta cerrada solo pasa el léxico. Las excepciones de abajo
-  // (secciones, familias, pares, destete) abren preguntas: valen dentro
-  // del modo guiado, no contra el candado.
-  if (m !== 'lex' && _puertaCerrada()) { avisoPuerta(); return; }
   var permitidos = _guiadoOn() ? _modosPermitidos() : null;
   if (permitidos && !permitidos[m] && String(m).indexOf('sec_') !== 0 && String(m).indexOf('fam_') !== 0 && m !== 'pares' && m !== 'destete' && m !== 'lex') {
     var sig = AGENTS.planDia(ALL, VIDS).bloques.filter(function(b){return !b.hecho;})[0];
@@ -2312,7 +2241,10 @@ function confA() {
       S._reponer = (S._reponer||[]).concat(q);
     }
   }
-  var _modo = (S.nivel === 0) ? 'es' : (S.pista ? 'pista' : 'bg');
+  // las primeras veces, mirar el español es parte de aprender ('es');
+  // más adelante cuenta como pista. Sin mirar es siempre 'bg'.
+  var _modo = !S.pista ? 'bg' : (S.nivel === 0 ? 'es' : 'pista');
+  if (!S.pista) { S.sinES = (S.sinES||0) + 1; if (isOK) S.sinESok = (S.sinESok||0) + 1; }
   BRAIN.recordAnswer(q.id,isOK,S.confidence,timeSpent,_modo);
   if (S.diez) _diezHecha(q.id);
 
@@ -2381,6 +2313,7 @@ function confA() {
     }
   }
 
+  if (!S.dryRun) { S.showES = true; _pintarIdioma(); }
   EXAM_LOG.push({q:q,sel:S.sel.slice(),cis:cis,ok:isOK,time:timeSpent});
   document.getElementById('qsc2').textContent=S.dryRun?'?':S.score+' pts';
 
@@ -2478,6 +2411,8 @@ function endS() {
   document.getElementById('ri').textContent=isExamMode?(pass?'🎉':'😓'):(S.ok>S.ko?'💪':'📚');
   document.getElementById('rsc').textContent=S.dryRun?'Revelado →':S.score;
   document.getElementById('ro').textContent='de '+S.maxS+' puntos';
+  var rbg=document.getElementById('res-bg');
+  if (rbg) rbg.textContent='🇧🇬 Sin mirar el español: '+(S.sinES||0)+' respondidas, '+(S.sinESok||0)+' bien';
   document.getElementById('rok').textContent=S.ok;
   document.getElementById('rko').textContent=S.ko;
   document.getElementById('rp3').textContent=S.qs.filter(function(q){return q.p===3;}).length;
@@ -2560,25 +2495,17 @@ function _pintarIdioma() {
   });
   var b = document.getElementById('btn-lang');
   if (!b) return;
-  if (S.nivel === 0) {
-    b.textContent = 'BG+ES';
-    b.style.opacity = '.6';
-  } else if (S.showES) {
-    b.textContent = 'ES visible';
-    b.style.opacity = '1';
-  } else {
-    b.textContent = S.nivel === 2 ? '👁 Ver ES' : '👁 Traducción';
-    b.style.opacity = '1';
-  }
+  b.textContent = S.showES ? 'Solo BG' : '👁 Español';
+  var be = document.getElementById('btn-es');
+  if (be) { be.textContent = S.showES ? 'Tapar el español' : '👁 Ver en español'; be.style.display = S.done ? 'none' : ''; }
 }
 
 // Destapar la traducción en nivel 1 o 2 cuenta como PISTA: rompe la racha
-// en búlgaro. No se penaliza el acierto, se penaliza la dependencia.
+// en búlgaro. En el nivel 0 no: hay que entender lo que te preguntan.
 function togLang(){
-  if (S.nivel === 0) { toast('Esta pregunta aún es de aprendizaje: el español va incluido'); return; }
   if (!S.showES && !S.done) {
     S.pista = true;
-    toast('Traducción destapada · cuenta como pista');
+    if (S.nivel > 0) toast('Esta ya la acertaste dos veces: cuenta como pista');
   }
   S.showES = !S.showES;
   _pintarIdioma();

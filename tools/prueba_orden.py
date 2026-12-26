@@ -13,8 +13,8 @@ with sync_playwright() as p:
     ev("()=>{const s=BRAIN.get();Object.keys(s.seen).forEach(k=>delete s.seen[k])}")
     print('última hora',ev('''()=>{const s=BRAIN.get();s.seen[5300]={c:0,w:3,due:'x',streak:0,timeSpent:[]};s.err[5300]=3;const l=AGENTS.buildUltimaHora(ALL,VIDS,60),t={};l.forEach(q=>{const k=q.p+'p'+(q.v?' vídeo':'');t[k]=(t[k]||0)+1});return [l.length,JSON.stringify(t),'la fallada entra',l.some(q=>q.id===5300)].join(' ')}'''))
     print('fase1',ev('''()=>{const l=AGENTS.buildFase1(ALL);return l.length+' '+[...new Set(l.map(q=>TIPO_DE[q.id].id))]+' F1 total '+AGENTS.IDS_FASE1.length}'''),'| flash',ev("AGENTS.buildFlash(ALL).map(q=>q.p).join()"),'| vídeos',ev("AGENTS.buildVideoCrit(VIDS).length"))
-    # abrir de verdad todos los modos, sin el candado de lectura
-    ev("()=>{const a=AGENTS.etapaA().claves;for(const k of a)for(let i=0;i<3;i++)BRAIN.recordLex(k,true,900,'bg2es')}"); ev("()=>{if(_guiadoOn())toggleGuiado()}"); print('candado',ev("[_puertaCerrada(),_guiadoOn()]"))
+    # abrir de verdad todos los modos
+    ev("()=>{if(_guiadoOn())toggleGuiado()}"); print('guiado',ev("_guiadoOn()"))
     ms=('ultimahora','videocrit','fase1','fase2','fase3','fase4','flash','signals','sec_3','sec_4','quick','adaptive','srs','realexam','examdry','exam')
     for m in ms+('nocturno','velocidad','visual'):
         ev("show('home')"); ev("m=>({nocturno:modoNocturno,velocidad:modoVelocidad,visual:window['modoSeñalesVisual']}[m]||(()=>mod(m)))()",m); pg.wait_for_timeout(120)

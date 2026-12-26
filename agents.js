@@ -160,7 +160,6 @@ var AGENTS = (function() {
     var saludo = h < 6 ? 'Madrugador' : h < 12 ? 'Buenos días'
                : h < 19 ? 'Buenas tardes' : 'Buenas noches';
 
-    var eA = etapaA();
     var p = pasoActual(typeof ALL !== 'undefined' ? ALL : [],
                        typeof VIDS !== 'undefined' ? VIDS : [],
                        _presupuestoDeHoy());
@@ -170,9 +169,7 @@ var AGENTS = (function() {
     if (!p.bloque) {
       onResult({
         msg: saludo + '! <b>Día cerrado.</b> Has hecho los ' + p.total + ' bloques de hoy. ' +
-          (eA.activa
-            ? 'Mañana sigue la lectura: el espaciado necesita que pase la noche para fijar lo de hoy.'
-            : 'Lo que estudies ahora de más rinde menos que lo que hagas mañana temprano.'),
+          'Lo que estudies ahora de más rinde menos que lo que hagas mañana temprano.',
         acts: [], urgency: 'normal', prediction: prediction, fase: fase,
         paso: p.paso, total: p.total, cerrado: true
       });
@@ -193,7 +190,7 @@ var AGENTS = (function() {
     onResult({
       msg: msg,
       acts: [{ t: (b.emoji || '▶') + ' Empezar: ' + b.t, fn: b.fn }],
-      urgency: eA.activa ? 'high' : (m.regression ? 'high' : 'normal'),
+      urgency: m.regression ? 'high' : 'normal',
       prediction: prediction, fase: fase,
       paso: p.paso, total: p.total, cerrado: false
     });
@@ -577,7 +574,7 @@ var AGENTS = (function() {
   }
 
   // ═══════════════════════════════════════════════════════════════
-  // ETAPA A · aprender a LEER antes de practicar
+  // LÉXICO DE LECTURA (data-lex.js), contrarreloj
   // ═══════════════════════════════════════════════════════════════
   // Todo el léxico en una sola lista, con su frecuencia real en el banco.
   // El ORDEN es parte del método, no un detalle: primero las decisivas
@@ -614,42 +611,13 @@ var AGENTS = (function() {
 
   function _clavesLex() { return _lexTodo().map(function(x){ return x.bg; }); }
 
-  // LA PUERTA. Lo que hay que saber leer ANTES de tocar una pregunta. No
-  // es un porcentaje redondo: son las 18 claves decisivas (invierten el
-  // sentido de la frase) más todo lo que aparece 150 veces o más en el
-  // banco. Son 45 claves y cubren el 71% del texto del examen. El resto
-  // del léxico se sigue entrenando después, ya con las preguntas abiertas.
-  var LEX_PUERTA_FREQ = 150;
-  function _clavesPuerta() {
-    return _lexTodo()
-      .filter(function(x){ return x.dec || (x.freq||0) >= LEX_PUERTA_FREQ; })
-      .map(function(x){ return x.bg; });
-  }
   function _clavesDecisivas() {
     return _lexTodo().filter(function(x){ return x.dec; }).map(function(x){ return x.bg; });
   }
 
-  // Se sale de la Etapa A por RENDIMIENTO, no por tiempo: hay que reconocer
-  // las 45 claves de la puerta por debajo del umbral de automaticidad.
-  // Si data-lex.js no ha cargado, esto devuelve activa:false a propósito:
-  // un fallo de carga no puede dejar la app entera cerrada.
-  function etapaA() {
-    var claves = _clavesLex();
-    if (!claves.length) return { activa: false, abierta: true, superada: true };
-    var puerta = _clavesPuerta();
-    var eP = BRAIN.estadoLex(puerta),
-        eD = BRAIN.estadoLex(_clavesDecisivas()),
-        eT = BRAIN.estadoLex(claves);
-    var abierta = eP.automatizadas >= eP.total;
-    return {
-      activa: !abierta,                    // candado echado
-      abierta: abierta,                    // preguntas desbloqueadas
-      superada: eT.automatizadas >= eT.total,   // léxico terminado del todo
-      puerta: eP, decisivas: eD, todo: eT, claves: claves,
-      pendientes: BRAIN.colaLex(claves, 999).length,
-      pendientesPuerta: BRAIN.colaLex(puerta, 999).length,
-      umbralMs: eT.umbralMs
-    };
+  function estadoLexico() {
+    var eT = BRAIN.estadoLex(_clavesLex());
+    return { decisivas: BRAIN.estadoLex(_clavesDecisivas()), todo: eT, superada: eT.automatizadas >= eT.total };
   }
 
   // OJO: no vale (x.prio||5). En JS el 0 es falso, así que un bloque con
@@ -671,38 +639,25 @@ var AGENTS = (function() {
 
     var b = [];
 
-    // ETAPA A: mientras no sepas leer el búlgaro del examen, es lo único
-    // que tiene sentido hacer. Practicar preguntas antes es memorizar la
-    // forma del texto en vez de entenderlo.
-    var eA = etapaA();
-    var segs = Math.round((eA.umbralMs || 3000) / 1000);
-    // Con el candado echado va el primero y bloquea el resto. Abierta la
-    // puerta el bloque NO desaparece: quedan claves por automatizar y
-    // dejarlas a medias es perder la mitad de la lectura ganada.
-    if (eA.activa || (eA.todo && eA.todo.automatizadas < eA.todo.total)) {
-      var pendLex = Math.min(24, Math.max(8, eA.pendientes));
-      b.push({ prio: eA.activa ? 0 : 4, orden: eA.activa ? 0 : 1,
-        id:'lex', emoji:'🔤', escalable:1, n:pendLex,
-        t: eA.activa ? 'Aprender a leer el examen' : 'Seguir con la lectura',
-        detalle: eA.activa
-          ? eA.puerta.automatizadas + '/' + eA.puerta.total + ' claves para abrir las preguntas · ' +
-            eA.todo.automatizadas + '/' + eA.todo.total + ' del léxico entero'
-          : eA.todo.automatizadas + '/' + eA.todo.total + ' claves automatizadas',
-        porque: eA.activa
-          ? 'El examen es entero en búlgaro y hay que leerlo a una palabra por segundo. A esa velocidad no se lee, se reconoce. Hasta que no reconozcas las ' + eA.puerta.total + ' claves de la puerta — las que invierten la respuesta y las que salen en casi todas las preguntas — las preguntas están cerradas: acertarías por la forma del texto, no por entenderlo. Se sale reconociéndolas en menos de ' + segs + ' segundos, no por tiempo.'
-          : 'Ya lees lo esencial, pero el léxico no está terminado. Cada clave que automatizas es una palabra menos que te frena dentro del examen.',
-        min: Math.max(6, Math.round(pendLex * 0.5)), fn:"mod('lex')" });
+    // PALABRAS DE HOY: el búlgaro del examen, un poco cada día y antes de
+    // las preguntas en las que salen. Aconseja, no bloquea (palabras.js).
+    if (typeof PAL !== 'undefined' && typeof PALABRAS !== 'undefined') {
+      var pal = PAL.pendientes(), lee = PAL.lectura(), nPal = pal.nuevas.length + pal.repaso.length;
+      if (nPal || hechos.palabras) b.push({ prio:0, orden:0, id:'palabras', emoji:'🔤', n:nPal,
+        t:'Palabras de hoy', detalle:pal.nuevas.length + ' nuevas y ' + pal.repaso.length + ' de repaso',
+        porque:'Salen en las preguntas de hoy. Ya sabes leer el ' + lee.pct + ' % del texto del examen; la meta es el 95 %.',
+        min:Math.max(2, Math.round(nPal * 0.4)), fn:'PAL.abrir()' });
     }
 
-    // CIFRAS DURAS. Teoría, no práctica de preguntas: entra también con
-    // la puerta cerrada, y es lo que queda por hacer los días en que el
+    // CIFRAS DURAS. Teoría, no práctica de preguntas: es lo que queda
+    // por hacer los días en que el
     // léxico ya está al día y el espaciado manda esperar.
     if (typeof CIFRAS !== 'undefined' && CIFRAS.length) {
       var clavesCif = CIFRAS.map(function(c){ return c.k; });
       var colaCif = BRAIN.colaLex(clavesCif, 12);
       var eCif = BRAIN.estadoLex(clavesCif);
       if (colaCif.length) {
-        b.push({ prio: eA.activa ? 1 : 5, orden: eA.activa ? 2 : 6,
+        b.push({ prio:5, orden:6,
           id:'cifras', emoji:'🔢', escalable:1, n:colaCif.length,
           t:'Cifras duras',
           detalle: eCif.automatizadas + '/' + eCif.total + ' fijadas · ' + colaCif.length + ' para hoy',
@@ -808,14 +763,6 @@ var AGENTS = (function() {
         min:25, fn:"mod('prueba')" });
     }
 
-    // CANDADO DE LA ETAPA A. Se construye el plan entero y después se
-    // recorta: cualquier bloque que abra preguntas se cae. Recortar aquí
-    // y no en cada push es lo que garantiza que no queda ninguno suelto,
-    // porque el modo guiado deriva sus permisos de esta misma lista.
-    if (eA.activa) b = b.filter(function(x){
-      return x.id === 'lex' || x.id === 'ley' || x.id === 'cifras';
-    });
-
     b.forEach(function(x){ x.hecho = !!hechos[x.id]; });
     var hechosN = b.filter(function(x){ return x.hecho; }).length;
 
@@ -866,9 +813,7 @@ var AGENTS = (function() {
       fase: fase,
       dias: dias,
       semana: BRAIN.semanaDeEstudio(),
-      tocaPrueba: toca,
-      etapaA: eA.activa,
-      puerta: eA.puerta || null
+      tocaPrueba: toca
     };
   }
 
@@ -1219,7 +1164,7 @@ var AGENTS = (function() {
   }
 
   return {
-    planDia, pasoActual, afirmaciones, buildPrueba, leyDeHoy, proyeccion, etapaA, clavesLex: _clavesLex,
+    planDia, pasoActual, afirmaciones, buildPrueba, leyDeHoy, proyeccion, estadoLexico, clavesLex: _clavesLex,
     getFamilias, familiasDebiles, familiaPorId, fraseFamilia,
     cadena, buildFoco, fraseFoco,
     runCoach, getSRSQueue, buildFase1,

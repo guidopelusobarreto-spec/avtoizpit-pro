@@ -18,15 +18,13 @@ with sync_playwright() as p:
         if not ok: pg.screenshot(path='/tmp/c1.png')
         pg.click('#btn-nx'); pg.wait_for_timeout(300)
     ev("selA(0);setConf('sure');setConf('sure')"); print('desmarca',ev("S.confidence"))
-    # --- cadena con puerta cerrada
+    # --- cadena
     ev("()=>{const I=k=>TIPOS.find(t=>t.id===k).ids;I('tren').slice(0,4).forEach(i=>BRAIN.recordAnswer(i,false,'sure',9,'es'));I('parar').slice(0,3).forEach(i=>BRAIN.recordAnswer(i,true,'doubt',9,'es'));I('peligro').slice(0,1).forEach(i=>BRAIN.recordAnswer(i,false,null,9,'es'))}")
     print('focos',ev("AGENTS.cadena().focos.map(x=>[x.fam.id,x.causa,x.riesgo,x.ids.length])"),'suma',ev("AGENTS.cadena().sesion.length"))
     print('ley',ev("AGENTS.leyDeHoy().fam.id")); ev("show('home')"); pg.wait_for_timeout(500); print('coach',ev("document.getElementById('coach-msg').textContent")); pg.screenshot(path='/tmp/c2.png')
-    ev("S={mode:'n',qs:[]};mod('foco')"); print('candado',ev("S.mode"))
-    # --- puerta abierta: sesión entera
-    ev("()=>{const a=AGENTS.etapaA().claves;for(const k of a)for(let i=0;i<3;i++)BRAIN.recordLex(k,true,900,'bg2es')}"); print('puerta',ev("_puertaCerrada()"))
+    # --- sesión entera
     print('plan',ev("AGENTS.planDia(ALL,VIDS).bloques.map(b=>[b.id,b.t,b.detalle])"))
-    ev("localStorage.setItem('guiado_off','1');mod('foco')"); pg.wait_for_timeout(400)
+    ev("mod('foco')"); pg.wait_for_timeout(400)
     n=ev("[S.mode,S.qs.length,S.qs.map(q=>TIPO_DE[q.id].id)]"); print(n); seg=0
     while ev("S.idx<S.qs.length") and seg<60:
         ev("()=>{S.qs[S.idx].a.forEach((a,k)=>{if(a.ok)selA(k)});setConf('sure');confA()}"); 

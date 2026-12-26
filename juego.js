@@ -308,10 +308,10 @@ var JUEGO_UI = (function () {
     return m.concat(b).filter(function (x, i, l) { return x && l.indexOf(x) === i; }).slice(0, 5);
   }
   // Única vía al banco desde aquí. Igual que «Las 10 de hoy», se salta el
-  // candado de lectura: son cinco preguntas, con la traducción a la vista.
+  // son cinco preguntas, con la traducción a un toque.
   function examen() {
     var qs = _ids().map(function (i) { return ALL_MAP[i]; }).filter(Boolean);
-    parar(); begin({mode:'juego', diez:_DIEZ_LLAVE, title:'Del juego al examen', sub:'', qs:qs, explain:true, sinFiltro:true});
+    parar(); begin({mode:'juego', diez:true, title:'Del juego al examen', sub:'', qs:qs, explain:true, sinFiltro:true});
   }
 
   // ── Pantalla ──
