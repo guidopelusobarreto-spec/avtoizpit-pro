@@ -5,7 +5,7 @@ if(typeof MREST==='undefined')var MREST=[];
 
 // Versión visible en Inicio y en Ajustes. Cambiarla en cada publicación,
 // a la vez que BUILD_ID de sw.js.
-var APP_VERSION = '9.2';
+var APP_VERSION = '9.3';
 var APP_FECHA   = '26.12.2026';   // última actualización de la app
 var BANCO_FECHA = '01.12.2026';   // edición del banco oficial
 
@@ -674,8 +674,8 @@ function _modoExamenReal() {
 // búlgaro de ninguna de las 542 preguntas multirespuesta del banco. En
 // los simulacros se quita del texto, no solo de la insignia, o la pista
 // se cuela por la traducción.
-function _sinPista(t) {
-  if (!_modoExamenReal()) return t;
+function _sinPista(t, siempre) {
+  if (!siempre && !_modoExamenReal()) return t;
   return String(t || '')
     .replace(/\s*[\(（]\s*\d+\s*correctas?\s*[\)）]/gi, '')
     .replace(/\s*⚠️?\s*\d+\s*correctas?/gi, '')
@@ -683,6 +683,27 @@ function _sinPista(t) {
     .trim();
 }
 window._sinPista = _sinPista;
+
+// ── ¿CUÁNTAS HAY QUE MARCAR? ──────────────────────────────────────
+// La ayuda es NUESTRA: el examen solo enseña los puntos. Se da mientras
+// aprendes la pregunta y se retira cuando la aciertas dos días seguidos; si
+// después la fallas, vuelve. En los modos que imitan el examen, nunca.
+// Sin ayuda se pueden marcar varias SIEMPRE: si no, no poder marcar dos ya
+// diría que es una.
+function _diceCuantas(id, enJuego) {          // S se queda con el último modo: el juego no lo mira
+  if (!enJuego && _modoExamenReal()) return false;
+  var r = BRAIN.get().seen[id];
+  return !r || (r.streak || 0) < 2;
+}
+function _textoCuantas(n, sel, dice) {
+  return dice ? 'Marca ' + n + (n > 1 && sel ? ' · llevas ' + sel : '') : '¿Cuántas son? Puede haber más de una.';
+}
+// al corregir: si marcaste de más o de menos, dilo
+function _falloCuantas(n, sel) {
+  return n === sel ? '' : '<div class="exp-b" style="color:#eab308;font-weight:700;margin-bottom:6px">☑️ ' +
+    (n > 1 ? 'Eran ' + n + ' correctas' : 'Era 1 correcta') + ' y marcaste ' + sel + '.</div>';
+}
+window._diceCuantas = _diceCuantas; window._textoCuantas = _textoCuantas; window._falloCuantas = _falloCuantas;
 
 function renderQ() {
   var q = S.qs[S.idx]; if (!q) { endS(); return; }
@@ -705,16 +726,9 @@ function renderQ() {
 
   var bdb = document.getElementById('bdg'); bdb.innerHTML='';
   bdg(bdb,'bp',(q.p||1)+'pt');
-  if (S.nivel && S.nivel.ops) bdg(bdb,'bm','Nivel '+S.nivel.n+' · '+S.nivel.t);
-
-
-  if ((q.sim||0)>0.5) bdg(bdb,'bt','Trampa');
+  if ((q.sim||0)>0.5 && !_modoExamenReal()) bdg(bdb,'bt','Trampa');
   var nc=(q.a||[]).filter(function(a){return a.ok;}).length;
-  // Cuántas respuestas son correctas es una muleta NUESTRA: el examen
-  // solo muestra los puntos de cada pregunta. Se mantiene mientras se
-  // entrena y desaparece en los modos que imitan el examen real, porque
-  // saber que son dos ya descarta la mitad de las combinaciones.
-  if (nc>1 && !_modoExamenReal()) bdg(bdb,'bm',nc+' correctas');
+  S.dice = _diceCuantas(q.id); S.nc = nc;
   if (q.v||q.rta_v) bdg(bdb,'bv','Vídeo');
 
   var body = document.getElementById('qbody'); body.innerHTML='';
@@ -752,8 +766,14 @@ function renderQ() {
     var ebt=document.createElement('button'); ebt.id='btn-es'; ebt.className='btn-es'; ebt.onclick=togLang; body.appendChild(ebt);
     var esb=document.createElement('div'); esb.id='qesbox'; esb.className='qes-box';
     esb.innerHTML='<div class="qes-lbl">Traducción ES</div><div class="qes-txt">'+
-      esc(_sinPista(q.es))+'</div>';
+      esc(_sinPista(q.es, true))+'</div>';
     body.appendChild(esb);
+  }
+
+  // Cuántas hay que marcar, justo encima de las respuestas
+  if (!_modoExamenReal()) {
+    var cu=document.createElement('div'); cu.id='cuantas'; cu.className='cuantas'+(S.dice?'':' no');
+    cu.textContent=_textoCuantas(nc,0,S.dice); body.appendChild(cu);
   }
 
   // Answers — LOCAL container (critical fix)
@@ -766,7 +786,7 @@ function renderQ() {
     var txd=document.createElement('div'); txd.className='at';
     // BG answer + audio
     var ar2=document.createElement('div'); ar2.style.cssText='display:flex;align-items:center;gap:4px';
-    var atxt=document.createElement('div'); atxt.className='atxt'; atxt.textContent=a.t||'';
+    var atxt=document.createElement('div'); atxt.className='atxt'; atxt.style.flex='1'; atxt.textContent=a.t||'';
     var aab=document.createElement('button'); aab.className='audio-btn'; aab.innerHTML='&#x1F50A;';
     (function(txt){ aab.onclick=function(e){e.stopPropagation();speak(txt);}; })(a.t||'');
     ar2.appendChild(atxt); ar2.appendChild(aab); txd.appendChild(ar2);
@@ -1527,13 +1547,11 @@ function setConf(c) {
 
 function selA(i) {
   if (S.done) return;
-  var q=S.qs[S.idx];
-  var nc=(q.a||[]).filter(function(a){return a.ok;}).length;
   // CRITICAL FIX: use local container
   var box=document.getElementById('ans-box');
   if (!box) return;
   var btns=box.querySelectorAll('.ans');
-  if (nc<=1) {
+  if (S.dice && S.nc<=1) {
     S.sel=[i];
     for(var j=0;j<btns.length;j++) btns[j].classList.toggle('sel',j===i);
   } else {
@@ -1542,6 +1560,7 @@ function selA(i) {
     else{S.sel.push(i);if(btns[i])btns[i].classList.add('sel');}
   }
   document.getElementById('btn-ok').disabled = S.sel.length===0;
+  var cu=document.getElementById('cuantas'); if (cu) cu.textContent=_textoCuantas(S.nc,S.sel.length,S.dice);
 }
 
 // Qué significa el cruce entre lo que creías y lo que pasó.
@@ -1622,7 +1641,7 @@ function confA() {
     }
   }
 
-  _avisoConf = _avisoSeguridad(isOK, S.confidence) + _avisoConf;
+  _avisoConf = _falloCuantas(cis.length, S.sel.length) + _avisoSeguridad(isOK, S.confidence) + _avisoConf;
 
   var ex=document.getElementById('expbox');
   if (S.dryRun) {

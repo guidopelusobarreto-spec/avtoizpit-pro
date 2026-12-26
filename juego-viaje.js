@@ -115,11 +115,11 @@ var JUEGO_SUCESO = {
   function preguntar(G, id, otra) {
     var q = ALL_MAP[id], niv = 0; try { niv = BRAIN.nivelIdioma(id); } catch (e) {}
     Q = {q:q, G:G, sel:[], otra:!!otra, t0:Date.now(), niv:niv, es:false, pista:false, orden:mezcla(q.a.map(function (a, i) { return i; }))};
-    Q.nc = q.a.filter(function (a) { return a.ok; }).length;
+    Q.nc = q.a.filter(function (a) { return a.ok; }).length; Q.dice = Q.otra || _diceCuantas(id, true);   // al repetirla, siempre se dice
     panel(cabeza(G) + '<div id="jq-img"></div>' +
-      '<div class="jg-chips"><span>' + (q.p || 1) + ' pt</span>' + (Q.nc > 1 ? '<span>' + Q.nc + ' correctas</span>' : '') + '<button onclick="JUEGO_VIAJE.oir()">🔊</button>' + '<button id="jq-tr" onclick="JUEGO_VIAJE.traducir()">👁️ Español</button>' + '</div>' +
-      '<div class="jq-bg">' + PAL.tocable(q.bg) + '</div><div class="jq-es">' + esc(_sinPista(q.es || '')) + '</div>' +
-      '<div id="jq-ops">' + Q.orden.map(function (i, k) { var a = q.a[i]; return '<button class="ans" data-k="' + i + '" onclick="JUEGO_VIAJE.tocar(' + i + ')"><div class="ar"><span class="al">' + 'ABCDEF'[k] + '</span><div class="at"><div class="atxt">' + esc(a.t) + '</div>' + (a.es ? '<div class="aes jq-es">' + esc(a.es) + '</div>' : '') + (a.i ? '<img class="aimg" alt="">' : '') + '</div></div></button>'; }).join('') + '</div>' +
+      '<div class="jg-chips"><span>' + (q.p || 1) + ' pt</span>' + '<button onclick="JUEGO_VIAJE.oir()">🔊</button>' + '<button id="jq-tr" onclick="JUEGO_VIAJE.traducir()">👁️ Español</button>' + '</div>' +
+      '<div class="jq-bg">' + PAL.tocable(q.bg) + '</div><div class="jq-es">' + esc(_sinPista(q.es || '', true)) + '</div>' +
+      '<div id="jq-cu" class="cuantas' + (Q.dice ? '' : ' no') + '">' + _textoCuantas(Q.nc, 0, Q.dice) + '</div><div id="jq-ops">' + Q.orden.map(function (i, k) { var a = q.a[i]; return '<button class="ans" data-k="' + i + '" onclick="JUEGO_VIAJE.tocar(' + i + ')"><div class="ar"><span class="al">' + 'ABCDEF'[k] + '</span><div class="at"><div class="atxt">' + esc(a.t) + '</div>' + (a.es ? '<div class="aes jq-es">' + esc(a.es) + '</div>' : '') + (a.i ? '<img class="aimg" alt="">' : '') + '</div></div></button>'; }).join('') + '</div>' +
       '<div id="jq-fin"></div><button class="jg-b" id="jq-ok" disabled onclick="JUEGO_VIAJE.responder()">Responder</button>');
     var c = $('jq-img'), m;
     if (q.v || q.rta_v || q.rta_url) { m = document.createElement('video'); m.controls = true; m.playsInline = true; m.preload = 'metadata'; m.className = 'jq-foto'; c.appendChild(m); loadVid(m, q.v || q.rta_v, q.rta_url, q.id); }
@@ -132,8 +132,8 @@ var JUEGO_SUCESO = {
   function oir() { try { speak(Q.q.bg); } catch (e) {} }
   function tocar(i) {
     if (Q.hecha) return; var k = Q.sel.indexOf(i);
-    if (Q.nc < 2) Q.sel = [i]; else if (k >= 0) Q.sel.splice(k, 1); else Q.sel.push(i);
-    document.querySelectorAll('#jq-ops .ans').forEach(function (b) { b.classList.toggle('sel', Q.sel.indexOf(+b.dataset.k) >= 0); }); $('jq-ok').disabled = !Q.sel.length;
+    if (Q.dice && Q.nc < 2) Q.sel = [i]; else if (k >= 0) Q.sel.splice(k, 1); else Q.sel.push(i);
+    document.querySelectorAll('#jq-ops .ans').forEach(function (b) { b.classList.toggle('sel', Q.sel.indexOf(+b.dataset.k) >= 0); }); $('jq-ok').disabled = !Q.sel.length; $('jq-cu').textContent = _textoCuantas(Q.nc, Q.sel.length, Q.dice);
   }
   function responder() {
     if (Q.hecha || !Q.sel.length) return; Q.hecha = true;
@@ -146,7 +146,7 @@ var JUEGO_SUCESO = {
     }
     U.pip(ok ? [[660, 0, 0.12], [880, 0.1, 0.18]] : [[220, 0, 0.18, 'square'], [165, 0.16, 0.3, 'square']]);
     Q.es = true; idioma(); var t = $('jq-tr'); if (t) t.remove();
-    $('jq-fin').innerHTML = '<div class="jg-t" style="margin-top:8px;color:' + (ok ? '#22c55e' : '#f87171') + '">' + (ok ? '✅ Correcto' : '❌ No. Lee por qué y vuelve a responder para seguir') + '</div><div class="jq-exp">' + esc(q.explain || '') + '</div>';
+    $('jq-fin').innerHTML = '<div class="jg-t" style="margin-top:8px;color:' + (ok ? '#22c55e' : '#f87171') + '">' + (ok ? '✅ Correcto' : '❌ No. Lee por qué y vuelve a responder para seguir') + '</div>' + _falloCuantas(Q.nc, Q.sel.length) + '<div class="jq-exp">' + esc(q.explain || '') + '</div>';
     var b = $('jq-ok'); b.disabled = false; b.textContent = ok ? (G.pasos.length ? 'Siguiente' : '🚗 Seguir el viaje') : '🔄 Responder otra vez';
     b.onclick = function () { if (ok) siguientePaso(G); else preguntar(G, q.id, true); };
     $('jq-fin').scrollIntoView({block:'start', behavior:'smooth'});
