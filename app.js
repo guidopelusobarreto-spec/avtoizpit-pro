@@ -5,7 +5,7 @@ if(typeof MREST==='undefined')var MREST=[];
 
 // Versión visible en Inicio y en Ajustes. Cambiarla en cada publicación,
 // a la vez que BUILD_ID de sw.js.
-var APP_VERSION = '8.7';
+var APP_VERSION = '8.8';
 var APP_FECHA   = '26.12.2026';   // última actualización de la app
 var BANCO_FECHA = '01.12.2026';   // edición del banco oficial
 
@@ -706,8 +706,9 @@ function mod(m) {
     if (!qs.length) { toast('Sin errores aun!'); return; }
     title = 'Mis Errores'; sub = qs.length + ' preguntas mas falladas';
   } else if (m === 'realexam') {
-    // AGENTE 5: Simulacro Examen Real — distribución exacta de 200 tests
-    qs = AGENTS.buildRealExam(ALL, VIDS);
+    // Como el oficial: al azar y con su reparto por secciones. (El Seco sí
+    // carga lo que llevas flojo; aquí falsearía la nota.)
+    qs = AGENTS.buildExamFrom(ALL, VIDS);
     // EL ÚNICO que replica el examen oficial: 40 minutos exactos, sin
     // ninguna ayuda que la tablet no dé. Todo lo demás se entrena a 30.
     title = '📋 Simulacro Real'; sub = '45 preg • 40 min • sin ayudas, como el oficial';
@@ -794,7 +795,7 @@ function mod(m) {
     var secNum = m.replace('sec_','');
     var SNOMS = {1:'Vehículo',2:'Vías',3:'Señales',4:'Normas',5:'Factores',6:'Obligaciones'};
     var secName = SNOMS[secNum] || ('Sección '+secNum);
-    var secPool = ALL.filter(function(q){ return (q.s||'').indexOf(secNum)>=0 && !q.v; });
+    var secPool = ALL.filter(function(q){ return ((q.s||'').match(/[0-9]/)||[])[0]===secNum && !q.v; });
     if (!secPool.length) { toast('Sin preguntas para Раздел '+secNum); return; }
     var sS = BRAIN.get();
     secPool.sort(function(a,b){

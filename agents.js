@@ -17,8 +17,16 @@
 
 var AGENTS = (function() {
 
-  // Distribución real del examen (confirmada con 10000 tests)
-  var DIST_REAL = {1:1, 2:4, 3:7, 4:22, 5:3, 6:3};
+  // Preguntas por sección en el examen de la B, VÍDEOS INCLUIDOS (siempre 2).
+  // Fuente: Методика de la ИААА, tabla 7, y punto 1.5 (rta.government.bg/upload/13306/
+  // Metodika_izpiti.pdf). Es el proyecto de 2024; el texto firmado no está publicado.
+  var DIST_REAL = {1:1, 2:5, 3:8, 4:25, 5:3, 6:3};
+  function _sec(q) { return +((q.s || '').match(/[0-9]/) || [4])[0]; }
+  function _dosVideos(vids, orden) {                  // y lo que queda por sacar de cada sección
+    var v = (orden || BRAIN.shuffle([].concat(vids || []))).slice(0, 2), d = Object.assign({}, DIST_REAL);
+    v.forEach(function (q) { d[_sec(q)]--; });
+    return {v:v, d:d};
+  }
 
   // Videos ordenados por frecuencia REAL (plan 237, 666 tests)
   var TOP_VIDS = [61,58,48,46,51,52,53,45,47,49,50,17,59,62,55,10,16,60,57,56];
@@ -200,12 +208,12 @@ var AGENTS = (function() {
   }
 
   var TIPS = [
-    'Las señales de R3 dominan el examen (17-19 de 45 preguntas). Domínalas y tienes el 40% ganado.',
+    'Las señales (R3) son 8 de las 45 preguntas y unos 17 puntos: después de las normas, lo que más vale.',
     'Para terminar en 20 min: no leas respuestas que ya sabes. Reconocimiento instantáneo = velocidad.',
     'Los videos siempre son 2 en el examen. Si los dominas, son 6pts rápidos y seguros.',
     'Técnica de velocidad: en el examen real, responde primero las que sabes al 100%. Deja las dudosas para el final.',
     'Las 8 «casi seguras» salen en 1 de cada 4 tests de práctica de avtoizpit.com. En el examen oficial no se sabe, pero son fáciles de aprender.',
-    'R4 (Normas) tiene 22 preguntas por test — el bloque más grande. 1 hora en R4 = +22pts potenciales.',
+    'R4 (Normas) tiene 25 preguntas por test — el bloque más grande. Vale unos 60 de los 97 puntos.',
     'Examen seco cronometrado 2x por semana: la única forma de entrenar la velocidad real.',
     'Las multirespuesta: selecciona la 1ª, PAUSA, busca la 2ª antes de confirmar.',
   ];
@@ -360,11 +368,20 @@ var AGENTS = (function() {
     }).filter(Boolean);
   }
 
-  // Puntos que vale de media una pregunta en un examen. La frecuencia sale de
-  // los 200 exámenes medidos; a las que no salieron se les da un mínimo. Todo
-  // se escala para que el banco entero sume 97.
+  // Puntos que vale de media una pregunta en un examen: el reparto oficial por
+  // secciones (DIST_REAL) dividido entre las que hay en cada una. Dentro de una
+  // sección todas pesan igual, porque la ИААА no publica otra cosa.
   var _K = null;
-  function _peso(q) { return (BRAIN.getFreq(q.id) / 200 + 0.01) * (q.p || 1); }
+  var _P = null;
+  function prob(q) {                                  // probabilidad de que salga en un examen
+    if (!_P) {
+      _P = {n:{}, v:0, vs:{}};
+      ALL.forEach(function (x) { var s = _sec(x); if (x.v || x.rta_v) { _P.v++; _P.vs[s] = (_P.vs[s] || 0) + 1; } else _P.n[s] = (_P.n[s] || 0) + 1; });
+    }
+    if (q.v || q.rta_v) return 2 / _P.v;
+    var s = _sec(q); return (DIST_REAL[s] - 2 * (_P.vs[s] || 0) / _P.v) / _P.n[s];
+  }
+  function _peso(q) { return prob(q) * (q.p || 1); }
   function _valor(q) {
     if (!_K) _K = 97 / ALL.reduce(function(a, x){ return a + _peso(x); }, 0);
     return _K * _peso(q);
@@ -925,27 +942,18 @@ var AGENTS = (function() {
       return score;
     }
 
+    // Primero los vídeos: ocupan plaza de su sección
+    var dv = _dosVideos(vids, BRAIN.shuffle([].concat(vids||[]).sort(function(a,b){return scoreQ(b)-scoreQ(a);}).slice(0,12)));
     var out=[];
-    Object.keys(DIST_REAL).forEach(function(sec){
+    Object.keys(dv.d).forEach(function(sec){
       var pool=(byS[sec]||[]).sort(function(a,b){return scoreQ(b)-scoreQ(a);});
-      out=out.concat(BRAIN.shuffle(pool.slice(0,DIST_REAL[sec]*3)).slice(0,DIST_REAL[sec]));
+      out=out.concat(BRAIN.shuffle(pool.slice(0,dv.d[sec]*3)).slice(0,dv.d[sec]));
     });
 
-    // Completar con MREST priorizando por valor
-    var mrestPool=byS.mrest.sort(function(a,b){return scoreQ(b)-scoreQ(a);});
-    out=out.concat(BRAIN.shuffle(mrestPool.slice(0,9)).slice(0,3));
-
-    // Videos por frecuencia real
-    var vidPool=(vids||[]).filter(function(q){return !out.find(function(o){return o.id===q.id;});})
-      .sort(function(a,b){
-        var ia=TOP_VIDS.indexOf(a.v||0), ib=TOP_VIDS.indexOf(b.v||0);
-        return (ia<0?99:ia)-(ib<0?99:ib);
-      });
-    out=out.concat(BRAIN.shuffle(vidPool.slice(0,6)).slice(0,2));
+    out=out.concat(dv.v);
 
     while(out.length>45) out.pop();
-    // Hoy todas las preguntas tienen sección y mrestPool queda vacío: el
-    // examen salía con 42. Se completa a 45 y se ajusta a 97 puntos exactos.
+    // Se ajusta a 45 preguntas y 97 puntos exactos.
     var libres=all.filter(function(q){
       return !(q.v||q.rta_v) && !out.find(function(o){return o.id===q.id;});
     }).sort(function(a,b){return scoreQ(b)-scoreQ(a);});
@@ -1075,14 +1083,13 @@ var AGENTS = (function() {
   }
 
   function buildExamFrom(pool, vids, useDist) {
-    var dist=useDist||DIST_REAL;
+    // El examen como el oficial: al azar, 2 vídeos dentro de su sección.
+    var dv=_dosVideos(vids), dist=useDist||dv.d;
     var byS={};
     pool.forEach(function(q){if(q.v||q.rta_v)return;var s=+((q.s||'').match(/[0-9]/)||[4])[0];if(!byS[s])byS[s]=[];byS[s].push(q);});
     var out=[];
     [1,2,3,4,5,6].forEach(function(s){out=out.concat(BRAIN.shuffle(byS[s]||[]).slice(0,dist[s]));});
-    var v2=(vids||[]).filter(function(q){return !out.find(function(o){return o.id===q.id;});});
-    // Como el oficial: 2 vídeos, 45 preguntas y 97 puntos.
-    out=out.concat(BRAIN.shuffle(v2).slice(0,2));
+    out=out.concat(dv.v);
     var libres=BRAIN.shuffle(pool.filter(function(q){return !(q.v||q.rta_v)&&out.indexOf(q)<0;}));
     while(out.length<45&&libres.length) out.push(libres.shift());
     _cuadrarPuntos(out, libres, 97);
@@ -1177,7 +1184,7 @@ var AGENTS = (function() {
     }
 
     var sN={1:'Vehículo',2:'Vías',3:'Señales',4:'Normas',5:'Factores',6:'Obligaciones'};
-    var sReal={1:1,2:4,3:7,4:22,5:3,6:3};
+    var sReal=DIST_REAL;
     var ss=patterns.secStats;
     [1,2,3,4,5,6].forEach(function(sec){
       var n=ss.s[sec]||0; if(n<5) return;
@@ -1212,7 +1219,7 @@ var AGENTS = (function() {
     buildRealExam, buildAdaptive, buildUltimaHora,
     buildFlash, buildVideoCrit, buildCorrectiveFeedback, buildExamFrom,
     detectPatterns, getFullAnalysis,
-    IDS_FASE1, TOP_VIDS, DIST_REAL, FASE_INFO
+    prob, IDS_FASE1, TOP_VIDS, DIST_REAL, FASE_INFO
   };
 
 })();
