@@ -5,7 +5,7 @@ if(typeof MREST==='undefined')var MREST=[];
 
 // Versión visible en Inicio y en Ajustes. Cambiarla en cada publicación,
 // a la vez que BUILD_ID de sw.js.
-var APP_VERSION = '8.9.1';
+var APP_VERSION = '8.9.2';
 var APP_FECHA   = '26.12.2026';   // última actualización de la app
 var BANCO_FECHA = '01.12.2026';   // edición del banco oficial
 
@@ -209,10 +209,10 @@ var _deferredInstall = null;
 function resetProgreso() {
   var st = BRAIN.get();
   var n  = Object.keys(st.seen || {}).length;
-  if (!confirm('\u26A0\uFE0F Borrar TODO el progreso de estudio?\n\n' +
-      n + ' preguntas respondidas, racha, simulacros y estadisticas.\n\n' +
-      'Se conservan: contrasena, tema, tamano de letra, fecha de examen y clave de API.')) return;
-  if (!confirm('Ultima confirmacion. Esto NO se puede deshacer.\n\nPulsa Aceptar para reiniciar.')) return;
+  if (!confirm('\u26A0\uFE0F ¿Borrar TODO el progreso de estudio?\n\n' +
+      n + ' preguntas respondidas, racha, simulacros y estadísticas.\n\n' +
+      'Se conservan: contraseña, tema, tamaño de letra, fecha de examen y clave de API.')) return;
+  if (!confirm('Última confirmación. Esto NO se puede deshacer.\n\nPulsa Aceptar para reiniciar.')) return;
   BRAIN.resetProgress();
   alert('\u2705 Progreso reiniciado. La app se recarga.');
   location.reload();
@@ -221,11 +221,11 @@ window.resetProgreso = resetProgreso;
 
 function changePassword() {
   var np = document.getElementById('new-pw-inp').value.trim();
-  if (!np || np.length < 4) { toast('Minimo 4 caracteres'); return; }
+  if (!np || np.length < 4) { toast('Mínimo 4 caracteres'); return; }
   APP_PW = np;
   localStorage.setItem('app_pw', np);
   document.getElementById('new-pw-inp').value = '';
-  toast('Contrasena cambiada');
+  toast('Contraseña cambiada');
 }
 
 // ── PWA ───────────────────────────────────────
@@ -250,10 +250,10 @@ function actualizarBotonInstalar() {
     b.textContent = 'Ya esta instalada';
     b.disabled = true; b.style.opacity = '.5';
   } else if (_deferredInstall) {
-    b.textContent = 'Instalar en el telefono';
+    b.textContent = 'Instalar en el teléfono';
     b.disabled = false; b.style.opacity = '1';
   } else {
-    b.textContent = 'Usa el menu del navegador';
+    b.textContent = 'Usa el menú del navegador';
     b.disabled = true; b.style.opacity = '.5';
   }
 }
@@ -286,7 +286,7 @@ function dismissBanner() {
 // ── SETTINGS ──────────────────────────────────
 function saveAPIKey() {
   var key = document.getElementById('api-key-inp').value.trim();
-  if (!key || !key.startsWith('sk-')) { toast('API key invalida — debe empezar con sk-'); return; }
+  if (!key || !key.startsWith('sk-')) { toast('API key no válida — debe empezar con sk-'); return; }
   localStorage.setItem('claude_api_key', key);
   document.getElementById('api-key-inp').value = '';
   document.getElementById('api-key-status').textContent = 'API key guardada';
@@ -406,7 +406,7 @@ function buildAll() {
   AGENTS.valorar(ALL, [RANKED, TRAPS, PTS3, MULTI, MREST, VIDS]);
   BRAIN.initFreq(ALL);
   document.getElementById('hero-sub').textContent =
-    ALL.length + ' preg \u2022 4 agentes \u2022 Simulacro Real \u2022 TTS bulgaro';
+    ALL.length + ' preg \u2022 4 agentes \u2022 Simulacro Real \u2022 TTS búlgaro';
 }
 
 // Las explicaciones de respuestas con imagen citan las opciones por su
@@ -573,10 +573,10 @@ function doCoach() {
         pb.innerHTML = '\u2705 Listo para presentarte &mdash; ' + p.date;
       } else if (m.avgScore >= 80) {
         pb.className = 'predict-box show soon';
-        pb.innerHTML = '\u26A1 Estimado listo: ' + p.date + ' (' + p.days + ' dias)';
+        pb.innerHTML = '\u26A1 Estimado listo: ' + p.date + ' (' + p.days + ' días)';
       } else {
         pb.className = 'predict-box show notyet';
-        pb.innerHTML = '\uD83D\uDCAA Estimado: ' + p.date + ' &mdash; ' + p.days + ' dias a este ritmo';
+        pb.innerHTML = '\uD83D\uDCAA Estimado: ' + p.date + ' &mdash; ' + p.days + ' días a este ritmo';
       }
     } else {
       pb.className = 'predict-box';
@@ -674,7 +674,7 @@ function mod(m) {
   } else
   if (m === 'srs') {
     qs = AGENTS.getSRSQueue(ALL);
-    if (!qs.length) { toast('Sin preguntas pendientes hoy!'); return; }
+    if (!qs.length) { toast('¡Sin preguntas pendientes hoy!'); return; }
     title = 'Plan SRS'; sub = qs.length + ' preg SRS inteligente';
   } else if (m === 'adaptive') {
     qs = BRAIN.interleave(AGENTS.buildAdaptive(ALL, VIDS));
@@ -685,26 +685,26 @@ function mod(m) {
     explain=false; exam=true; timed=true; timeLimit=1800;
   } else if (m === 'quick') {
     qs = BRAIN.shA(AGENTS.buildAdaptive(ALL,VIDS).slice(0,10));
-    title = 'Prueba Rapida'; sub = '10 preg \u2022 5 min'; timed=true; timeLimit=300;
+    title = 'Prueba rápida'; sub = '10 preg \u2022 5 min'; timed=true; timeLimit=300;
   } else if (m === 'pts3') {
     qs = BRAIN.shA(BRAIN.interleave(BRAIN.shuffle([].concat(PTS3)).slice(0,45)));
-    title = '3 Puntos'; sub = PTS3.length + ' preg de maximo valor';
+    title = '3 Puntos'; sub = PTS3.length + ' preg de máximo valor';
   } else if (m === 'traps') {
     qs = BRAIN.shA(BRAIN.interleave(BRAIN.shuffle([].concat(TRAPS)).slice(0,30)));
-    title = 'Trampas'; sub = 'Respuestas casi identicas';
+    title = 'Trampas'; sub = 'Respuestas casi idénticas';
   } else if (m === 'multi') {
     qs = BRAIN.shA(BRAIN.interleave(BRAIN.shuffle([].concat(MULTI)).slice(0,30)));
     title = 'Multirespuesta'; sub = MULTI.length + ' preg con varias correctas';
   } else if (m === 'video') {
-    if (!VIDS.length) { toast('Sin preguntas de video'); return; }
+    if (!VIDS.length) { toast('Sin preguntas de vídeo'); return; }
     qs = BRAIN.shA(BRAIN.shuffle([].concat(VIDS)));
-    title = 'Videos RTA'; sub = VIDS.length + ' situaciones reales';
+    title = 'Vídeos'; sub = VIDS.length + ' situaciones reales';
   } else if (m === 'errors') {
     var ids = Object.entries(BRAIN.get().err).sort(function(a,b){return b[1]-a[1];})
       .slice(0,40).map(function(e){return +e[0];});
     qs = BRAIN.shA(ids.map(function(id){return ALL_MAP[id];}).filter(Boolean));
-    if (!qs.length) { toast('Sin errores aun!'); return; }
-    title = 'Mis Errores'; sub = qs.length + ' preguntas mas falladas';
+    if (!qs.length) { toast('¡Sin errores todavía!'); return; }
+    title = 'Mis Errores'; sub = qs.length + ' preguntas más falladas';
   } else if (m === 'realexam') {
     // Como el oficial: al azar y con su reparto por secciones. (El Seco sí
     // carga lo que llevas flojo; aquí falsearía la nota.)
@@ -721,7 +721,7 @@ function mod(m) {
     explain=true; exam=false; timed=false;
   } else if (m === 'videocrit') {
     qs = AGENTS.buildVideoCrit(VIDS);
-    if (!qs.length) { toast('Sin preguntas de video'); return; }
+    if (!qs.length) { toast('Sin preguntas de vídeo'); return; }
     title = '🎬 Vídeos'; sub = qs.length + ' vídeos • primero los que no dominas';
     explain=true; exam=false; timed=false;
   } else if (m === 'examdry') {
@@ -737,7 +737,7 @@ function mod(m) {
     explain=true; exam=false; timed=false;
   } else if (m === 'fase2') {
     qs = AGENTS.buildVideoCrit(VIDS);
-    if (!qs.length) { toast('Sin videos'); return; }
+    if (!qs.length) { toast('Sin vídeos'); return; }
     title = '🎬 F2: Vídeos'; sub = qs.length + ' vídeos • siempre 2 en el examen';
     explain=true; exam=false; timed=false;
   } else if (m === 'fase3') {
@@ -1095,7 +1095,7 @@ function renderQ() {
   // entrena y desaparece en los modos que imitan el examen real, porque
   // saber que son dos ya descarta la mitad de las combinaciones.
   if (nc>1 && !_modoExamenReal()) bdg(bdb,'bm',nc+' correctas');
-  if (q.v||q.rta_v) bdg(bdb,'bv','Video');
+  if (q.v||q.rta_v) bdg(bdb,'bv','Vídeo');
 
   var body = document.getElementById('qbody'); body.innerHTML='';
 
@@ -1130,7 +1130,7 @@ function renderQ() {
   // ES translation (always visible)
   if (q.es) {
     var esb=document.createElement('div'); esb.id='qesbox'; esb.className='qes-box';
-    esb.innerHTML='<div class="qes-lbl">Traduccion ES</div><div class="qes-txt">'+
+    esb.innerHTML='<div class="qes-lbl">Traducción ES</div><div class="qes-txt">'+
       esc(_sinPista(q.es))+'</div>';
     body.appendChild(esb);
   }
@@ -1768,7 +1768,7 @@ window.pasarVerdad = pasarVerdad;
 // te dicen cuántas. Aquí no se contesta la pregunta: solo se decide
 // cuántas casillas pide, que es una habilidad aparte y se entrena en
 // segundos. Medido sobre el banco: con 2 opciones SIEMPRE es una sola
-// (291 de 291); con 4 opciones y «забранено» en el enunciado, son varias
+// (286 de 286); con 4 opciones y «забранено» en el enunciado, son varias
 // el 92% de las veces.
 var _CUA = null;
 
@@ -1827,14 +1827,14 @@ function responderCua(n) {
   var bien = (n === real);
   if (bien) _CUA.ok++;
   var pista = q.a.length === 2
-    ? 'Con solo 2 opciones nunca son varias: 291 de 291 en el banco.'
+    ? 'Con solo 2 opciones nunca son varias: 286 de 286 en el banco.'
     : (/забранено/i.test(q.bg||'') && q.a.length === 4
         ? 'Cuatro opciones y «забранено» en el enunciado: son varias el 92% de las veces.'
         : (/^кои/i.test((q.bg||'').trim())
             ? '«Кои» en plural: siempre son varias.'
             : (/\sли\s/i.test(' '+(q.bg||'')+' ')
                 ? 'Lleva «ли», es una pregunta de sí o no: una sola el 95% de las veces.'
-                : 'Con 4 opciones el reparto es 44% una, 32% dos, 23% tres. Aquí hay que leer.')));
+                : 'Con 4 opciones el reparto es 44% una, 33% dos, 24% tres. Aquí hay que leer.')));
   var c = document.getElementById('cua-body');
   c.innerHTML =
     '<div style="padding:22px 10px;text-align:center">'+
@@ -2354,7 +2354,7 @@ function confA() {
     var _cuerpo = '<div class="exp-h '+(isOK?'ok':'err')+'">'+(isOK?'✅ Correcto':'❌ Incorrecto')+'</div>'+
       _avisoConf +
       (esVerificada(q)
-        ? '<div class="exp-b">'+(q.explain||(isOK?'Bien hecho!':'Repasa esta pregunta.'))+'</div>'
+        ? '<div class="exp-b">'+(q.explain||(isOK?'¡Bien hecho!':'Repasa esta pregunta.'))+'</div>'
         : _avisoSinRevisar())+
       (esVerificada(q) && q.explain
         ? '<button class="btn-speak-es" onclick="leerExp('+q.id+')">🔊 Escuchar</button>' : '')+
@@ -2496,7 +2496,7 @@ function endS() {
   if(extra) {
     if(S.mode==='realexam') {
       extra.innerHTML='<div style="padding:8px 0;font-size:0.78rem;color:var(--fg2);text-align:center">'+
-        '📊 Dist. real: R4=22 • R3=7 • R2=4 • Vid=2<br>'+
+        '📊 Reparto oficial: normas 25 • señales 8 • vías 5 • otras 7<br>'+
         (pass?'🚗 Nivel aprobado. Repite hasta estabilizar 90%':'📚 Revisa errores → Última Hora')+
         '</div>';
       extra.style.display='';
@@ -2696,19 +2696,19 @@ function openAnalytics(){
   var m=a.metrics;var p=a.prediction;var html='';
   if(p){
     var cls2=m.avgScore>=90&&m.examsCount>=3?'g':m.avgScore>=80?'w':'i';
-    html+='<div class="an-sec"><div class="an-t">Prediccion de preparacion</div>'+
-      '<div class="ins '+cls2+'"><div class="ins-t">Listo en ~'+p.days+' dias &mdash; '+p.date+'</div>'+
-      '<div class="ins-b">Ritmo: '+p.qPerDay+' preg/dia. Confianza: '+p.confidence+'.'+
+    html+='<div class="an-sec"><div class="an-t">Predicción de preparación</div>'+
+      '<div class="ins '+cls2+'"><div class="ins-t">Listo en ~'+p.days+' días &mdash; '+p.date+'</div>'+
+      '<div class="ins-b">Ritmo: '+p.qPerDay+' preg/día. Confianza: '+p.confidence+'.'+
       (p.blockers&&p.blockers.length?'<br>Pendiente: '+p.blockers.join('; '):'')+'</div></div></div>';
   }
-  var sN={1:'Datos veh.',2:'Vias',3:'Senales',4:'Normas',5:'Factores',6:'Obligaciones'};
+  var sN={1:'Vehículo',2:'Vías',3:'Señales',4:'Normas',5:'Factores',6:'Obligaciones'};
   var sS={},sE={};
   Object.entries(BRAIN.get().seen).forEach(function(e){
     var q=ALL_MAP[+e[0]];if(!q)return;
     var m2=(q.s||'').match(/[0-9]/);var s=m2?m2[0]:'4';
     sS[s]=(sS[s]||0)+1;if(BRAIN.get().err[e[0]])sE[s]=(sE[s]||0)+1;
   });
-  html+='<div class="an-sec"><div class="an-t">Rendimiento por Razdel</div><div class="chart-wrap">';
+  html+='<div class="an-sec"><div class="an-t">Rendimiento por sección</div><div class="chart-wrap">';
   [1,2,3,4,5,6].forEach(function(s){
     var n=sS[s]||0;var er=n?Math.round((sE[s]||0)/n*100):0;var ok=100-er;
     var col=!n?'#6e7681':ok>=85?'#22c55e':ok>=65?'#eab308':'#ef4444';
@@ -2746,10 +2746,10 @@ function openAnalytics(){
   (a.insights||[]).forEach(function(ins){
     html+='<div class="ins '+ins.c+'"><div class="ins-t">'+ins.t+'</div><div class="ins-b">'+ins.b+'</div></div>';
   });
-  if(!a.insights||!a.insights.length)html+='<div class="ins i"><div class="ins-t">Sin alertas</div><div class="ins-b">Continua con el SRS.</div></div>';
+  if(!a.insights||!a.insights.length)html+='<div class="ins i"><div class="ins-t">Sin alertas</div><div class="ins-b">Continúa con los repasos.</div></div>';
   html+='</div>';
   if(a.topErrors&&a.topErrors.length){
-    html+='<div class="an-sec"><div class="an-t">Top 5 mas falladas</div>';
+    html+='<div class="an-sec"><div class="an-t">Las 5 más falladas</div>';
     a.topErrors.forEach(function(e){
       html+='<div class="ins b"><div class="ins-t">ID '+e.id+' \u2014 fallada '+e.n+' veces</div>'+
         '<div class="ins-b">'+esc(e.bg||'')+(e.es?'<br><i>'+esc(e.es)+'</i>':'')+'</div></div>';
@@ -2855,7 +2855,7 @@ function rendPodcastOptions() {
   // Listas para podcast
   var opciones = [
     {id:'f1',   label:'🎯 Las que más puntos dan', n:20, desc:'Primero las que aún no has visto'},
-    {id:'f2',   label:'🎬 F2 Videos',          n:20,  desc:'Primero los que no dominas'},
+    {id:'f2',   label:'🎬 F2 Vídeos',          n:20,  desc:'Primero los que no dominas'},
     {id:'f3',   label:'💎 F3 Tres Puntos',     n:40,  desc:'40 de 3 puntos, de todos los temas'},
     {id:'err',  label:'🎯 Mis Errores',        n:15,  desc:'Las que más has fallado'},
     {id:'all',  label:'📚 Banco Completo',     n:100, desc:'Las 100 que más puntos dan'},
@@ -4241,13 +4241,13 @@ function openTutor(){
     document.getElementById('tutor').classList.add('open');return;
   }
   if(q){
-    var ctx='Examen teorico Bulgaria Cat.B.\nPregunta BG: "'+q.bg+'".\nES: "'+(q.es||'')+'"\n'+
+    var ctx='Examen teórico Bulgaria Cat.B.\nPregunta BG: "'+q.bg+'".\nES: "'+(q.es||'')+'"\n'+
       'Respuestas: '+(q.a||[]).map(function(a,i){return 'ABCD'[i]+'. '+a.t+(a.ok?' [CORRECTA]':'')+(a.es?' / ES:'+a.es:'');}).join(' | ')+
-      '\nExplicacion: "'+(q.explain||'')+'"';
+      '\nExplicación: "'+(q.explain||'')+'"';
     TC=[{role:'user',content:ctx},{role:'assistant',content:'Listo.'}];
-    addMsg('a','Listo para explicarte esta pregunta. Que quieres saber?');
+    addMsg('a','Listo para explicarte esta pregunta. ¿Qué quieres saber?');
   } else {
-    addMsg('a','Hola! Soy tu instructor de conduccion bulgara. Preguntame en espanol.');
+    addMsg('a','¡Hola! Soy tu instructor de conducción búlgara. Pregúntame en español.');
   }
   document.getElementById('tutor').classList.add('open');
 }
@@ -4267,14 +4267,14 @@ function sendT(){
     method:'POST',
     headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01'},
     body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:700,
-      system:'Eres instructor del examen teorico de conduccion de Bulgaria (Categoria B). Explica en espanol claro y conciso. Marca las TRAMPAS explicitamente. Max 3 parrafos cortos.',
+      system:'Eres instructor del examen teórico de conducción de Bulgaria (categoría B). Explica en español claro y conciso. Marca las TRAMPAS explícitamente. Máximo 3 párrafos cortos.',
       messages:TC})
   }).then(function(r){return r.json();})
   .then(function(d){
     var rep=(d.content||[]).find(function(b){return b.type==='text';});
     if(rep){ld.textContent=rep.text;ld.classList.remove('ld');TC.push({role:'assistant',content:rep.text});}
     else{ld.textContent='Error: '+(d.error&&d.error.message||'Intenta de nuevo');ld.classList.remove('ld');}
-  }).catch(function(e){ld.textContent='Error de conexion: '+e.message;ld.classList.remove('ld');});
+  }).catch(function(e){ld.textContent='Error de conexión: '+e.message;ld.classList.remove('ld');});
 }
 
 // ── INIT ──────────────────────────────────────

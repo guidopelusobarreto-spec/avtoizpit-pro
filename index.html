@@ -278,11 +278,11 @@ window.onerror = function(msg, src, line, col, err) {
 <div id="pw-screen" style="position:fixed;inset:0;background:#0d1117;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;z-index:9999">
  <div style="font-size:2.4rem;margin-bottom:16px">&#x1F697;</div>
  <div style="font-size:1.1rem;font-weight:900;color:#f97316;margin-bottom:8px">&#x0410;&#x0432;&#x0442;&#x043E; &#x0418;&#x0437;&#x043F;&#x0438;&#x0442; PRO</div>
- <div style="font-size:0.65rem;color:#8b949e;margin-bottom:24px;text-align:center">Introduce la contrasena</div>
- <input id="pw-inp" type="password" placeholder="Contrasena" autocomplete="current-password" onkeydown="if(event.key==='Enter')doPW()"
+ <div style="font-size:0.65rem;color:#8b949e;margin-bottom:24px;text-align:center">Introduce la contraseña</div>
+ <input id="pw-inp" type="password" placeholder="Contraseña" autocomplete="current-password" onkeydown="if(event.key==='Enter')doPW()"
    style="width:100%;max-width:300px;background:#161b22;border:1.5px solid #2d333b;border-radius:8px;padding:12px 16px;color:#e6edf3;font-size:0.8rem;outline:none;text-align:center;letter-spacing:2px;display:block">
  <button id="pw-btn" onclick="doPW()" style="width:100%;max-width:300px;background:#f97316;color:#fff;border:none;border-radius:8px;padding:13px;font-size:0.75rem;font-weight:700;cursor:pointer;margin-top:12px;display:block">Entrar</button>
- <div id="pw-err" style="color:#ef4444;font-size:0.65rem;margin-top:8px;display:none">Contrasena incorrecta</div>
+ <div id="pw-err" style="color:#ef4444;font-size:0.65rem;margin-top:8px;display:none">Contraseña incorrecta</div>
 </div>
 <div id="home" class="screen">
  <div class="hdr">
@@ -757,7 +757,7 @@ window.onerror = function(msg, src, line, col, err) {
  <div class="tp">
   <div class="tph"><span style="font-size:0.9rem">&#x1F916;</span><div class="tpht">Instructor Claude</div><button class="tphc" onclick="closeTutor()">&#x2715;</button></div>
   <div class="tm" id="tmsgs"></div>
-  <div class="tpi"><input id="tinp" placeholder="Pregunta en espanol..." onkeydown="if(event.key==='Enter')sendT()"><button onclick="sendT()">&#x2191;</button></div>
+  <div class="tpi"><input id="tinp" placeholder="Pregunta en español..." onkeydown="if(event.key==='Enter')sendT()"><button onclick="sendT()">&#x2191;</button></div>
  </div>
 </div>
 

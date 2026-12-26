@@ -230,7 +230,7 @@ var AGENTS = (function() {
   var TIPS = [
     'Las señales (R3) son 8 de las 45 preguntas y unos 17 puntos: después de las normas, lo que más vale.',
     'Para terminar en 20 min: no leas respuestas que ya sabes. Reconocimiento instantáneo = velocidad.',
-    'Los videos siempre son 2 en el examen. Si los dominas, son 6pts rápidos y seguros.',
+    'Los vídeos siempre son 2 en el examen: hasta 6 puntos entre los dos.',
     'Técnica de velocidad: en el examen real, responde primero las que sabes al 100%. Deja las dudosas para el final.',
     'No hay preguntas casi seguras: cada una sale en el 2-4 % de los exámenes. Lo que da puntos es la regla, no la pregunta suelta.',
     'R4 (Normas) tiene 25 preguntas por test — el bloque más grande. Vale unos 60 de los 97 puntos.',
@@ -706,7 +706,7 @@ var AGENTS = (function() {
           id:'cifras', emoji:'🔢', escalable:1, n:colaCif.length,
           t:'Cifras duras',
           detalle: eCif.automatizadas + '/' + eCif.total + ' fijadas · ' + colaCif.length + ' para hoy',
-          porque:'Metros, plazos y porcentajes no se deducen de ninguna regla: o se saben o se fallan. Son 38 preguntas del banco y 66 puntos, y las dos más frecuentes de todo el examen (el triángulo a 30 o a 100 metros) están aquí dentro.',
+          porque:'Metros, plazos y porcentajes no se deducen de ninguna regla: o se saben o se fallan. Son 38 preguntas del banco y 66 puntos, y aquí dentro está el triángulo: a 30 metros o, en autopista, a 100.',
           min: Math.max(3, Math.round(colaCif.length * 0.4)), fn:"openCifras()" });
       }
     }
@@ -732,7 +732,7 @@ var AGENTS = (function() {
     if (m.due > 0) {
       b.push({ prio:2, orden:5, id:'srs', emoji:'🔁', escalable:1, n:m.due, t:'Repaso vencido',
         detalle: m.due + ' preguntas tocan hoy',
-        porque:'Lo vencido es lo que estas a punto de olvidar. Repasarlo hoy vale mucho mas que manana.',
+        porque:'Lo vencido es lo que estás a punto de olvidar. Repasarlo hoy vale mucho más que mañana.',
         min: Math.max(2, Math.round(m.due * 0.4)), fn:"mod('srs')" });
     }
 
@@ -774,16 +774,16 @@ var AGENTS = (function() {
     if (confus > 0) {
       b.push({ prio:6, orden:6, id:'confus', emoji:'🔀', t:'Corregir confusiones',
         detalle: confus + ' donde fallas siempre igual',
-        porque:'No son despistes: eliges siempre la misma opcion equivocada. Hasta que no rompas el patron seguiran costandote puntos.',
+        porque:'No son despistes: eliges siempre la misma opción equivocada. Hasta que no rompas el patrón seguirán costándote puntos.',
         min: Math.max(3, Math.round(confus * 0.5)), fn:"mod('confus')" });
     }
 
     if (nuevas > 0) {
       var nomFase = FASE_INFO[fase];
       b.push({ prio:3, orden:2, id:'nuevas', emoji: nomFase.emoji, escalable:1, n:nuevas, t:'Material nuevo — ' + nomFase.n,
-        detalle: nuevas + ' preguntas que aun no has visto',
+        detalle: nuevas + ' preguntas que aún no has visto',
         porque: dias !== null
-          ? 'A este ritmo cubres todo el banco antes del examen (' + dias + ' dias). Menos hoy significa mas manana.'
+          ? 'A este ritmo cubres todo el banco antes del examen (' + dias + ' días). Menos hoy significa más mañana.'
           : nomFase.desc,
         min: Math.round(nuevas * 0.6), fn: "mod('fase" + fase + "')" });
     }
@@ -791,18 +791,18 @@ var AGENTS = (function() {
     if (falladasHoy > 0) {
       b.push({ prio:7, orden:7, id:'errores', emoji:'🎯', t:'Cerrar los fallos de hoy',
         detalle: falladasHoy + ' falladas sin recuperar',
-        porque:'Una pregunta fallada y no vuelta a acertar el mismo dia se pierde. Volver a acertarla hoy es lo que la fija.',
+        porque:'Una pregunta fallada y no vuelta a acertar el mismo día se pierde. Volver a acertarla hoy es lo que la fija.',
         min:4, fn:"mod('errors')" });
     }
 
     b.push({ prio:8, orden:8, id:'velocidad', emoji:'⚡', t:'Cierre cronometrado',
       detalle:'10 preguntas contrarreloj',
-      porque:'Acertar y acertar RAPIDO son dos habilidades distintas. Los <20 min se entrenan aparte.',
+      porque:'Acertar y acertar RÁPIDO son dos habilidades distintas. Los <20 min se entrenan aparte.',
       min:5, fn:"mod('quick')" });
 
     var toca = BRAIN.tocaCheckpoint();
     if (toca) {
-      b.push({ prio:9, orden:9, id:'prueba', emoji:'📏', t:'Prueba patron semanal',
+      b.push({ prio:9, orden:9, id:'prueba', emoji:'📏', t:'Prueba patrón semanal',
         detalle:'45 preguntas • 97 puntos • forma nueva',
         porque:'Misma estructura que el examen real y mismo reparto de puntos cada semana, para que la nota de una semana se pueda comparar con la de otra.',
         min:25, fn:"mod('prueba')" });
@@ -1155,7 +1155,7 @@ var AGENTS = (function() {
     var vidsDone=_countVideoDominados(s);
     var totalVids=typeof VIDS!=='undefined'?VIDS.length:56;
     insights.push({c:vidsDone>=15?'g':vidsDone>=8?'w':'b',
-      t:'F2 Videos: '+vidsDone+'/'+totalVids+' dominados',
+      t:'F2 Vídeos: '+vidsDone+'/'+totalVids+' dominados',
       b:'Siempre salen 2 en el examen. No todos valen 3 puntos. Son 58 preguntas y 57 clips: el 30 lleva dos (12008 y 12050), así que se estudian juntas.'
     });
 
@@ -1170,7 +1170,7 @@ var AGENTS = (function() {
       insights.push({c:m.avgTime<25?'g':m.avgTime<40?'w':'b',
         t:'Velocidad: '+Math.round(m.avgTime)+'s/preg',
         b:'Meta: <27s/preg para terminar en 20 min. '+
-          (m.avgTime>40?'Demasiado lento — practica reconocimiento instantáneo en F1 y videos.':
+          (m.avgTime>40?'Demasiado lento — practica reconocimiento instantáneo en F1 y vídeos.':
            m.avgTime<25?'¡Excelente velocidad! Mantén la precisión.':'Buen ritmo.')
       });
     }
