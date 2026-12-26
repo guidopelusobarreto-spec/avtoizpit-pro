@@ -5,7 +5,7 @@ if(typeof MREST==='undefined')var MREST=[];
 
 // Versión visible en Inicio y en Ajustes. Cambiarla en cada publicación,
 // a la vez que BUILD_ID de sw.js.
-var APP_VERSION = '8.8';
+var APP_VERSION = '8.9';
 var APP_FECHA   = '26.12.2026';   // última actualización de la app
 var BANCO_FECHA = '01.12.2026';   // edición del banco oficial
 
@@ -403,7 +403,7 @@ function buildAll() {
     if (q && q.id && typeof q.id === 'number' && !ALL_MAP[q.id]) ALL_MAP[q.id] = q;
   });
   ALL = Object.values(ALL_MAP);
-  // Inicializar frecuencias reales en BRAIN
+  AGENTS.valorar(ALL, [RANKED, TRAPS, PTS3, MULTI, MREST, VIDS]);
   BRAIN.initFreq(ALL);
   document.getElementById('hero-sub').textContent =
     ALL.length + ' preg \u2022 4 agentes \u2022 Simulacro Real \u2022 TTS bulgaro';
@@ -714,16 +714,15 @@ function mod(m) {
     title = '📋 Simulacro Real'; sub = '45 preg • 40 min • sin ayudas, como el oficial';
     explain=false; exam=true; timed=true; timeLimit=2400;
   } else if (m === 'ultimahora') {
-    // AGENTE 6: Última Hora — Top frecuentes no dominadas
+    // AGENTE 6: Última Hora — lo que no dominas y más puntos vale
     qs = AGENTS.buildUltimaHora(ALL, VIDS, 60);
     if (!qs.length) { toast('¡Todas dominadas! Haz un Simulacro Real.'); return; }
-    title = '⚡ Última Hora'; sub = qs.length + ' preg más probables del examen';
+    title = '⚡ Última Hora'; sub = qs.length + ' preg • lo que no dominas y más puntos vale';
     explain=true; exam=false; timed=false;
   } else if (m === 'videocrit') {
-    // Videos Críticos — los más frecuentes del examen
     qs = AGENTS.buildVideoCrit(VIDS);
     if (!qs.length) { toast('Sin preguntas de video'); return; }
-    title = '🎬 Videos Críticos'; sub = qs.length + ' situaciones reales más frecuentes';
+    title = '🎬 Vídeos'; sub = qs.length + ' vídeos • primero los que no dominas';
     explain=true; exam=false; timed=false;
   } else if (m === 'examdry') {
     // Examen Seco — sin feedback, condiciones reales КАТ
@@ -734,12 +733,12 @@ function mod(m) {
   } else if (m === 'fase1') {
     qs = AGENTS.buildFase1(ALL);
     if (!qs.length) { toast('Sin preguntas F1'); return; }
-    title = '🎯 F1: Casi-Seguras'; sub = '8 preg • en 1 de cada 4 tests de avtoizpit.com • 2pt c/u';
+    title = '🎯 Las que más puntos dan'; sub = qs.length + ' preg • según el reparto oficial';
     explain=true; exam=false; timed=false;
   } else if (m === 'fase2') {
     qs = AGENTS.buildVideoCrit(VIDS);
     if (!qs.length) { toast('Sin videos'); return; }
-    title = '🎬 F2: Videos Críticos'; sub = '20 videos • 3pt c/u • siempre 2 en el examen';
+    title = '🎬 F2: Vídeos'; sub = qs.length + ' vídeos • siempre 2 en el examen';
     explain=true; exam=false; timed=false;
   } else if (m === 'fase3') {
     var f3pool = ALL.filter(function(q){ return q.fase===3; })
@@ -753,7 +752,7 @@ function mod(m) {
     });
     qs = BRAIN.shA(f3pool.slice(0,40));
     if (!qs.length) { toast('Sin preguntas F3'); return; }
-    title = '💎 F3: 3 Puntos'; sub = '360 preg • 47% de los pts • priorizando las no dominadas';
+    title = '💎 F3: 3 Puntos'; sub = f3pool.length + ' preg • casi la mitad de los puntos';
     explain=true; exam=false; timed=false;
   } else if (m === 'fase4') {
     var s4=BRAIN.get();
@@ -771,7 +770,7 @@ function mod(m) {
   } else if (m === 'flash') {
     qs = AGENTS.buildFlash(ALL);
     if (!qs.length) { toast('Sin preguntas disponibles'); return; }
-    title = '⚡ Relámpago'; sub = '5 preg • 2 min • máxima frecuencia';
+    title = '⚡ Relámpago'; sub = '5 preg • 2 min • de las que más puntos dan';
     explain=true; exam=false; timed=true; timeLimit=120;
   } else if (m === 'signals') {
     // Señales visuales — solo preguntas de señales (Раздел 3)
@@ -779,7 +778,7 @@ function mod(m) {
       return (q.s||'').indexOf('3')>=0 && !q.v;
     }))).slice(0,30);
     if (!qs.length) { toast('Sin señales disponibles'); return; }
-    title = '🚦 Señales'; sub = '30 señales más frecuentes de la sección 3';
+    title = '🚦 Señales'; sub = '30 de la sección 3, al azar';
     explain=true; exam=false; timed=false;
   } else if (m === 'corrective') {
     // Corrective Feedback — las más falladas para reintento
@@ -799,13 +798,13 @@ function mod(m) {
     if (!secPool.length) { toast('Sin preguntas para Раздел '+secNum); return; }
     var sS = BRAIN.get();
     secPool.sort(function(a,b){
-      var ea = (sS.err[a.id]||0)*2 + (sS.seen[a.id]?0:8) + BRAIN.getFreq(a.id)*0.1;
-      var eb = (sS.err[b.id]||0)*2 + (sS.seen[b.id]?0:8) + BRAIN.getFreq(b.id)*0.1;
+      var ea = (sS.err[a.id]||0)*2 + (sS.seen[a.id]?0:8) + (a.val||0)*0.1;
+      var eb = (sS.err[b.id]||0)*2 + (sS.seen[b.id]?0:8) + (b.val||0)*0.1;
       return eb-ea;
     });
     qs = BRAIN.shA(secPool.slice(0,40));
     title = 'Раздел '+secNum+' — '+secName;
-    sub = qs.length+' preg • priorizando débiles y frecuentes';
+    sub = qs.length+' preg • primero tus fallos y las que más puntos dan';
     explain=true; exam=false; timed=false;
   } else if (m === 'search') {
     // Búsqueda — qs viene por parámetro global
@@ -868,10 +867,9 @@ function _diezElegir() {
     .sort(function(a,b){ return BRAIN.srsScore(b) - BRAIN.srsScore(a); }).slice(0, 4).forEach(usa);
   // hasta 2 situaciones falladas en el juego «Conducir»
   try { var _j = JSON.parse(localStorage.getItem('juego') || '{}'); Object.keys(_j).filter(function(i){ return _j[i] && !_j[i].ult; }).slice(0, 2).forEach(function(i){ usa(ALL_MAP[i]); }); } catch (err) {}
-  // el resto, nuevas: las que más salen y, entre medias, con imagen y sin ella
+  // el resto, nuevas: las que más puntos dan (AGENTS.valorar), alternando con imagen y sin ella
   var nueva = function(q){ return q && !vistas[q.id] && esVerificada(q); };
-  AGENTS.IDS_FASE1.map(function(i){ return ALL_MAP[i]; }).filter(nueva).slice(0, 4).forEach(usa);
-  var orden = RANKED.concat(ALL).map(function(q){ return ALL_MAP[q.id]; }).filter(nueva);
+  var orden = ALL.filter(nueva).sort(function(a,b){ return (b.val||0) - (a.val||0); });
   var con = orden.filter(function(q){ return q.i || q.v; }), sin = orden.filter(function(q){ return !q.i && !q.v; });
   for (var k = 0; ids.length < 10 && (k < con.length || k < sin.length); k++) { usa(sin[k]); usa(con[k]); }
   return ids;
@@ -1089,11 +1087,6 @@ function renderQ() {
   bdg(bdb,'bp',(q.p||1)+'pt');
   if (S.nivel && S.nivel.ops) bdg(bdb,'bm','Nivel '+S.nivel.n+' · '+S.nivel.t);
 
-  // NUEVO: Indicador de probabilidad real
-  var prob = BRAIN.getProb(q.id);
-  var heat = BRAIN.getHeatIcon(q.id);
-  if (heat) bdg(bdb,'bheat',heat+' '+prob+'%');
-  else if (q.f) bdg(bdb,'bf',(q.f/200*100).toFixed(0)+'%');
 
   if ((q.sim||0)>0.5) bdg(bdb,'bt','Trampa');
   var nc=(q.a||[]).filter(function(a){return a.ok;}).length;
@@ -2861,11 +2854,11 @@ function rendPodcastOptions() {
 
   // Listas para podcast
   var opciones = [
-    {id:'f1',   label:'🎯 F1 Casi-Seguras',   n:8,   desc:'Las 8 más probables del examen'},
-    {id:'f2',   label:'🎬 F2 Videos',          n:20,  desc:'Los 20 videos críticos'},
-    {id:'f3',   label:'💎 F3 Tres Puntos',     n:40,  desc:'Las 40 de 3pt más frecuentes'},
+    {id:'f1',   label:'🎯 Las que más puntos dan', n:20, desc:'Primero las que aún no has visto'},
+    {id:'f2',   label:'🎬 F2 Videos',          n:20,  desc:'Primero los que no dominas'},
+    {id:'f3',   label:'💎 F3 Tres Puntos',     n:40,  desc:'40 de 3 puntos, de todos los temas'},
     {id:'err',  label:'🎯 Mis Errores',        n:15,  desc:'Las que más has fallado'},
-    {id:'all',  label:'📚 Banco Completo',     n:100, desc:'Todas las preguntas de alta frecuencia'},
+    {id:'all',  label:'📚 Banco Completo',     n:100, desc:'Las 100 que más puntos dan'},
     {id:'srs',  label:'📅 SRS Pendientes',     n:25,  desc:'Las que toca repasar hoy'},
   ];
 
@@ -2887,9 +2880,9 @@ function startPodcastMode(tipo) {
   var s = BRAIN.get();
 
   if (tipo === 'f1') {
-    pool = ALL.filter(function(q){ return AGENTS.IDS_FASE1.indexOf(q.id)>=0; });
+    pool = AGENTS.buildFase1(ALL);
   } else if (tipo === 'f2') {
-    pool = (typeof VIDS!=='undefined') ? AGENTS.buildVideoCrit(VIDS) : [];
+    pool = (typeof VIDS!=='undefined') ? AGENTS.buildVideoCrit(VIDS).slice(0,20) : [];
   } else if (tipo === 'f3') {
     pool = ALL.filter(function(q){ return q.fase===3; })
       .sort(function(a,b){return (b.val||0)-(a.val||0);}).slice(0,40);
@@ -2900,8 +2893,7 @@ function startPodcastMode(tipo) {
   } else if (tipo === 'srs') {
     pool = AGENTS.getSRSQueue(ALL).slice(0,25);
   } else {
-    // all — top 100 por frecuencia
-    pool = ALL.filter(function(q){return BRAIN.getFreq(q.id)>=5 && !q.v;})
+    pool = ALL.filter(function(q){return !q.v;})
       .sort(function(a,b){return (b.val||0)-(a.val||0);}).slice(0,100);
   }
 
@@ -3159,12 +3151,9 @@ window.openMisionDia = openMisionDia;
 // ── REPASO NOCTURNO ───────────────────────────────────────────────
 function modoNocturno() {
   // 10 preguntas F1+F2, máximo 5 min — para antes de dormir
-  var f1 = ALL.filter(function(q){ return AGENTS.IDS_FASE1.indexOf(q.id)>=0; });
+  var f1 = AGENTS.buildFase1(ALL).slice(0,8);
   var f2 = typeof VIDS!=='undefined' ?
-    (VIDS||[]).sort(function(a,b){
-      var ia=AGENTS.TOP_VIDS.indexOf(a.v||0), ib=AGENTS.TOP_VIDS.indexOf(b.v||0);
-      return (ia<0?99:ia)-(ib<0?99:ib);
-    }).slice(0,5) : [];
+    AGENTS.ordenVids(VIDS).slice(0,5) : [];
   var pool = BRAIN.shuffle([].concat(f1,f2)).slice(0,10);
   if (!pool.length) { toast('Sin preguntas para repaso nocturno'); return; }
   pool = BRAIN.shA(pool);
@@ -3181,12 +3170,12 @@ function modoSeñalesVisual() {
   // Solo señales con imagen — mostrar imagen, elegir nombre
   var señales = ALL.filter(function(q){
     return (q.s||'').indexOf('3')>=0 && q.i && !q.v && q.es;
-  }).sort(function(a,b){return BRAIN.getFreq(b.id)-BRAIN.getFreq(a.id);});
+  }).sort(function(a,b){return (b.val||0)-(a.val||0);});
 
   if (!señales.length) { toast('Sin señales con imagen'); return; }
   begin({
     mode:'señales_visual', title:'🚦 Señales Visuales',
-    sub:señales.length+' señales • imagen → identificar • por frecuencia real',
+    sub:señales.length+' señales • imagen → identificar',
     qs:BRAIN.shA(señales.slice(0,40)), explain:true, exam:false, timed:false
   });
 }
@@ -3389,12 +3378,11 @@ function doSearch() {
 
   res.innerHTML = '<div style="color:#8b949e;font-size:0.68rem;margin-bottom:8px">'+found.length+' resultado'+(found.length>1?'s':'')+'</div>' +
     found.map(function(item){
-      var heat = BRAIN.getHeatIcon(item.id);
       var es = (item.es||'').substring(0,80);
       var bg = (item.bg||'').substring(0,60);
-      return '<div class="search-result" onclick="launchSearch('+item.id+')" style="padding:10px;margin-bottom:6px;background:var(--bg2);border-radius:8px;cursor:pointer;border-left:3px solid '+(heat?'#f97316':'var(--bg4)')+'">'+
+      return '<div class="search-result" onclick="launchSearch('+item.id+')" style="padding:10px;margin-bottom:6px;background:var(--bg2);border-radius:8px;cursor:pointer;border-left:3px solid '+((item.p||1)===3?'#f97316':'var(--bg4)')+'">'+
         '<div style="font-size:0.72rem;font-weight:600;color:var(--fg)">'+esc(es||bg)+'</div>'+
-        '<div style="font-size:0.62rem;color:#8b949e;margin-top:2px">'+(item.p||1)+'pt • '+(item.s||'')+(heat?' • '+heat+' '+BRAIN.getProb(item.id)+'%':'')+'</div>'+
+        '<div style="font-size:0.62rem;color:#8b949e;margin-top:2px">'+(item.p||1)+'pt • '+(item.s||'')+'</div>'+
         '</div>';
     }).join('');
 }

@@ -106,7 +106,7 @@ var BRAIN = (function() {
     window.addEventListener('beforeunload', _volcar);
   }
 
-  // ─── Frecuencias reales ───────────────────────────────────────────
+  // ─── Frecuencias: las del reparto oficial (AGENTS.valorar) ────────
   var FREQ_REAL = {};
 
   function initFreq(all) {
@@ -115,8 +115,8 @@ var BRAIN = (function() {
 
   function getFreq(id) { return FREQ_REAL[id] || 0; }
 
-  // Probabilidad REAL de aparecer en un examen: f = veces que salio en los
-  // 200 tests analizados, asi que p = f/200. Sin multiplicadores inventados.
+  // Probabilidad de salir en un examen: f = veces que saldria en 200
+  // examenes con el reparto oficial, asi que p = f/200.
   function getProb(id) {
     var f = getFreq(id);
     if (!f) return 0;
@@ -181,7 +181,7 @@ var BRAIN = (function() {
       STATE.totalStudySec       = (STATE.totalStudySec||0) + timeSpentSec;
     }
 
-    var freqBoost = getFreq(id) >= 30 ? 0 : getFreq(id) >= 15 ? 1 : 2;
+    var freqBoost = 2;                              // dias que se adelanta el repaso; todas salen casi por igual
     var iv = 1;
     // CONFIANZA × RESULTADO. La señal dice qué clase de saber hay detrás:
     //   falsa = seguro y fallada    suerte = adivinada y acertada
@@ -972,8 +972,7 @@ var BRAIN = (function() {
     if (conf === 'doubt')  s += 10;                 // marcada dificil
     else if (conf === 'unsure') s += 7;             // insegura
     if (_hasUnknownVocab(q)) s += 5;                // vocabulario que no sabe
-    s += getFreq(id) / 20;                          // frecuencia real
-    if (getFreq(id) >= 30 && err) s += 10;          // frecuente Y fallada
+    if (q.p === 3 && err) s += 4;                   // fallada y de 3 puntos
     s += (q.val || 0) / 20;                         // valor estrategico f x p
     s += (4 - (q.fase || 4)) * 3;                   // fases bajas primero
 

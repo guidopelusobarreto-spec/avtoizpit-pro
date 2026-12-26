@@ -367,7 +367,7 @@ window.onerror = function(msg, src, line, col, err) {
    <button class="card" onclick="modoVelocidad()"><span class="ci">&#x26A1;</span><span class="ct">Modo velocidad</span><span class="cd">Meta por pregunta &bull; terminar en menos de 15 min</span></button>
    <button class="card" onclick="mod('quick')"><span class="ci">&#x1F680;</span><span class="ct">R&aacute;pido</span><span class="cd">10 preg &bull; 5 min</span></button>
    <button class="card" onclick="mod('flash')"><span class="ci">&#x26A1;</span><span class="ct">Rel&aacute;mpago</span><span class="cd">5 preg &bull; 2 min</span></button>
-   <button class="card" onclick="mod('ultimahora')"><span class="ci">&#x1F525;</span><span class="ct">&Uacute;ltima hora</span><span class="cd">Las m&aacute;s frecuentes que no dominas</span></button>
+   <button class="card" onclick="mod('ultimahora')"><span class="ci">&#x1F525;</span><span class="ct">&Uacute;ltima hora</span><span class="cd">Lo que no dominas y m&aacute;s puntos vale</span></button>
   </div>
   <div style="height:70px"></div>
  </div>
@@ -411,8 +411,8 @@ window.onerror = function(msg, src, line, col, err) {
  </div>
 </div>
 <div id="s-sets" class="screen">
- <div class="hdr"><button class="back" onclick="show('home')">&#x2190;</button><div><div class="htitle">Sets por Frecuencia</div><div class="hsub">200 tests reales avtoizpit.com</div></div></div>
- <div style="padding:7px 16px;font-size:0.6rem;color:#8b949e;background:#161b22;border-bottom:1px solid #2d333b;flex-shrink:0">Set 1 = mas probables. Empieza siempre aqui.</div>
+ <div class="hdr"><button class="back" onclick="show('home')">&#x2190;</button><div><div class="htitle">Sets por Frecuencia</div><div class="hsub">Tests de pr&aacute;ctica de avtoizpit.com</div></div></div>
+ <div style="padding:7px 16px;font-size:0.6rem;color:#8b949e;background:#161b22;border-bottom:1px solid #2d333b;flex-shrink:0">Este orden no es oficial: usa mejor las 10 de hoy.</div>
  <div class="scr" id="sets-c"></div>
 </div>
 <div id="s-q" class="screen">
@@ -745,7 +745,7 @@ window.onerror = function(msg, src, line, col, err) {
   <div class="sett-row" style="font-size:0.6rem;color:#8b949e;line-height:1.8">
    <span id="info-ver">Авто Изпит PRO</span><br>
    MREST 100% traducido ES • Superlearning integrado<br>
-   Frecuencias: 200 tests de práctica de avtoizpit.com (no oficiales)
+   Orden de estudio: reparto oficial del examen (ИААА, proyecto de 2024)
   </div>
  </div>
 </div>
@@ -829,6 +829,7 @@ window.onerror = function(msg, src, line, col, err) {
     ALL = Object.values(ALL_MAP);
     window.ALL = ALL;
     window.ALL_MAP = ALL_MAP;
+    if (typeof AGENTS !== 'undefined') AGENTS.valorar(ALL, sources);
     if (typeof BRAIN !== 'undefined') BRAIN.initFreq(ALL);
     var sub = document.getElementById('hero-sub');
     if (sub) sub.textContent = ALL.length + ' preg • 4 agentes • Simulacro Real • TTS búlgaro';

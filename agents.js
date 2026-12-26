@@ -1,18 +1,15 @@
 // ═══════════════════════════════════════════════════════════════════
-// AGENTS.JS v6.0 — Plan Máxima Puntuación / Mínimo Tiempo
-// Basado en 10.000 tests reales del plan 237 (±1% margen)
-//
+// AGENTS.JS v7.0 — Plan Máxima Puntuación / Mínimo Tiempo
 // OBJETIVO: 97/97 pts, terminar en <20 minutos
 //
-// FASES DE ENTRENAMIENTO (orden por ROI):
-//   F1: 8 preguntas casi-seguras (>20% freq) → dominar PRIMERO
-//   F2: 20 videos críticos (3pt, 5-11% freq) → ahorran tiempo en examen
-//   F3: 360 preguntas de 3pt frecuentes → 47 pts esperados
-//   F4: resto del banco → completar cobertura
-//
-// TOP 15 VIDEOS por frecuencia real (plan 237, 666 tests):
-//   vid 61(11%) 58(11%) 48(10%) 46(9%) 51(9%) 52(9%) 53(9%)
-//   45(8%) 47(7%) 49(7%) 50(7%) 17(5%) 59(5%) 62(5%) 55(4%)
+// ORDEN DE ESTUDIO (desde la 8.9): por los puntos que cada pregunta puede dar
+// según el reparto oficial de la ИААА. Lo calcula valorar() al arrancar. El
+// campo «f» de los archivos de datos viene de tests de práctica de
+// avtoizpit.com y ya no se usa: valorar() lo sustituye en memoria.
+//   F1: las de 3 puntos de señales, semáforo y agente (las que más dan)
+//   F2: vídeos (siempre 2 en el examen)
+//   F3: las de 3 puntos de normas → casi la mitad de los puntos
+//   F4: resto del banco
 // ═══════════════════════════════════════════════════════════════════
 
 var AGENTS = (function() {
@@ -28,17 +25,40 @@ var AGENTS = (function() {
     return {v:v, d:d};
   }
 
-  // Videos ordenados por frecuencia REAL (plan 237, 666 tests)
-  var TOP_VIDS = [61,58,48,46,51,52,53,45,47,49,50,17,59,62,55,10,16,60,57,56];
+  // Vídeos: en el examen todos salen por igual. Primero los que no dominas,
+  // después los de más puntos.
+  function ordenVids(vids) {
+    var d = {}; (vids || []).forEach(function (q) { d[q.id] = BRAIN.isDominated(q.id) ? 1 : 0; });
+    return [].concat(vids || []).sort(function (a, b) { return d[a.id] - d[b.id] || (b.val || 0) - (a.val || 0); });
+  }
 
-  // IDs de las 8 preguntas CASI SEGURAS (>20% de tests)
-  var IDS_FASE1 = [6325,6327,11733,5658,6034,5428,6326,11734];
+  var IDS_FASE1 = [];                                 // la llena valorar()
+
+  // Pone a cada pregunta, en TODAS sus copias:
+  //   f    = veces que saldría en 200 exámenes con el reparto oficial
+  //   val  = f × puntos. A igual valor se reparte por tipos, para que no
+  //          salgan seguidas las 116 de prioridad en cruces.
+  //   fase = 1 a 4 (arriba)
+  function valorar(todas, copias) {
+    var tipo = typeof TIPO_DE !== 'undefined' ? TIPO_DE : {}, g = {}, V = {};
+    todas.forEach(function (q) {
+      var f = Math.round(prob(q, todas) * 2000) / 10, v = !!(q.v || q.rta_v), p = q.p || 1;
+      var x = V[q.id] = {f:f, val:f * p, fase: v ? 2 : p === 3 ? (_sec(q) === 3 ? 1 : 3) : 4};
+      var k = x.fase + '|' + x.val.toFixed(1) + '|' + ((tipo[q.id] || {}).id || ''); (g[k] = g[k] || []).push(q.id);
+    });
+    Object.keys(g).forEach(function (k) {             // la 1.ª de cada tipo antes que la 2.ª…, en proporción
+      g[k].forEach(function (id, i) { V[id].val = Math.round((V[id].val + 0.09 * (1 - (i + 0.5) / g[k].length)) * 1e5) / 1e5; });
+    });
+    IDS_FASE1.length = 0;
+    todas.forEach(function (q) { if (V[q.id].fase === 1) IDS_FASE1.push(q.id); });
+    (copias || []).concat([todas]).forEach(function (l) { l.forEach(function (q) { if (q && V[q.id]) Object.assign(q, V[q.id]); }); });
+  }
 
   // Nombres de fases para el Coach
   var FASE_INFO = {
-    1: {n:'Casi Seguras', desc:'8 preguntas que salen en 1 de cada 4 tests de avtoizpit.com', emoji:'🎯'},
-    2: {n:'Videos Críticos', desc:'20 videos 3pt — ahorran 2 min en examen', emoji:'🎬'},
-    3: {n:'3 Puntos',  desc:'360 preg 3pt >3% freq — el 47% de los pts', emoji:'💎'},
+    1: {n:'Las que más puntos dan', desc:'Semáforo y agente, 3 puntos cada una', emoji:'🎯'},
+    2: {n:'Vídeos', desc:'Siempre salen 2 en el examen', emoji:'🎬'},
+    3: {n:'3 Puntos',  desc:'Las de 3 puntos de normas: casi la mitad de los puntos', emoji:'💎'},
     4: {n:'Banco Completo', desc:'resto del banco para cobertura total', emoji:'📚'},
   };
 
@@ -182,9 +202,9 @@ var AGENTS = (function() {
 
   // ─── Detectar fase actual ─────────────────────────────────────────
   function _detectarFaseActual(s) {
-    // F1: ¿tiene las 8 casi-seguras dominadas?
+    // F1: ¿domina el 90 % de las que más puntos dan?
     var f1done = BRAIN.countDominated(IDS_FASE1);
-    if(f1done < IDS_FASE1.length) return 1;
+    if(f1done < IDS_FASE1.length * 0.9) return 1;
 
     // F2: ¿tiene los videos críticos dominados?
     var vidsDone = _countVideoDominados(s);
@@ -212,7 +232,7 @@ var AGENTS = (function() {
     'Para terminar en 20 min: no leas respuestas que ya sabes. Reconocimiento instantáneo = velocidad.',
     'Los videos siempre son 2 en el examen. Si los dominas, son 6pts rápidos y seguros.',
     'Técnica de velocidad: en el examen real, responde primero las que sabes al 100%. Deja las dudosas para el final.',
-    'Las 8 «casi seguras» salen en 1 de cada 4 tests de práctica de avtoizpit.com. En el examen oficial no se sabe, pero son fáciles de aprender.',
+    'No hay preguntas casi seguras: cada una sale en el 2-4 % de los exámenes. Lo que da puntos es la regla, no la pregunta suelta.',
     'R4 (Normas) tiene 25 preguntas por test — el bloque más grande. Vale unos 60 de los 97 puntos.',
     'Examen seco cronometrado 2x por semana: la única forma de entrenar la velocidad real.',
     'Las multirespuesta: selecciona la 1ª, PAUSA, busca la 2ª antes de confirmar.',
@@ -373,10 +393,10 @@ var AGENTS = (function() {
   // sección todas pesan igual, porque la ИААА no publica otra cosa.
   var _K = null;
   var _P = null;
-  function prob(q) {                                  // probabilidad de que salga en un examen
-    if (!_P) {
-      _P = {n:{}, v:0, vs:{}};
-      ALL.forEach(function (x) { var s = _sec(x); if (x.v || x.rta_v) { _P.v++; _P.vs[s] = (_P.vs[s] || 0) + 1; } else _P.n[s] = (_P.n[s] || 0) + 1; });
+  function prob(q, todas) {                                  // probabilidad de que salga en un examen
+    if (!_P || (todas && _P.t !== todas)) {
+      _P = {n:{}, v:0, vs:{}, t:todas || ALL};
+      _P.t.forEach(function (x) { var s = _sec(x); if (x.v || x.rta_v) { _P.v++; _P.vs[s] = (_P.vs[s] || 0) + 1; } else _P.n[s] = (_P.n[s] || 0) + 1; });
     }
     if (q.v || q.rta_v) return 2 / _P.v;
     var s = _sec(q); return (DIST_REAL[s] - 2 * (_P.vs[s] || 0) / _P.v) / _P.n[s];
@@ -889,11 +909,14 @@ var AGENTS = (function() {
     return (BRAIN.interleave ? BRAIN.interleave(qs) : qs);
   }
 
-  // ─── AGENTE 3: Modo Fase 1 — Las 8 Casi-Seguras ─────────────────
+  // ─── AGENTE 3: Las que más puntos dan ───────────────────────────
+  // 20 por sesión. Primero las que no has visto; si no quedan, las que aún
+  // no dominas. Los vídeos tienen su propio modo.
   function buildFase1(all) {
-    var f1 = all.filter(function(q){ return IDS_FASE1.indexOf(q.id)>=0; });
-    if(!f1.length) f1 = all.filter(function(q){return q.fase===1;}).slice(0,8);
-    return _shA(f1);
+    var seen = BRAIN.get().seen || {};
+    var l = all.filter(function(q){ return !(q.v||q.rta_v) && !BRAIN.isDominated(q.id); })
+      .sort(function(a,b){ return (seen[a.id]?1:0)-(seen[b.id]?1:0) || (b.val||0)-(a.val||0); });
+    return _shA(l.slice(0,20));
   }
 
   // Cambia preguntas (nunca los vídeos) por otras de la misma sección que
@@ -1013,10 +1036,7 @@ var AGENTS = (function() {
       if(!added||result.length>=40) break;
     }
     // Añadir videos top
-    var topVids=(vids||[]).sort(function(a,b){
-      var ia=TOP_VIDS.indexOf(a.v||0),ib=TOP_VIDS.indexOf(b.v||0);
-      return (ia<0?99:ia)-(ib<0?99:ib);
-    });
+    var topVids=ordenVids(vids).slice(0,20);
     return _shA(result.concat(BRAIN.shuffle(topVids).slice(0,Math.max(0,45-result.length))));
   }
 
@@ -1025,28 +1045,20 @@ var AGENTS = (function() {
     n=n||45;
     var s=BRAIN.get();
     var scored=all.map(function(q){
-      var freq=BRAIN.getFreq(q.id);
-      if(freq<2) return null;
+      if(q.v||q.rta_v||BRAIN.isDominated(q.id)) return null;
       var r=(s.seen||{})[q.id];
-      var score=freq + (q.val||0)*0.3;
-      if(!r) score+=25;
-      else {
+      var score=q.val||0;
+      if(r) {                                         // fallada antes que nueva
         var er=r.w/(r.c+r.w+0.1);
         score+=er*20;
-        if(BRAIN.isDominated(q.id)) score-=20;
         if((s.conf||{})[q.id]==='sure'&&r.c>=2) score-=15;
       }
-      // F1 siempre en Última Hora
-      if(IDS_FASE1.indexOf(q.id)>=0) score+=50;
       return {q,score};
     }).filter(Boolean).sort(function(a,b){return b.score-a.score;});
 
     var out=scored.slice(0,n).map(function(x){return x.q;});
-    // Siempre incluir top 5 videos
-    var topVids5=(vids||[]).sort(function(a,b){
-      var ia=TOP_VIDS.indexOf(a.v||0),ib=TOP_VIDS.indexOf(b.v||0);
-      return (ia<0?99:ia)-(ib<0?99:ib);
-    }).slice(0,5);
+    // Y 5 vídeos de los que no dominas
+    var topVids5=ordenVids(vids).filter(function(v){return !BRAIN.isDominated(v.id);}).slice(0,5);
     topVids5.forEach(function(v){
       if(!out.find(function(o){return o.id===v.id;})) out.push(v);
     });
@@ -1057,23 +1069,18 @@ var AGENTS = (function() {
   function buildFlash(all) {
     var s=BRAIN.get();
     // Los 5 con mayor valor estratégico no dominados
-    return _shA(all.filter(function(q){return BRAIN.getFreq(q.id)>=10;})
+    return _shA(BRAIN.shuffle(all.filter(function(q){return !(q.v||q.rta_v) && !BRAIN.isDominated(q.id);}))
       .map(function(q){
         var r=(s.seen||{})[q.id];
-        var score=(q.val||0)*2;
-        if(!r) score+=30;
-        else {var er=r.w/(r.c+r.w+0.1);score+=er*20;}
-        if(IDS_FASE1.indexOf(q.id)>=0) score+=50;
+        var score=Math.round(q.val||0);
+        if(r) {var er=r.w/(r.c+r.w+0.1);score+=er*20;}
         return {q,score};
       }).sort(function(a,b){return b.score-a.score;}).slice(0,5).map(function(x){return x.q;}));
   }
 
   function buildVideoCrit(vids) {
     if(!vids||!vids.length) return [];
-    return _shA([].concat(vids).sort(function(a,b){
-      var ia=TOP_VIDS.indexOf(a.v||0),ib=TOP_VIDS.indexOf(b.v||0);
-      return (ia<0?99:ia)-(ib<0?99:ib);
-    }));
+    return _shA(ordenVids(vids));
   }
 
   function buildCorrectiveFeedback(all, failedIds) {
@@ -1137,11 +1144,11 @@ var AGENTS = (function() {
       b:FASE_INFO[fase].desc
     });
 
-    // F1: casi-seguras
+    // F1: las que más puntos dan
     var f1done=BRAIN.countDominated(IDS_FASE1);
-    insights.push({c:f1done===8?'g':f1done>=4?'w':'b',
-      t:'F1 Casi-Seguras: '+f1done+'/8 dominadas',
-      b:'Salen en 1 de cada 4 tests de avtoizpit.com (práctica, no oficiales). Cada una = 2pts casi garantizados. IDs: '+IDS_FASE1.join(', ')
+    insights.push({c:f1done>=IDS_FASE1.length*0.9?'g':f1done>=IDS_FASE1.length/2?'w':'b',
+      t:'F1 Las que más puntos dan: '+f1done+'/'+IDS_FASE1.length+' dominadas',
+      b:'Son las de 3 puntos de dos temas: el semáforo y el agente.'
     });
 
     // F2: videos
@@ -1149,13 +1156,13 @@ var AGENTS = (function() {
     var totalVids=typeof VIDS!=='undefined'?VIDS.length:56;
     insights.push({c:vidsDone>=15?'g':vidsDone>=8?'w':'b',
       t:'F2 Videos: '+vidsDone+'/'+totalVids+' dominados',
-      b:'Exactamente 2 en cada uno de los 200 tests de práctica medidos, sin una excepción. No siempre valen 3 puntos: la media real es 5,1 puntos por examen. Son 57 preguntas en total y el clip 30 lleva dos (12008 y 12050), así que se estudian juntas.'
+      b:'Siempre salen 2 en el examen. No todos valen 3 puntos. Son 58 preguntas y 57 clips: el 30 lleva dos (12008 y 12050), así que se estudian juntas.'
     });
 
     // F3: 3pt
     insights.push({c:m.p3pct>=80?'g':m.p3pct>=50?'w':'b',
       t:'F3 Tres Puntos: '+m.p3pct+'% dominadas',
-      b:'37% de los puntos del examen. Con 360 preg de 3pt dominadas → 53/97 pts esperados.'
+      b:'Las de 3 puntos dan más de la mitad de la nota: unas 19 preguntas y 57 de los 97 puntos.'
     });
 
     // Velocidad
@@ -1219,7 +1226,7 @@ var AGENTS = (function() {
     buildRealExam, buildAdaptive, buildUltimaHora,
     buildFlash, buildVideoCrit, buildCorrectiveFeedback, buildExamFrom,
     detectPatterns, getFullAnalysis,
-    prob, IDS_FASE1, TOP_VIDS, DIST_REAL, FASE_INFO
+    prob, valorar, ordenVids, IDS_FASE1, DIST_REAL, FASE_INFO
   };
 
 })();
