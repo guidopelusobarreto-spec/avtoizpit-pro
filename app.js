@@ -5,7 +5,7 @@ if(typeof MREST==='undefined')var MREST=[];
 
 // Versión visible en Inicio y en Ajustes. Cambiarla en cada publicación,
 // a la vez que BUILD_ID de sw.js.
-var APP_VERSION = '8.9.2';
+var APP_VERSION = '8.9.3';
 var APP_FECHA   = '26.12.2026';   // última actualización de la app
 var BANCO_FECHA = '01.12.2026';   // edición del banco oficial
 
@@ -4183,7 +4183,7 @@ function rendProg(){
   if(typeof TRAPS!=='undefined')  mods.push([TRAPS,'Trampas']);
   if(typeof PTS3!=='undefined')   mods.push([PTS3,'3 Pts']);
   if(typeof MULTI!=='undefined')  mods.push([MULTI,'Multi']);
-  if(typeof VIDS!=='undefined')   mods.push([VIDS,'Videos']);
+  if(typeof VIDS!=='undefined')   mods.push([VIDS,'Vídeos']);
   if(typeof ALL!=='undefined')    mods.push([ALL,'Todo']);
   mods.forEach(function(item){
     var arr=item[0],n=item[1];
