@@ -5,7 +5,7 @@ if(typeof MREST==='undefined')var MREST=[];
 
 // Versión visible en Inicio y en Ajustes. Cambiarla en cada publicación,
 // a la vez que BUILD_ID de sw.js.
-var APP_VERSION = '7.0';
+var APP_VERSION = '7.5';
 var APP_FECHA   = '26.12.2026';   // última actualización de la app
 var BANCO_FECHA = '01.12.2026';   // edición del banco oficial
 
@@ -865,6 +865,8 @@ function _diezElegir() {
   var vistas = BRAIN.get().seen, ahora = new Date();
   ALL.filter(function(q){ return vistas[q.id] && new Date(vistas[q.id].due) <= ahora; })
     .sort(function(a,b){ return BRAIN.srsScore(b) - BRAIN.srsScore(a); }).slice(0, 4).forEach(usa);
+  // hasta 2 situaciones falladas en el juego «Conducir»
+  try { var _j = JSON.parse(localStorage.getItem('juego') || '{}'); Object.keys(_j).filter(function(i){ return _j[i] && !_j[i].ult; }).slice(0, 2).forEach(function(i){ usa(ALL_MAP[i]); }); } catch (err) {}
   // el resto, nuevas: las que más salen y, entre medias, con imagen y sin ella
   var nueva = function(q){ return q && !vistas[q.id] && esVerificada(q); };
   AGENTS.IDS_FASE1.map(function(i){ return ALL_MAP[i]; }).filter(nueva).slice(0, 4).forEach(usa);
