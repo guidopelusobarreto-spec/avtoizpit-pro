@@ -6,16 +6,22 @@
 //    Documentos: ал. 1. Cinturón y móvil: ал. 4. Mal aparcado: ал. 2 y 4.
 //    (la ley los da en levas; aquí, al cambio oficial de 1,95583)
 //  · Viñeta y tasa compensatoria: bgtoll.bg, tarifa desde el 01.08.2026.
+//  · Seguro obligatorio: Кодекс за застраховането чл. 638, y ЗДвП чл. 171 (т. 1 «е», т. 2 «в»).
+//    ГТП (revisión anual): ЗДвП чл. 147 y 181. Sin permiso: чл. 171, т. 2а, чл. 177 y НК чл. 343в.
 //  · Zona azul de Sofía y cepo: prensa y guías de 2026 (1,02 €/h y 15,34 €).
-// Lo inventado para el juego lo dice la pantalla (sueldo, extintor).
+// Lo inventado para el juego lo dice la pantalla (sueldo, extintor, precio del seguro y de la revisión).
 // ═══════════════════════════════════════════════════════════════════
 (function () {
   var U = JUEGO_UI, D = U.d, L = JUEGO.L, CLAVE = 'juego_vida';
   function $(i) { return document.getElementById(i); }
   function azar(l) { return l[Math.floor(Math.random() * l.length)]; }
   function eu(n) { return n.toFixed(2).replace('.', ',') + ' €'; }
-  function nuevo() { return {dinero:150, dia:1, vin:0, multas:[], retirado:false}; }
-  function V() { try { return Object.assign(nuevo(), JSON.parse(localStorage.getItem(CLAVE) || '{}')); } catch (e) { return nuevo(); } }
+  function nuevo() { return {dinero:150, dia:1, vin:0, multas:[], retirado:false, parado:false}; }
+  function V() {
+    var v; try { v = Object.assign(nuevo(), JSON.parse(localStorage.getItem(CLAVE) || '{}')); } catch (e) { v = nuevo(); }
+    if (!v.go) v.go = v.dia + 1; if (!v.gtp) v.gtp = v.dia + 2;      // seguro y revisión: último día en que valen
+    return v;
+  }
   function guarda(v) { v.dinero = Math.round(v.dinero * 100) / 100; try { localStorage.setItem(CLAVE, JSON.stringify(v)); } catch (e) {} }
   function cobra(n) { var v = V(); v.dinero += n; guarda(v); U.pintar(); }
 
@@ -31,6 +37,8 @@
     var v = V(), G = U.estado(); v.multas.push({d:d, e:Math.round(e * 100) / 100, tipo:tipo, ley:ley, dia:v.dia}); guarda(v);
     if (G) { G.nMultas = (G.nMultas || 0) + 1; G.limpio = false; }
   }
+  function retirar(G, por) { var w = V(); w.retirado = true; w.motivo = por; guarda(w); acabar(G); }
+  function acabar(G) { G.lista = G.lista.slice(0, G.i + 1); }      // el viaje termina aquí
   function cartel(t) { var c = $('jg-ok'), G = U.estado(); c.innerHTML = t; c.style.display = 'block'; clearTimeout(G.tOk); G.tOk = setTimeout(function () { c.style.display = 'none'; }, 3500); }
 
   // ── LA RUTA: autopista, carretera y pueblo ────────────────────────
@@ -62,7 +70,7 @@
         if (r.ya || y < r.y) return; r.ya = 1; var h = limite(e, r.y), ex = Math.round(v - h.lim); if (ex <= 3) return;      // margen del juego
         var m = porVelocidad(ex, h.pueblo); multar('Radar: ' + Math.round(v) + ' km/h con límite ' + h.lim, m.e, m.meses ? 'fija' : 'camara', 'чл. 182, ал. ' + (h.pueblo ? 1 : 2)); G.flash = 1; U.pip([[1400, 0, 0.08, 'square']]);
         cartel('📸 <b>Radar:</b> ibas a ' + Math.round(v) + ' con límite ' + h.lim + '. ' + eu(m.e) + (m.meses ? ' y ' + m.meses + ' meses sin permiso' : ''));
-        if (m.meses) { var w = V(); w.retirado = true; guarda(w); G.lista = G.lista.slice(0, G.i + 1); }
+        if (m.meses) retirar(G, 'Un radar te pilló a ' + Math.round(v) + ' con límite ' + h.lim + ': ' + m.meses + ' meses sin permiso.');
       });
       return null;
     },
@@ -117,8 +125,49 @@
         if (cad) { multar('Extintor sin revisar', 25.56, 'agente', 'чл. 183, ал. 2, т. 5'); l.push('🧯 Extintor sin revisar: 25,56 €'); } else l.push('🧯 Extintor: bien');
         if (x.papeles) l.push('📄 Documentos: bien'); else { multar('No llevas los documentos', 15.34, 'agente', 'чл. 183, ал. 1'); l.push('📄 Sin documentos: 15,34 €'); }
         if (x.cinturon) l.push('🪢 Cinturón: bien'); else { multar('Sin cinturón', 51.13, 'agente', 'чл. 183, ал. 4'); l.push('🪢 Sin cinturón: 51,13 €'); }
+        if (V().gtp >= V().dia) l.push('🔍 Revisión anual (ГТП): bien'); else { multar('Sin la revisión anual (ГТП)', 51.13, 'agente', 'чл. 181, т. 1'); l.push('🔍 Revisión anual (ГТП) caducada: 51,13 €. Solo por eso no te retienen el coche; sí lo hacen si tiene una avería peligrosa.'); }
+        l.push(V().go >= V().dia ? '🛡️ Seguro: bien' : '🛡️ Seguro caducado. Esto es más serio…');
         return l.map(esc).join('<br>');
-      })(function () { if (V().multas.length > n) boletin(n, sig); else sig(); });
+      })(function () { var fin = function () { if (V().go < V().dia) sinSeguro(G, sig); else sig(); }; if (V().multas.length > n) boletin(n, fin); else fin(); });
+  }
+  function sinSeguro(G, sig) {
+    multar('Coche sin seguro obligatorio', 127.82, 'fija', 'Кодекс за застраховането, чл. 638');
+    elegir('<div class="jg-t">🛡️ Coche sin seguro</div><div class="jq-bg">Нямате «Гражданска отговорност».</div><div class="jq-es">No tiene el seguro de responsabilidad civil.</div><div class="jg-p">Multa de 127,82 € por ser el dueño. Además te <b>retiran el permiso</b> y el <b>coche queda parado</b> hasta que haya seguro. ¿Qué haces?</div>',
+      ['Contrato el seguro ahora: 25 € (precio inventado)', 'Dejo el coche ahí y vuelvo en autobús'], function (i) {
+        var v = V();
+        if (!i) { v.go = v.dia + 29; v.dinero -= 25; guarda(v); return 'Ya hay seguro: te devuelven el permiso y el coche puede seguir. La multa no se borra.'; }
+        v.parado = true; guarda(v); acabar(G); return 'El coche no se mueve hasta que tenga seguro. El permiso te lo guardan hasta que lo presentes, como mucho 6 meses (чл. 171).';
+      })(sig);
+  }
+  // ── Situaciones con decisión: qué dice la ley ─────────────────────
+  // [dónde, título, frase, [[opción, sanción o null, qué pasa]], búlgaro, español]
+  // sanción: {e:€, m:meses sin permiso, l:artículo, f:acaba el viaje}
+  var CARTAS = [
+    ['pueblo', '🔑 Tu primo te pide el coche', 'No tiene permiso, pero «es solo hasta la tienda».', [['Se lo dejo', {f:1}, 'Lo para la policía. A él, 153,39 € de multa (чл. 177). Si repite en menos de un año ya es DELITO, con pena de cárcel (Código Penal, чл. 343в). Y a TU coche le dan de baja la matrícula de 6 meses a 1 año (чл. 171, т. 2а). Hoy ya no conduces.'], ['No se lo dejo', null, 'Bien. Quien deja el coche a alguien sin permiso se queda sin matrícula de 6 meses a 1 año.']], 'свидетелство за управление', 'permiso de conducir'],
+    ['ciudad', '🍺 Has cenado con dos cervezas', 'Tu casa está a diez minutos.', [['Conduzco despacio', {e:255.65, m:6, l:'чл. 174, ал. 1'}, 'Control: 0,6 por mil. Son 255,65 € y 6 meses sin permiso. Con más de 0,8 son el doble.'], ['Duermo una hora y conduzco', {e:255.65, m:6, l:'чл. 174, ал. 1'}, 'Una hora no basta: 0,5 por mil tarda al menos 4 horas en irse. Das positivo.'], ['Vuelvo en taxi', null, 'Perfecto. Es la única respuesta buena, también en el examen.']], 'алкохол', 'alcohol'],
+    ['pueblo', '🎈 El agente te pide soplar', 'Has bebido un poco y te pones nervioso.', [['Me niego a soplar', {e:1022.58, m:24, l:'чл. 174, ал. 3'}, 'Negarse es peor que dar positivo bajo: 1.022,58 € y 2 años sin permiso.'], ['Soplo', null, 'Marca 0,3: puedes seguir. Negarse son 2 años sin permiso.']], 'откаже', 'se niega'],
+    ['autopista', '🚗🚗 Atasco en la autopista', 'El carril de emergencia está libre.', [['Me meto por el carril de emergencia', {e:511.29, m:3, l:'чл. 178ж'}, '511,29 € y 3 meses sin permiso. Por ahí tienen que pasar las ambulancias.'], ['Espero en mi carril', null, 'Bien. El carril de emergencia es solo para averías o problemas de salud.']], 'лента за принудително спиране', 'carril de parada de emergencia'],
+    ['autopista', '🚑 Una ambulancia detrás, con luces y sirena', 'Vas por la izquierda adelantando.', [['Termino tranquilo de adelantar', {e:102.26, l:'чл. 179, ал. 1, т. 6'}, 'No le dejaste paso: 102,26 €.'], ['Me aparto a la derecha en cuanto puedo', null, 'Bien: con luces y sirena se le deja pasar siempre.']], 'специален режим на движение', 'régimen especial de circulación'],
+    ['ciudad', '💥 Rozas un coche aparcado', 'No hay nadie mirando.', [['Me voy', {e:102.26, m:3, l:'чл. 175, ал. 1, т. 5'}, 'Un vecino apuntó tu matrícula: 102,26 € y 3 meses sin permiso, por no cumplir tus obligaciones tras un accidente.'], ['Busco al dueño o aviso a la policía', null, 'Bien. Aunque sea un roce, es un accidente y tienes obligaciones.']], 'пътнотранспортно произшествие', 'accidente de tráfico'],
+    ['ciudad', '🚦 Rojo, de madrugada', 'No viene nadie.', [['Paso', {e:76.69, l:'чл. 183, ал. 5'}, 'Había cámara: 76,69 €. Si repites, 153,39 € y un mes sin permiso.'], ['Espero al verde', null, 'Bien. El rojo no depende de que venga alguien.']], 'червена светлина', 'luz roja'],
+    ['pueblo', '🚶 Peatón en el paso', 'Tienes prisa y él acaba de pisar.', [['Paso antes que él', {e:76.69, l:'чл. 183, ал. 5'}, '76,69 €. Dos sanciones así en un año: multa y pérdida del permiso.'], ['Paro y le dejo cruzar', null, 'Bien.']], 'пешеходна пътека', 'paso de peatones'],
+    ['pueblo', '👶 Llevas a un niño pequeño', 'La sillita está en casa.', [['Va en brazos detrás, es cerca', {e:51.13, l:'чл. 183, ал. 4'}, '51,13 €, y un niño en brazos no se puede sujetar en un golpe.'], ['Vuelvo a por la sillita', null, 'Bien.']], 'обезопасителен колан', 'cinturón de seguridad'],
+    ['autopista', '👥 Un amigo más', 'Sois seis y el coche tiene cinco plazas.', [['Nos apretamos', {e:51.13, l:'чл. 181, т. 7'}, '51,13 € por llevar más pasajeros que plazas.'], ['Uno va en autobús', null, 'Bien: tantos pasajeros como plazas.']], 'пътници', 'pasajeros'],
+    ['autopista', '🔧 Avería: el coche se queda en el carril', 'Empieza a anochecer.', [['Llamo a la grúa y espero dentro', {e:102.26, l:'чл. 179, ал. 1, т. 1'}, 'No señalizaste el coche: 102,26 €, y te pueden embestir.'], ['Chaleco, luces de emergencia y triángulo', null, 'Bien. En autopista, el triángulo a 100 metros como mínimo.']], 'предупредителен светлоотразителен триъгълник', 'triángulo reflectante de advertencia'],
+    ['ciudad', '🚌 El carril BUS va vacío', 'Tu carril está parado.', [['Voy por el carril BUS', {e:51.13, l:'чл. 183, ал. 4'}, '51,13 €: es solo para el transporte público.'], ['Sigo en mi carril', null, 'Bien.']], 'BUS-лентата', 'el carril BUS'],
+    ['ciudad', '🏁 Te retan en el semáforo', 'Un coche acelera a tu lado.', [['Acepto la carrera', {e:1533.88, m:12, l:'чл. 175а'}, 'Carrera ilegal: 1.533,88 € y 12 meses sin permiso. Al coche, 3 meses parado.'], ['Lo ignoro', null, 'Bien.']], 'нерегламентирани състезания', 'carreras no autorizadas']
+  ];
+  var usadas = [];
+  function carta(donde) {
+    return function (G, sig) {
+      var l = CARTAS.filter(function (c) { return c[0] === donde && usadas.indexOf(c[1]) < 0; }); if (!l.length) { usadas = usadas.filter(function (t) { return !CARTAS.some(function (c) { return c[0] === donde && c[1] === t; }); }); l = CARTAS.filter(function (c) { return c[0] === donde; }); }
+      var c = azar(l), o = c[3].slice().sort(function () { return Math.random() - 0.5; }); usadas.push(c[1]);
+      elegir('<div class="jg-t">' + c[1] + '</div><div class="jg-p">' + c[2] + ' ¿Qué haces?</div>', o.map(function (x) { return x[0]; }), function (i) {
+        var s = o[i][1]; U.pip(s ? [[220, 0, 0.18, 'square']] : [[660, 0, 0.12], [880, 0.1, 0.18]]);
+        if (s) { G.bien = false; if (s.e) multar(c[1].replace(/^[^ ]+ /, ''), s.e, s.m ? 'fija' : 'agente', s.l); if (s.m) retirar(G, o[i][2]); else if (s.f) { G.nMultas = (G.nMultas || 0) + 1; acabar(G); } }
+        return (s ? '❌ ' : '✅ ') + esc(o[i][2]) + '<div class="jg-bg">' + esc(c[4]) + ' = ' + esc(c[5]) + '</div>';
+      })(sig);
+    };
   }
   function boletin(n, sig) {
     var v = V(), t = v.multas.slice(n).reduce(function (a, m) { return a + m.e; }, 0);
@@ -156,10 +205,10 @@
   function situacion(ids) { return JUEGO_ESC.filter(function (e) { return ids.indexOf(e.id) >= 0; }); }
   function dia(R) {
     var ci = situacion([6553, 6524, 6592, 5900, 5884, 5848, 5615, 6277, 6335]), ap = situacion([7809, 5657, 5544, 5549, 5562]);
-    return [azar(ci), autopista(R), suceso(azar(['autopista', 'avisar', 'distancia', 'averia', 'cansancio', 'tunel'])), carretera(R),
+    return [azar(ci), autopista(R), suceso(azar(['autopista', 'avisar', 'distancia', 'averia', 'cansancio', 'tunel']), {extra:[carta('autopista')]}), carretera(R),
       suceso(azar(['docs', 'multas', 'permisos']), {s:['policia', '👮 Control de policía', 'Te mandan parar a la salida del pueblo.'], extra:[control]}),
-      suceso(azar(['ninos', 'peatones', 'dosruedas', 'tren', 'visib', 'luces'])), azar(ci), azar(ap),
-      suceso('parar', {s:['aparcar', '🅿️ Aparcar en Sofía', 'Has llegado. Toca dejar el coche.'], extra:[zona]})];
+      suceso(azar(['ninos', 'peatones', 'dosruedas', 'tren', 'visib', 'luces']), {extra:[carta('pueblo')]}), azar(ci), azar(ap),
+      suceso('parar', {s:['aparcar', '🅿️ Aparcar en Sofía', 'Has llegado. Toca dejar el coche.'], extra:[carta('ciudad'), zona]})];
   }
 
   // ── Antes de salir ────────────────────────────────────────────────
@@ -168,15 +217,21 @@
   function salida() {
     U.menu(); if (!X) preparar(); var v = V(), R = RUTAS[X.ruta];
     if (v.retirado) {
-      caja('<div class="jg-t">🚫 Te han retirado el permiso</div><div class="jg-p">Superaste el límite en más de 40 km/h en población, o en más de 50 fuera. En la vida real son 2 o 3 meses sin conducir. En el juego lo recuperas con un examen: 6 preguntas de multas y velocidad.</div><button class="jg-b" onclick="JUEGO_VIDA.recuperar()">📋 Hacer el examen</button><button class="jg-b jg-b2" onclick="JUEGO_UI.menu()">Volver</button>'); return;
+      caja('<div class="jg-t">🚫 Te han retirado el permiso</div><div class="jg-p">' + esc(v.motivo || '') + '</div><div class="jg-p">En el juego lo recuperas con un examen: 6 preguntas de multas y velocidad.</div><button class="jg-b" onclick="JUEGO_VIDA.recuperar()">📋 Hacer el examen</button><button class="jg-b jg-b2" onclick="JUEGO_UI.menu()">Volver</button>'); return;
     }
     function b(f, t, on) { return '<button class="jg-n" onclick="JUEGO_VIDA.' + f + '"' + (on ? ' style="outline:2px solid #22c55e"' : '') + '><span style="flex:1">' + t + '</span><span>' + (on ? '✅' : '') + '</span></button>'; }
     caja('<div class="jg-t">🧳 Día ' + v.dia + ' · 💶 ' + eu(v.dinero) + '</div><div class="jg-p"><b>' + R.de + ' → ' + R.pueblo + ' → ' + R.a + '</b>, por la autopista ' + R.au + '. Prepara el coche como en la vida real. Hoy es ' + fecha(new Date()) + '.</div>' +
       b("pon('cinturon')", '🪢 Abrocharte el cinturón', X.cinturon) + b("pon('papeles')", '📄 Coger el permiso y los papeles', X.papeles) +
       '<div class="jg-p" style="margin-top:10px">🧯 Etiqueta del extintor: <b>Годен до ' + fecha(X.ext) + '</b> (válido hasta)</div>' + b('extintor()', '🔧 Llevarlo a revisar · 10 € (precio inventado)', X.rev) +
       '<div class="jg-p" style="margin-top:10px">🛣️ Viñeta: <b>' + (v.vin >= v.dia ? 'válida hasta el día ' + v.vin : 'no tienes') + '</b></div><div style="display:flex;gap:6px">' + [['1 día', 1, 5.3], ['7 días', 7, 10], ['1 año', 365, 64.5]].map(function (q) { return '<button class="jg-b jg-b2" style="margin-top:0;padding:9px 4px" onclick="JUEGO_VIDA.vineta(' + q[1] + ',' + q[2] + ')">' + q[0] + '<br>' + eu(q[2]) + '</button>'; }).join('') + '</div>' +
-      '<button class="jg-b" onclick="JUEGO_VIDA.salir()">🚗 Salir de viaje</button><button class="jg-b jg-b2" onclick="JUEGO_UI.menu()">Volver</button>');
+      papel('🛡️ Seguro obligatorio (Гражданска отговорност)', v.go, v.dia, 'seguro()', 'Renovar 30 días · 25 €') + papel('🔍 Revisión anual, la ITV búlgara (ГТП)', v.gtp, v.dia, 'gtp()', 'Pasarla · 20 €') +
+      '<div class="jg-p" style="color:var(--fg2)"><small>Los precios del seguro y de la revisión son inventados y duran menos que en la realidad.</small></div>' + LEY +
+      (v.parado && v.go < v.dia ? '<div class="jg-p" style="color:#f87171">🚫 El coche está parado hasta que tenga seguro.</div>' : '<button class="jg-b" onclick="JUEGO_VIDA.salir()">🚗 Salir de viaje</button>') + '<button class="jg-b jg-b2" onclick="JUEGO_UI.menu()">Volver</button>');
   }
+  function papel(t, hasta, dia, f, b) {
+    var mal = hasta < dia; return '<div class="jg-p" style="margin-top:10px">' + t + ': <b style="color:' + (mal ? '#f87171' : 'inherit') + '">' + (mal ? (f[0] === 'g' ? 'caducada' : 'caducado') : 'vale hasta el día ' + hasta) + '</b></div>' + (hasta - dia > 3 ? '' : '<button class="jg-n" style="margin-top:0" onclick="JUEGO_VIDA.' + f + '"><span style="flex:1">' + b + '</span></button>');
+  }
+  var LEY = '<details class="jg-d"><summary>⚖️ ¿Qué me pasa si…?</summary><div class="jq-exp" style="margin-top:6px">🛡️ NO TENGO SEGURO: 127,82 € al dueño (204,52 € si conduces un coche ajeno). Te retiran el permiso y paran el coche hasta que haya seguro.\n\n🔍 NO PASÉ LA REVISIÓN ANUAL (ГТП, годишен технически преглед): 51,13 €. No te retienen el coche solo por eso, pero sí si tiene una avería peligrosa. Coche nuevo: antes de cumplir 3 y 5 años; después, cada año.\n\n🚫 CONDUZCO SIN PERMISO: 153,39 €. Al coche le dan de baja la matrícula de 6 meses a 1 año. Si repites en un año, es delito y puede haber cárcel.\n\n📄 ME OLVIDÉ EL PERMISO EN CASA: 15,34 €. No es lo mismo que no tenerlo.\n\n🍺 ALCOHOL: de 0,5 a 0,8, 255,65 € y 6 meses; hasta 1,2, 511,29 € y 12 meses. Negarse a soplar, 1.022,58 € y 2 años.\n\nImportes de la ley en levas, pasados a euros.</div></details>';
   function salir() { var x = X; X = null; U.empezar(dia(RUTAS[x.ruta]), {vida:x, viaje:'vida'}); }
 
   // ── Al llegar: el buzón ───────────────────────────────────────────
@@ -190,7 +245,7 @@
     var v = V(), h = v.multas.map(function (m, i) { var p = m.e * DESC[m.tipo]; return '<div class="jq-exp" style="margin-top:6px"><b>' + esc(m.d) + '</b> · ' + eu(m.e) + ' <small>(' + esc(m.ley) + ')</small><button class="jg-b" style="padding:9px" onclick="JUEGO_VIDA.paga(' + i + ')">Pagar ' + eu(p) + (DESC[m.tipo] < 1 ? ' (' + DESC[m.tipo] * 100 + ' %)' : '') + '</button></div>'; }).join('');
     X = null; buzon.cab = cab;
     caja(cab + '<div class="jg-p">💶 Te quedan <b>' + eu(v.dinero) + '</b></div>' + (h ? '<div class="jg-t">📬 Multas en el buzón</div>' + h +
-      '<details class="jg-d"><summary>❓ ¿Qué pasa si recibo una multa?</summary><div class="jq-exp" style="margin-top:6px">📸 De RADAR (електронен фиш): llega a nombre del dueño del coche. Tienes 14 días para pagar el 70 %, decir por escrito quién conducía, o recurrir al juez.\n\n👮 De un AGENTE (фиш): 7 días para pagar el 80 %.\n\n✍️ Si no firmas o no estás de acuerdo: se levanta acta (акт).\n\n🛣️ Sin VIÑETA: tasa compensatoria de 46,50 €. Si no la pagas, la multa es mayor (153,39 €).\n\n⏰ Si no pagas: la sanción queda firme y se cobra entera por la fuerza. En el juego, al final del viaje siguiente.</div></details>' +
+      '<details class="jg-d"><summary>❓ ¿Qué pasa si recibo una multa?</summary><div class="jq-exp" style="margin-top:6px">📸 De RADAR (електронен фиш): llega a nombre del dueño del coche. Tienes 14 días para pagar el 70 %, decir por escrito quién conducía, o recurrir al juez.\n\n👮 De un AGENTE (фиш): 7 días para pagar el 80 %.\n\n✍️ Si no firmas o no estás de acuerdo: se levanta acta (акт).\n\n🛣️ Sin VIÑETA: tasa compensatoria de 46,50 €. Si no la pagas, la multa es mayor (153,39 €).\n\n⏰ Si no pagas: la sanción queda firme y se cobra entera por la fuerza. En el juego, al final del viaje siguiente.</div></details>' + LEY +
       '<button class="jg-b jg-b2" onclick="JUEGO_VIDA.pregunta()">📋 Pregunta del examen sobre multas</button>' : '<div class="jg-p">📭 El buzón está vacío.</div>') +
       '<button class="jg-b" onclick="JUEGO_VIDA.otro()">🧳 Día siguiente</button><button class="jg-b jg-b2" onclick="JUEGO_VIDA.menu()">🗺️ Menú</button>');
   }
@@ -199,6 +254,7 @@
     salida:salida, salir:salir, multar:multar, fin:fin, estado:V, dia:function () { return dia(azar(RUTAS)); }, porVelocidad:porVelocidad, limite:limite, control:control, zona:zona,
     pon:function (k) { X[k] = !X[k]; salida(); }, extintor:function () { if (X.rev) return; cobra(-10); var d = new Date(); d.setFullYear(d.getFullYear() + 1); X.ext = d; X.rev = true; salida(); },
     vineta:function (n, p) { var v = V(); if (v.vin >= v.dia) { toast('Ya tienes viñeta en vigor'); return; } v.vin = v.dia + n - 1; v.dinero -= p; guarda(v); salida(); },
+    seguro:function () { var v = V(); v.go = v.dia + 29; v.parado = false; v.dinero -= 25; guarda(v); salida(); }, gtp:function () { var v = V(); v.gtp = v.dia + 59; v.dinero -= 20; guarda(v); salida(); }, cartas:CARTAS, carta:carta,
     paga:function (i) { var v = V(), m = v.multas.splice(i, 1)[0]; if (!m) return; v.dinero -= m.e * DESC[m.tipo]; guarda(v); buzon(buzon.cab); },
     otro:function () { if (cierra()) toast('Sin dinero: trabajas una semana', 4000); salida(); }, menu:function () { cierra(); U.menu(); },
     pregunta:function () { var G = {e:{tp:'multas'}, pasos:[], bien:true, alFin:function () { buzon(buzon.cab); }}, l = [8296, 8294, 8297, 11385, 5498, 5499, 11387, 11501].filter(function (i) { return ALL_MAP[i]; }); JUEGO_VIAJE.preguntar(G, azar(l)); },

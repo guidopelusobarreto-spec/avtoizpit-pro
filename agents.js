@@ -28,7 +28,7 @@ var AGENTS = (function() {
 
   // Nombres de fases para el Coach
   var FASE_INFO = {
-    1: {n:'Casi Seguras', desc:'8 preg >20% freq — salen 1 de cada 4 tests', emoji:'🎯'},
+    1: {n:'Casi Seguras', desc:'8 preguntas que salen en 1 de cada 4 tests de avtoizpit.com', emoji:'🎯'},
     2: {n:'Videos Críticos', desc:'20 videos 3pt — ahorran 2 min en examen', emoji:'🎬'},
     3: {n:'3 Puntos',  desc:'360 preg 3pt >3% freq — el 47% de los pts', emoji:'💎'},
     4: {n:'Banco Completo', desc:'resto del banco para cobertura total', emoji:'📚'},
@@ -204,7 +204,7 @@ var AGENTS = (function() {
     'Para terminar en 20 min: no leas respuestas que ya sabes. Reconocimiento instantáneo = velocidad.',
     'Los videos siempre son 2 en el examen. Si los dominas, son 6pts rápidos y seguros.',
     'Técnica de velocidad: en el examen real, responde primero las que sabes al 100%. Deja las dudosas para el final.',
-    'Los 8 IDs casi-seguros salen en 1 de cada 4 exámenes. Fallarlos es perder 16pts de golpe.',
+    'Las 8 «casi seguras» salen en 1 de cada 4 tests de práctica de avtoizpit.com. En el examen oficial no se sabe, pero son fáciles de aprender.',
     'R4 (Normas) tiene 22 preguntas por test — el bloque más grande. 1 hora en R4 = +22pts potenciales.',
     'Examen seco cronometrado 2x por semana: la única forma de entrenar la velocidad real.',
     'Las multirespuesta: selecciona la 1ª, PAUSA, busca la 2ª antes de confirmar.',
@@ -1134,7 +1134,7 @@ var AGENTS = (function() {
     var f1done=BRAIN.countDominated(IDS_FASE1);
     insights.push({c:f1done===8?'g':f1done>=4?'w':'b',
       t:'F1 Casi-Seguras: '+f1done+'/8 dominadas',
-      b:'Salen en 1 de cada 4 tests. Cada una = 2pts casi garantizados. IDs: '+IDS_FASE1.join(', ')
+      b:'Salen en 1 de cada 4 tests de avtoizpit.com (práctica, no oficiales). Cada una = 2pts casi garantizados. IDs: '+IDS_FASE1.join(', ')
     });
 
     // F2: videos
@@ -1142,7 +1142,7 @@ var AGENTS = (function() {
     var totalVids=typeof VIDS!=='undefined'?VIDS.length:56;
     insights.push({c:vidsDone>=15?'g':vidsDone>=8?'w':'b',
       t:'F2 Videos: '+vidsDone+'/'+totalVids+' dominados',
-      b:'Exactamente 2 en cada uno de los 200 exámenes medidos, sin una excepción. No siempre valen 3 puntos: la media real es 5,1 puntos por examen. Son 57 preguntas en total y el clip 30 lleva dos (12008 y 12050), así que se estudian juntas.'
+      b:'Exactamente 2 en cada uno de los 200 tests de práctica medidos, sin una excepción. No siempre valen 3 puntos: la media real es 5,1 puntos por examen. Son 57 preguntas en total y el clip 30 lleva dos (12008 y 12050), así que se estudian juntas.'
     });
 
     // F3: 3pt

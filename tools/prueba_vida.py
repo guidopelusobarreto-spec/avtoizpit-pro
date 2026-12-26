@@ -8,7 +8,7 @@ H="""window.pasa=(G,mal)=>{ const pn=document.getElementById('jg-panel'), ok=doc
    if(ok&&!ok.disabled){ok.click();return}
    const a=[...pn.querySelectorAll('#jq-ops .ans')]; const t=pn.textContent;
    if(t.includes('Control de policía')){ window.ext=t.includes('extintor'); a[(G.vida.ext<new Date())?1:0].click(); }
-   else if(t.includes('zona azul')){ const libre=/domingo|21:00/.test(t); a[mal?2:(libre?2:0)].click(); } else a.forEach(x=>x.click()); };
+   else if(t.includes('zona azul')){ const libre=/domingo|21:00/.test(t); a[mal?2:(libre?2:0)].click(); } else if(t.includes('sin seguro')&&t.includes('autobús')){a[mal===2?1:0].click()} else { const C=JUEGO_VIDA.cartas.find(c=>t.includes(c[1])); if(C){ const o=C[3].filter(x=>mal?x[1]:!x[1])[0][0]; window.cs=(window.cs||new Set()).add(C[1]+(mal?'-':'+')); a.find(x=>x.textContent===o).click(); } else a.forEach(x=>x.click()); } };
  window.dia=(mal)=>{const G=JUEGO_UI.estado();let n=0,vm=0,reg=[],otras=0;JUEGO_UI.parar();G.pausa=false; while(!G.acabado&&n++<60000){
    if(G.caido){otras++;reg.push('fallo '+G.e.k+' '+G.e.id+' '+document.querySelector('#jg-panel .jg-t').textContent);JUEGO_UI.saltar();JUEGO_UI.parar();if(G.acabado)break;G.pausa=false;continue}
    if(G.e.k==='suceso'&&G.abierto&&!G.hecho){pasa(G,mal);if(G.hecho){JUEGO_UI.parar();G.pausa=false}continue}
@@ -25,7 +25,7 @@ with sync_playwright() as p:
     print('tramos',ev("[[8,1],[15,0],[35,1],[35,0],[45,1],[45,0],[63,0],[52,1]].map(x=>JSON.stringify(JUEGO_VIDA.porVelocidad(x[0],x[1]))).join(' ')"))
     pg.click('text=Vida real'); pg.wait_for_timeout(300); pg.screenshot(path='/tmp/w0.png')
     for i in range(6):
-        ev("()=>{JUEGO_VIDA.salida();JUEGO_VIDA.pon('cinturon');JUEGO_VIDA.pon('papeles');if(!document.getElementById('jg-panel').textContent.includes('válida hasta el'))JUEGO_VIDA.vineta(1,5.3);JUEGO_VIDA.extintor();JUEGO_VIDA.salir()}")
+        ev("()=>{JUEGO_VIDA.salida();JUEGO_VIDA.pon('cinturon');JUEGO_VIDA.pon('papeles');if(!document.getElementById('jg-panel').textContent.includes('válida hasta el'))JUEGO_VIDA.vineta(1,5.3);JUEGO_VIDA.extintor();{const w=JUEGO_VIDA.estado();if(w.go<w.dia)JUEGO_VIDA.seguro();if(w.gtp<w.dia)JUEGO_VIDA.gtp();}JUEGO_VIDA.salir()}")
         r=ev("dia(false)"); v=ev("JUEGO_VIDA.estado()"); print('EN REGLA',r['acaba'],r['seg'],'s vmax',r['vmax'],'multas',[(m['d'],m['e']) for m in v['multas']],'€',v['dinero'],r['reg']); ev("JUEGO_VIDA.otro()")
     ev("localStorage.setItem('juego_vida',JSON.stringify({dinero:400,dia:3,vin:0,multas:[]}))")
     for i in range(3):
@@ -37,6 +37,15 @@ with sync_playwright() as p:
         ev("localStorage.setItem('juego_vida',JSON.stringify({dinero:200,dia:9,vin:0,multas:[]}))"); ev("()=>{JUEGO_VIDA.salida();JUEGO_VIDA.salir();const G=JUEGO_UI.estado();G.vida.ext=new Date(2026,8,1)}"); r=ev("dia(1)"); v=ev("JUEGO_VIDA.estado()"); print('DESPISTADO',r['acaba'],r['seg'],[(m['d'],m['e'],m['tipo']) for m in v['multas']],v['dinero'],r['reg'])
     pg.screenshot(path='/tmp/w2.png')
     ev("()=>{JUEGO_UI.empezar([{k:'suceso',tp:'docs',qs:[6019],ces:1}],{vida:{ext:new Date(2026,8,1)},viaje:'vida'});JUEGO_UI.parar();JUEGO_VIDA.control(JUEGO_UI.estado(),()=>{})}"); pg.wait_for_timeout(100); pg.click('#jq-ops .ans >> nth=1'); pg.wait_for_timeout(500); pg.screenshot(path='/tmp/w3.png'); pg.click('#jq-ok'); pg.wait_for_timeout(200); pg.screenshot(path='/tmp/w4.png')
+    # todas las situaciones, por los dos lados
+    print('cartas',ev('''()=>{const R=[];for(const c of JUEGO_VIDA.cartas)for(const o of c[3]){localStorage.setItem('juego_vida',JSON.stringify({dinero:99,dia:1,vin:0,multas:[],go:9,gtp:9}));let n=0,ok=false;while(n++<200&&!ok){JUEGO_UI.empezar([{k:'suceso',tp:'docs',qs:[6019],ces:1},{k:'suceso',tp:'docs',qs:[6019],ces:1}],{vida:{ext:new Date()},viaje:'vida'});JUEGO_UI.parar();const G=JUEGO_UI.estado();JUEGO_VIDA.carta(c[0])(G,()=>{});if(!document.getElementById('jg-panel').textContent.includes(c[1]))continue;[...document.querySelectorAll('#jq-ops .ans')].find(b=>b.textContent===o[0]).click();ok=true;const v=JUEGO_VIDA.estado(),s=o[1];const bien=(v.multas.length===(s&&s.e?1:0))&&(!!v.retirado===!!(s&&s.m))&&(G.lista.length===((s&&(s.m||s.f))?1:2));if(!bien)R.push(c[1]+' / '+o[0])}if(!ok)R.push('no sale '+c[1])}return JUEGO_VIDA.cartas.length+' situaciones, mal: '+JSON.stringify(R)}'''))
+    for q in (0,1):
+        ev("localStorage.setItem('juego_vida',JSON.stringify({dinero:200,dia:9,vin:9,multas:[],go:3,gtp:3}))"); ev("()=>{JUEGO_VIDA.salida()}"); pg.wait_for_timeout(100)
+        if q==0: pg.screenshot(path='/tmp/x0.png',full_page=False); pg.evaluate("document.querySelector('.jg-caja').scrollTop=9999"); pg.screenshot(path='/tmp/x1.png')
+        ev("()=>{JUEGO_VIDA.pon('cinturon');JUEGO_VIDA.pon('papeles');JUEGO_VIDA.extintor();JUEGO_VIDA.salir()}"); r=ev("dia(%s)"%('false' if q==0 else 'false')) if q==0 else None
+        if q==0: v=ev("JUEGO_VIDA.estado()"); print('SIN SEGURO NI ITV, contrata',r['acaba'],[(m['d'],m['e'],m['tipo']) for m in v['multas']],'seguro hasta',v['go'],'parado',v['parado'])
+    ev("()=>{JUEGO_UI.empezar([{k:'suceso',tp:'docs',qs:[6019],ces:1},{k:'suceso',tp:'docs',qs:[6019],ces:1}],{vida:{ext:new Date(2027,1,1),papeles:true,cinturon:true},viaje:'vida'});JUEGO_UI.parar();localStorage.setItem('juego_vida',JSON.stringify({dinero:200,dia:9,vin:9,multas:[],go:3,gtp:3}));JUEGO_VIDA.control(JUEGO_UI.estado(),()=>{})}")
+    pg.click('#jq-ops .ans >> nth=0'); pg.wait_for_timeout(400); pg.screenshot(path='/tmp/x2.png'); pg.click('#jq-ok'); pg.click('#jq-ops .ans >> nth=0'); pg.click('#jq-ok'); pg.wait_for_timeout(100); pg.click('#jq-ops .ans >> nth=1'); pg.wait_for_timeout(400); pg.screenshot(path='/tmp/x3.png'); print('deja el coche:',ev("[JUEGO_VIDA.estado().parado,JUEGO_UI.estado().lista.length]")); ev("JUEGO_VIDA.salida()"); print('  puede salir:','Salir de viaje' in pg.inner_text('#jg-panel')); ev("JUEGO_VIDA.seguro()"); print('  tras renovar:','Salir de viaje' in pg.inner_text('#jg-panel'))
     # fotos de la ruta
     I=[]
     for via,y in(('autopista',70),('autopista',190),('autopista',560),('carretera',270),('carretera',420),('carretera',640)):

@@ -5,7 +5,7 @@ if(typeof MREST==='undefined')var MREST=[];
 
 // Versión visible en Inicio y en Ajustes. Cambiarla en cada publicación,
 // a la vez que BUILD_ID de sw.js.
-var APP_VERSION = '8.5';
+var APP_VERSION = '8.6';
 var APP_FECHA   = '26.12.2026';   // última actualización de la app
 var BANCO_FECHA = '01.12.2026';   // edición del banco oficial
 
@@ -733,7 +733,7 @@ function mod(m) {
   } else if (m === 'fase1') {
     qs = AGENTS.buildFase1(ALL);
     if (!qs.length) { toast('Sin preguntas F1'); return; }
-    title = '🎯 F1: Casi-Seguras'; sub = '8 preg >20% • salen 1 de cada 4 tests • 2pt c/u';
+    title = '🎯 F1: Casi-Seguras'; sub = '8 preg • en 1 de cada 4 tests de avtoizpit.com • 2pt c/u';
     explain=true; exam=false; timed=false;
   } else if (m === 'fase2') {
     qs = AGENTS.buildVideoCrit(VIDS);
