@@ -7,7 +7,7 @@ const A={};for(const q of [].concat(c.RANKED,c.TRAPS,c.PTS3,c.MULTI,c.MREST,c.VI
 P('scripts que faltan en el modo sin conexión',scr.filter(s=>!sw.includes("'./"+s)));
 P('archivos de sw.js que no existen',[...sw.matchAll(/'\.\/([^']+\.(js|html|json))'/g)].map(m=>m[1]).filter(f=>!fs.existsSync(f)));
 const todo=idx+app+fs.readFileSync('agents.js','utf8')+fs.readFileSync('juego.js','utf8'),on=[...todo.matchAll(/onclick=\\?["']\s*([A-Za-z_$][\w$]*)\(/g)].map(m=>m[1]);
-P('funciones de botones que no existen',[...new Set(on)].filter(f=>!new RegExp('function '+f.replace('$','\\$')+'\\s*\\(|window\\.'+f+'\\s*=|var '+f+'\\s*=').test(idx+app)&&f!=='if'));
+P('funciones de botones que no existen',[...new Set(on)].filter(f=>!new RegExp('function '+f.replace('$','\\$')+'\\s*\\(|window\\.'+f+'\\s*=|var '+f+'\\s*=').test(todo)&&f!=='if'));
 const pant=new Set([...idx.matchAll(/id="([^"]+)" class="screen/g)].map(m=>m[1]));P('pantallas que se abren y no existen',[...new Set([...todo.matchAll(/show\(\\?'([^'\\]+)/g)].map(m=>m[1]))].filter(s=>!pant.has(s)));
 P('preguntas sin tipo',Q.filter(q=>!c.TIPO_DE[q.id]).map(q=>q.id));
 P('explicaciones en un solo párrafo',Q.filter(q=>!q.explain.includes('\n')).map(q=>q.id));
