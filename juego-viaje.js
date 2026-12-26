@@ -80,10 +80,10 @@ var JUEGO_SUCESO = {
   // ── El suceso ─────────────────────────────────────────────────────
   JUEGO_K.suceso = {
     cargar:function (G) {
-      var e = G.e, s = JUEGO_SUCESO[e.tp], f = s[0], cruz = /^(cruce|semaforo|agente)$/.test(f);
+      var e = G.e, s = e.s || JUEGO_SUCESO[e.tp], f = s[0], cruz = /^(cruce|semaforo|agente)$/.test(f);
       G.f = f; G.brazos = cruz ? 'SENO' : 'SN'; G.campo = /^(averia|autopista|carretera|tren|niebla|lluvia|grua|accidente|descanso|tunel|obras)$/.test(f);
       G.alto = cruz ? L - 11 : L - 8; G.tope = G.alto; G.meta = L + 14; G.orden = s[1]; G.hecho = false; G.abierto = false; G.bien = true; G.vmax = 60 / 3.6;
-      G.pasos = [].concat(e.tp === 'alcohol' ? 'soplar' : e.tp === 'averia' ? 'triangulo' : [], e.qs);
+      G.pasos = [].concat(e.tp === 'alcohol' ? 'soplar' : e.tp === 'averia' ? 'triangulo' : [], e.extra || [], e.qs);
       G.via = {pueblo:0, carretera:1, autopista:2}[azar(['pueblo', 'carretera', 'autopista'])];
       (MONTAR[f] || function () {})(G);
       if (!cruz && !/^(tunel|accidente|obras)$/.test(f)) G.act.push(G.vecino = quieto('coche', azar(['azul', 'gris', 'blanco', 'amarillo']), -1.75, 40 + Math.random() * 30, {h:Math.PI, v:10}));
@@ -102,11 +102,13 @@ var JUEGO_SUCESO = {
   function siguientePaso(G) {
     U.parar(); $('jg-ok').style.display = 'none';
     var p = G.pasos.shift();
+    if (p === undefined && G.alFin) { G.alFin(); return; }
+    if (typeof p === 'function') { p(G, function () { siguientePaso(G); }); return; }
     if (p === undefined) { $('jg-panel').style.display = 'none'; $('jg-panel').innerHTML = ''; G.hecho = true; G.tope = 0; U.seguir(); return; }
     if (p === 'soplar') soplar(G); else if (p === 'triangulo') triangulo(G, 0); else preguntar(G, p);
   }
   function panel(h) { var p = $('jg-panel'); p.innerHTML = '<div class="jg-caja jg-alta">' + h + '</div>'; p.style.display = 'flex'; p.firstChild.scrollTop = 0; }
-  function cabeza(G) { var s = JUEGO_SUCESO[G.e.tp]; return '<div class="jg-t">' + s[1] + '</div><div class="jg-p" style="color:var(--fg2)">' + s[2] + '</div>'; }
+  function cabeza(G) { var s = G.e.s || JUEGO_SUCESO[G.e.tp]; return '<div class="jg-t">' + s[1] + '</div><div class="jg-p" style="color:var(--fg2)">' + s[2] + '</div>'; }
 
   // ── La pregunta real ──────────────────────────────────────────────
   function preguntar(G, id, otra) {
@@ -256,5 +258,5 @@ var JUEGO_SUCESO = {
   }
   var ultima = 'todo';
   function salir(ruta) { ultima = ruta; U.empezar(viaje(ruta), {viaje:ruta}); }
-  window.JUEGO_VIAJE = {salir:salir, otra:function () { salir(ultima); }, viaje:viaje, avance:avance, tocar:tocar, responder:responder, traducir:traducir, oir:oir, preguntar:preguntar, q:function () { return Q; }};
+  window.JUEGO_VIAJE = {salir:salir, otra:function () { salir(ultima); }, viaje:viaje, avance:avance, elegirPreguntas:elegirPreguntas, tocar:tocar, responder:responder, traducir:traducir, oir:oir, preguntar:preguntar, q:function () { return Q; }};
 })();

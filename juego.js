@@ -176,7 +176,7 @@ var JUEGO_UI = (function () {
     var e = G.lista[i], m = JUEGO.montar(Object.assign({v:[], g:'R'}, e));
     G.i = i; G.e = e; G.K = JUEGO_K[e.k]; G.yo = m.yo; G.otros = m.otros; G.act = []; G.pea = [];
     G.yo.s = 5; G.yo.dx = 0; G.lin = []; G.meta = L + 7; G.sale = 45; G.vmax = VMAX; G.brazos = 'SENO'; G.orden = null;
-    G.fin = false; G.lento = 0; G.cedio = false; G.t = 0; G.hud = []; G.poste = null; G.verhasta = 0; G.campo = false; G.tope = 0; G.luz = G.ag = null; G.zonas = null; G.botones = [];
+    G.fin = false; G.lento = 0; G.cedio = false; G.t = 0; G.hud = []; G.poste = null; G.verhasta = 0; G.campo = false; G.larga = false; G.flash = 0; G.tope = 0; G.luz = G.ag = null; G.zonas = null; G.botones = [];
     G.K.cargar(G); pintarCab(); pintarBotones();
   }
   function lejos() { var p = JUEGO.punto('S', G.yo.g, G.yo.s); return G.yo.s < L ? -1 : Math.max(Math.abs(p.x), Math.abs(p.y)); }
@@ -235,6 +235,7 @@ var JUEGO_UI = (function () {
   }
   function fallo(m) {
     if (G.res[G.i] === undefined) { G.res[G.i] = false; apuntar(G.e.id, false); }
+    if (G.vida && G.e.k === 'aparca' && m.t.indexOf('Aquí no') === 0) JUEGO_VIDA.multar('Mal aparcado', /[cxb]/.test(m.z || '') ? 51.13 : 25.56, 'agente', 'чл. 183');
     G.pausa = true; G.malo = m.malo || null; G.caido = true; G.gas = G.freno = false; G.yo.v = 0;
     pip([[220, 0, 0.18, 'square'], [165, 0.16, 0.3, 'square']]);
     try { navigator.vibrate && navigator.vibrate(120); } catch (e) {}
@@ -254,6 +255,8 @@ var JUEGO_UI = (function () {
   function final() {
     G.acabado = true; G.pausa = true; $('jg-ok').style.display = 'none'; pintarBotones(true);
     var n = G.res.filter(Boolean).length, N = G.lista.length, q = _ids().length;
+    if (G.recupera) { JUEGO_VIDA.recuperado(); return; }
+    if (G.vida) { JUEGO_VIDA.fin(G); return; }
     if (G.viaje !== undefined) { finViaje(n, N); return; }
     if (n === N) pip([[523, 0, 0.15], [659, 0.13, 0.15], [784, 0.26, 0.15], [1047, 0.39, 0.35]]);
     panel('<div class="jg-t">' + (n === N ? '🏆' : '🏁') + ' ' + n + ' de ' + N + ' a la primera</div>' +
@@ -289,7 +292,7 @@ var JUEGO_UI = (function () {
   function pista(t) { var c = $('jg-ok'); if (c.style.display === 'block') return; c.textContent = '👉 ' + t; c.style.display = 'block'; clearTimeout(G.tOk); G.tOk = setTimeout(function () { c.style.display = 'none'; }, 1500); }
   function pintarCab() {
     $('jg-orden').textContent = G.orden || {R:'⬆️ Sigue recto', D:'➡️ Gira a la derecha', I:'⬅️ Gira a la izquierda'}[G.yo.g];
-    $('jg-num').textContent = (G.i + 1) + ' de ' + G.lista.length + '  ' + G.res.map(function (r) { return r ? '✅' : '❌'; }).join('');
+    $('jg-num').textContent = (G.i + 1) + ' de ' + G.lista.length + '  ' + (G.vida ? '· 💶 ' + JUEGO_VIDA.estado().dinero.toFixed(2).replace('.', ',') + ' €' : G.res.map(function (r) { return r ? '✅' : '❌'; }).join(''));
   }
   function pintarBotones(nada) {
     var c = $('jg-acc'), l = nada || G.fin ? [] : G.botones;
@@ -431,6 +434,8 @@ var JUEGO_UI = (function () {
       if (v === 'sube') { poli(c, [[-0.2, 0.17], [0.22, 0.17], [0.22, -0.06]], x, y, a); c.fillStyle = '#111'; c.fill(); txt(c, '18%', x - a * 0.06, y - a * 0.02, a * 0.13, '#111'); }
       if (v === 'tren') { c.fillStyle = '#111'; [-0.14, 0, 0.14].forEach(function (k) { c.fillRect(x + (k - 0.03) * a, y - a * 0.12, a * 0.06, a * 0.28); }); c.fillRect(x - a * 0.2, y - a * 0.02, a * 0.4, a * 0.04); c.fillRect(x - a * 0.2, y + a * 0.08, a * 0.4, a * 0.04); }
     }
+    if (q === 'pob' || q === 'finpob') { c.fillStyle = '#fff'; c.fillRect(x - r * 1.15, y - r * 0.5, a * 1.15, a * 0.5); c.strokeStyle = '#111'; c.lineWidth = 2; c.strokeRect(x - r * 1.15, y - r * 0.5, a * 1.15, a * 0.5); txt(c, v, x, y, a * 0.21, '#111'); if (q === 'finpob') raya(c, x - r * 1.1, y + r * 0.45, x + r * 1.1, y - r * 0.45, a * 0.06, rojo); }
+    if (q === 'autop' || q === 'finautop') { c.fillStyle = '#fff'; c.fillRect(x - r, y - r, a, a); c.fillStyle = '#15803d'; c.fillRect(x - r * 0.93, y - r * 0.93, a * 0.93, a * 0.93); raya(c, x - a * 0.1, y - a * 0.3, x - a * 0.2, y + a * 0.34, a * 0.09, '#fff'); raya(c, x + a * 0.1, y - a * 0.3, x + a * 0.2, y + a * 0.34, a * 0.09, '#fff'); raya(c, x - a * 0.3, y - a * 0.12, x + a * 0.3, y - a * 0.12, a * 0.07, '#fff'); if (q === 'finautop') raya(c, x - r * 0.85, y + r * 0.85, x + r * 0.85, y - r * 0.85, a * 0.09, rojo); }
     if (q === 'panel') placa(c, v, x, y, a * 0.86);
     c.restore();
   }
@@ -466,14 +471,14 @@ var JUEGO_UI = (function () {
   function dibujar() {
     var t = Date.now(), p = sitio(G.yo), e = G.e, dpr = Math.min(2, window.devicePixelRatio || 1);
     if (W !== cv.clientWidth || H !== cv.clientHeight) { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; }
-    Z = Math.max(W / AVISTA, H / 62);
+    Z = Math.max(W / AVISTA, H / 62) * (G.larga ? 1 - Math.max(0, Math.min(0.42, (G.yo.v - 14) / 45)) : 1);   // a más velocidad, se ve más lejos
     var py = H * (G.caido ? 0.5 : 0.76);              // al fallar, sube para que el panel no tape
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.fillStyle = '#4d7c4a'; cx.fillRect(0, 0, W, H);
     cx.save(); cx.translate(W / 2, py); cx.scale(Z, -Z); cx.rotate(-p.h); cx.translate(-p.x, -p.y);
     [[10, G.campo ? '#a8a29e' : '#9ca3af'], [7.4, '#374151']].forEach(function (q) {   // aceras y calzada
-      'SENO'.split('').forEach(function (b, k) { if (G.brazos.indexOf(b) < 0) return; cx.save(); cx.rotate(k * Math.PI / 2); rect(0, -70, q[0], 146, q[1]); cx.restore(); });
+      'SENO'.split('').forEach(function (b, k) { if (G.brazos.indexOf(b) < 0) return; cx.save(); cx.rotate(k * Math.PI / 2); rect(0, G.larga ? (k ? -p.y : p.y) : -70, q[0], G.larga ? 260 : 146, q[1]); cx.restore(); });
     });
-    ['S', 'E', 'N', 'O'].forEach(function (b, k) { brazo(k, b); });
+    if (!G.larga) ['S', 'E', 'N', 'O'].forEach(function (b, k) { brazo(k, b); });
     if (G.brazos.length > 2) {
       [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (q) {
         cx.fillStyle = '#9ca3af'; cx.beginPath(); cx.moveTo(q[0] * 3.7, q[1] * 3.7); cx.lineTo(q[0] * 8.4, q[1] * 3.7); cx.lineTo(q[0] * 8.4, q[1] * 5);
@@ -500,7 +505,7 @@ var JUEGO_UI = (function () {
       if (h === 'luz') semaforo(cx, sx, sy - i * Z * 3, Z * 3, G.luz, t); else senal(cx, h, sx, sy - i * Z * 3, Z * 2.8);
     });
     var m = $('jg-sen'), c = m.getContext('2d'); c.clearRect(0, 0, 84, 300);
-    if (G.yo.s > 26 && (G.yo.s < (G.verhasta || L))) {
+    if ((G.larga || G.yo.s > 26) && (G.yo.s < (G.verhasta || L))) {
       var yy = 4;
       hud.forEach(function (h) {
         var alto = h === 'luz' ? 84 : h === 'agente' ? 104 : 70;
@@ -558,6 +563,7 @@ var JUEGO_UI = (function () {
     panel('<div class="jg-t">🌍 Conduce por todo el examen</div>' +
       '<div class="jg-p">Mantén pulsado <b>GAS</b> o <b>FRENO</b>; el volante gira solo. En el viaje pasa de todo: controles, pinchazos, niebla, colegios… y tienes que acertar la pregunta real para seguir.</div>' +
       '<button class="jg-b" onclick="JUEGO_VIAJE.salir(\'todo\')">▶️ Empezar viaje &nbsp;·&nbsp; ' + to.n + ' de ' + to.t + ' vistas</button>' +
+      '<button class="jg-b" style="background:#1d4ed8" onclick="JUEGO_VIDA.salida()">🧳 Vida real: autopista, pueblo, radares y multas</button>' +
       (mal ? fila("'fallos'", '🎯', 'Repasar mis fallos al volante', 'Lo último que hiciste mal', mal) : '') +
       '<details class="jg-d"><summary>🧭 Viajes por tema (preguntas)</summary>' + JUEGO_RUTAS.map(function (v, i) { var a = JUEGO_VIAJE.avance(i); return fila(i, v.i, v.t, '', a.n + '/' + a.t).replace('JUEGO_UI.nivel(', 'JUEGO_VIAJE.salir('); }).join('') + '</details>' +
       '<details class="jg-d"><summary>🚗 Solo conducir (situaciones)</summary>' + JUEGO_NIVELES.map(function (v, i) {

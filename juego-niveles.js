@@ -331,7 +331,7 @@
       G.b = [{t:e.breve ? '🚶 PARAR AQUÍ' : '🅿️ APARCAR AQUÍ', f:function () {
         if (G.yo.v > 0.6) { U.pip([[330, 0, 0.1]]); var c = document.getElementById('jg-ok'); c.textContent = '👉 Primero para el coche del todo'; c.style.display = 'block'; clearTimeout(G.tOk); G.tOk = setTimeout(function () { c.style.display = 'none'; }, 1500); return null; }
         var y = yo(G), z = e.zonas.filter(function (z) { return y + 2.2 > z[0] && y - 2.2 < z[1]; })[0];
-        if (z) return {t:'Aquí no se puede ' + (e.breve ? 'parar' : 'aparcar'), r:R(e.motivos[z[2]][0], e.motivos[z[2]][3] || '', e.motivos[z[2]][1], e.motivos[z[2]][2])};
+        if (z) return {t:'Aquí no se puede ' + (e.breve ? 'parar' : 'aparcar'), r:R(e.motivos[z[2]][0], e.motivos[z[2]][3] || '', e.motivos[z[2]][1], e.motivos[z[2]][2]), z:z[2]};
         G.hechoP = true; G.meta = 0; G.botones = []; return null;
       }}];
     },
