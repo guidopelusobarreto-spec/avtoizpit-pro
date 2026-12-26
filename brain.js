@@ -446,7 +446,8 @@ var BRAIN = (function() {
 
     var freqSeen=0, freqTotal=0;
     if (typeof ALL!=='undefined') {
-      ALL.filter(function(q){ return (q.f||0)>=10; }).forEach(function(q){
+      // las de 3 puntos: más de la mitad de la nota
+      ALL.filter(function(q){ return q.p===3; }).forEach(function(q){
         freqTotal++;
         if (STATE.seen[q.id]) freqSeen++;
       });
@@ -903,10 +904,10 @@ var BRAIN = (function() {
 
   function _getBlockers(m, df, ds, dv) {
     var b=[];
-    if(df>ds&&df>dv) b.push('Preguntas frecuentes ('+m.freqCoverage+'% cubiertas)');
+    if(df>ds&&df>dv) b.push('Preguntas de 3 puntos ('+m.freqCoverage+'% vistas)');
     if(ds>df&&ds>dv) b.push('Nota simulacros ('+Math.max(m.avgScore,m.avgRealPts)+'%, meta 90%)');
     if(dv>5) b.push('Vocabulario búlgaro ('+m.unknownWords+' palabras)');
-    if(m.p3pct<60) b.push('Preguntas 3 pts ('+m.p3pct+'% cubiertas)');
+    if(!(df>ds&&df>dv) && m.freqCoverage<60) b.push('Preguntas de 3 puntos ('+m.freqCoverage+'% vistas)');
     return b;
   }
 
@@ -923,8 +924,8 @@ var BRAIN = (function() {
     {id:'first_pass',label:'Primer aprobado',            icon:'✅', check:function(m,s){return (s.exams||[]).some(function(e){return e.pass;})||(s.realExams||[]).some(function(e){return e.pass;});}},
     {id:'real_pass', label:'Simulacro Real aprobado',    icon:'🚗', check:function(m){return m.realPassed>=1;}},
     {id:'perfect',   label:'100% en simulacro',          icon:'💯', check:function(m,s){return (s.exams||[]).some(function(e){return e.score===e.max;});}},
-    {id:'freq_50',   label:'50% frecuentes cubiertas',   icon:'📈', check:function(m){return m.freqCoverage>=50;}},
-    {id:'freq_100',  label:'Frecuentes completas',       icon:'🔑', check:function(m){return m.freqCoverage>=100;}},
+    {id:'freq_50',   label:'Mitad de las de 3 puntos',   icon:'📈', check:function(m){return m.freqCoverage>=50;}},
+    {id:'freq_100',  label:'Todas las de 3 puntos vistas', icon:'🔑', check:function(m){return m.freqCoverage>=100;}},
     {id:'hour_1',    label:'1h de estudio',              icon:'⏱️', check:function(m){return m.totalHours>=1;}},
     {id:'hour_10',   label:'10h de estudio',             icon:'📖', check:function(m){return m.totalHours>=10;}},
     {id:'hour_50',   label:'50h de estudio',             icon:'🎓', check:function(m){return m.totalHours>=50;}},

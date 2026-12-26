@@ -5,7 +5,7 @@ if(typeof MREST==='undefined')var MREST=[];
 
 // Versión visible en Inicio y en Ajustes. Cambiarla en cada publicación,
 // a la vez que BUILD_ID de sw.js.
-var APP_VERSION = '8.9';
+var APP_VERSION = '8.9.1';
 var APP_FECHA   = '26.12.2026';   // última actualización de la app
 var BANCO_FECHA = '01.12.2026';   // edición del banco oficial
 
@@ -4225,7 +4225,7 @@ function rendProg(){
     msum.innerHTML=
       '<div class="msum-item"><div class="msum-n">'+m.totalHours+'h</div><div class="msum-l">Estudio total</div></div>'+
       '<div class="msum-item"><div class="msum-n">'+m.dominated+'</div><div class="msum-l">Dominadas</div></div>'+
-      '<div class="msum-item"><div class="msum-n">'+m.freqCoverage+'%</div><div class="msum-l">Frecuentes</div></div>'+
+      '<div class="msum-item"><div class="msum-n">'+m.freqCoverage+'%</div><div class="msum-l">De 3 pts</div></div>'+
       '<div class="msum-item"><div class="msum-n">'+(m.avgRealPts||m.avgScore)+'%</div><div class="msum-l">Nota media</div></div>';
   }
 }

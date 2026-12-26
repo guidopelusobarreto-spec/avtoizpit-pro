@@ -21,6 +21,7 @@ with sync_playwright() as p:
         print('  ',m,ev("[document.querySelector('.screen.active').id,S&&S.qs?S.qs.length:0,document.getElementById('qtit').textContent,document.getElementById('qsub').textContent,document.getElementById('bdg').textContent]"))
         if m=='fase1': pg.screenshot(path='/tmp/o1.png')
     print('análisis',ev("()=>{const s=BRAIN.get();ALL.slice(0,9).forEach(q=>s.seen[q.id]={c:1,w:0,due:'x',streak:1,timeSpent:[5]});return AGENTS.getFullAnalysis(ALL).insights.slice(0,4).map(x=>x.t+' — '+x.b).join('\\n')}"))
+    print('cobertura',ev("""()=>{const s=BRAIN.get(),t=ALL.filter(q=>q.p===3);t.slice(0,t.length/2).forEach(q=>s.seen[q.id]={c:1,w:0,due:new Date(2099,1,1).toDateString(),streak:1,cd:1,timeSpent:[5]});s.cal[new Date().toDateString()]=30;const m=BRAIN.getMetrics(),p=BRAIN.predictReadyDate();return [m.freqTotal,m.freqCoverage+'%',p.days,p.blockers.join(' / '),BRAIN.getAchievements().filter(a=>/3 puntos/.test(a.label)).map(a=>a.label).join(' / ')].join(' | ')}"""))
     ev("rendPodcastOptions()"); print('podcast',ev("document.getElementById('pod-options').innerText.replace(/\\n+/g,' | ')"))
     ev("show('home')"); pg.wait_for_timeout(300)
     print('errores',er); b.close()
