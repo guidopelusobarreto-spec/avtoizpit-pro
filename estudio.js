@@ -42,29 +42,39 @@ var EST = (function () {
     var rep = repasos(), tope = r * 3, n = rep.length > tope * 2 ? 0 : rep.length > tope ? r / 2 : r;
     e = { d: hoy, r: r, rep: rep.slice(0, tope), nue: [], h: [] };
     if (antes) {
-      e.h = antes.h; e.rep = antes.rep.concat(e.rep.filter(function (i) { return antes.rep.concat(antes.nue).indexOf(i) < 0; })).slice(0, Math.max(tope, antes.rep.length));
+      e.h = antes.h; e.mal = antes.mal || []; e.rep = antes.rep.concat(e.rep.filter(function (i) { return antes.rep.concat(antes.nue).indexOf(i) < 0; })).slice(0, Math.max(tope, antes.rep.length));
       e.nue = antes.nue.filter(function (i) { return antes.h.indexOf(i) >= 0; });
     }
     e.nue = e.nue.concat(nuevas(Math.max(0, n - e.nue.length)));
     guarda(e); return e;
   }
   function guarda(e) { try { localStorage.setItem('estudio', JSON.stringify(e)); } catch (err) {} }
-  function hecha(id) { var e = estado(); if (e.rep.concat(e.nue).indexOf(id) >= 0 && e.h.indexOf(id) < 0) { e.h.push(id); guarda(e); } }
+  // e.mal: falladas hoy que aún no has vuelto a acertar (por si se cierra la app)
+  function hecha(id, ok, basta) {
+    var e = estado(); if (e.rep.concat(e.nue).indexOf(id) < 0) return;
+    if (e.h.indexOf(id) < 0) e.h.push(id);
+    e.mal = (e.mal || []).filter(function (i) { return i !== id; });
+    if (ok === false && !basta) e.mal.push(id);
+    guarda(e);
+  }
 
   // qué falta hoy
   function falta() {
     var e = estado(), no = function (i) { return e.h.indexOf(i) < 0 && ALL_MAP[i]; }, p = PAL.pendientes();
-    return { pal: p.nuevas.length + p.repaso.length, rep: e.rep.filter(no), nue: e.nue.filter(no), hechas: e.h.length,
+    return { pal: p.nuevas.length + p.repaso.length + p.malas.length, mal: (e.mal || []).filter(function (i) { return ALL_MAP[i]; }), rep: e.rep.filter(no), nue: e.nue.filter(no), hechas: e.h.length,
              total: e.rep.length + e.nue.length, examen: BRAIN.tocaCheckpoint() };
   }
-  function minutos(f) { return Math.max(1, Math.round(f.pal * 0.3 + f.rep.length * 0.45 + f.nue.length * 1.2)); }
+  function minutos(f) { return Math.max(1, Math.round(f.pal * 0.3 + f.rep.length * 0.45 + f.nue.length * 1.2 + f.mal.length * 0.45)); }
 
   function seguir() {
     var f = falta(), l, t;
     if (f.pal) { PAL.abrir(); return; }
     if (f.rep.length) { l = f.rep; t = 'Repaso'; } else if (f.nue.length) { l = f.nue; t = 'Preguntas nuevas'; }
+    if (!l && f.mal.length) { l = f.mal; t = 'Fallos de hoy'; }
     if (l) {
-      var qs = l.slice(0, TANDA).map(function (i) { return ALL_MAP[i]; });
+      // las falladas que quedaron sin repetir van al final de la tanda
+      var k = l === f.mal ? 0 : Math.min(5, f.mal.length);
+      var qs = l.slice(0, TANDA - k).concat(k ? f.mal.slice(0, k) : []).map(function (i) { return ALL_MAP[i]; });
       begin({ mode: 'estudio', title: t, sub: 'Quedan ' + l.length + ' hoy', qs: qs, explain: true, sinFiltro: true }); return;
     }
     if (f.examen) { mod('realexam'); return; }
@@ -73,7 +83,7 @@ var EST = (function () {
 
   function que(f) {           // lo siguiente, en palabras
     return f.pal ? '🔤 Palabras de hoy (' + f.pal + ')' : f.rep.length ? '🔁 Repaso (' + f.rep.length + ')'
-      : f.nue.length ? '🆕 Preguntas nuevas (' + f.nue.length + ')' : f.examen ? '📋 Simulacro de la semana' : '';
+      : f.nue.length ? '🆕 Preguntas nuevas (' + f.nue.length + ')' : f.mal.length ? '🎯 Fallos de hoy (' + f.mal.length + ')' : f.examen ? '📋 Simulacro de la semana' : '';
   }
   function boton() {
     var f = falta(), q = que(f), nada = !f.hechas && f.pal;
@@ -93,7 +103,7 @@ var EST = (function () {
     var c = document.getElementById('diario'); if (!c) return;
     var f = falta(), d = BRAIN.getDiario(), r = ritmo(), q = quedan(), ex = daysToExam(), t = f.total + PAL.pendientes().total, h = f.hechas + PAL.estado().h.length;
     var dias = Math.ceil(q / r * VUELTA);
-    c.innerHTML = '<div class="est-c">' +
+    c.innerHTML = simulacro() + '<div class="est-c">' +
       '<div class="est-l"><b>Hoy</b><span>' + (que(f) ? 'unos ' + minutos(f) + ' min' : '') + ' &nbsp;🔥 ' + d.racha + '</span></div>' +
       '<div class="est-m"><i style="width:' + Math.min(100, Math.round(100 * h / Math.max(1, t))) + '%"></i></div>' + boton() +
       '<div class="est-l" style="margin-top:12px">' + d.dias.map(function (x) {
@@ -102,6 +112,12 @@ var EST = (function () {
         return '<button class="est-r' + (n === r ? ' on' : '') + '" onclick="EST.poner(' + n + ')">' + n + '<small>~' + MIN[n] + ' min</small></button>'; }).join('') + '</div>' +
       '<div class="est-p">' + (q ? 'Te quedan ' + q + ' por ver: unas ' + Math.max(1, Math.round(dias / 7)) + ' semanas si estudias todos los días. Es un cálculo aproximado.' : '✅ Ya has visto todas las preguntas.') +
       (ex > 0 ? ' Examen en ' + ex + (ex === 1 ? ' día' : ' días') + (q && dias > ex ? ': <b style="color:#ef4444">no llegas a verlas todas; sube el ritmo.</b>' : '.') : '') + '</div></div>' + copia() + semaforo();
+  }
+  function simulacro() {
+    var d = simulacroPendiente(); if (!d) return '';
+    return '<div class="est-c" id="est-simu" style="border-color:var(--acc)"><b>📋 Tienes un simulacro a medias</b><div class="est-p">Vas por la pregunta ' + Math.min(d.i + 1, d.qs.length) + ' de ' + d.qs.length +
+      ' y te quedan ' + Math.floor(d.left / 60) + ' min. El reloj está parado, pero en el examen real no hay pausas.</div>' +
+      '<button class="est-s" onclick="continuarSimulacro()">▶️ Continuar el simulacro</button><button class="est-s" onclick="descartarSimulacro()">🗑️ Descartarlo</button></div>';
   }
   // Una vez por semana, cuando ya hay algo que perder
   function copia() {

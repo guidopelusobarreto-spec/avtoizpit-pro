@@ -5,7 +5,7 @@ if(typeof MREST==='undefined')var MREST=[];
 
 // Versión visible en Inicio y en Ajustes. Cambiarla en cada publicación,
 // a la vez que BUILD_ID de sw.js.
-var APP_VERSION = '9.4';
+var APP_VERSION = '9.5';
 var APP_FECHA   = '27.12.2026';   // última actualización de la app
 var BANCO_FECHA = '01.12.2026';   // edición del banco oficial
 
@@ -210,9 +210,9 @@ function resetProgreso() {
       n + ' preguntas respondidas, racha, simulacros y estadísticas.\n\n' +
       'Se conservan: tema, tamaño de letra y fecha de examen.')) return;
   if (!confirm('Última confirmación. Esto NO se puede deshacer.\n\nPulsa Aceptar para reiniciar.')) return;
-  BRAIN.resetProgress(); JUEGO_UI.soltar();
+  BRAIN.resetProgress(); JUEGO_UI.soltar(); S = null;
   // lo del día, el juego y la fecha de la copia también son progreso
-  ['estudio', 'palabras', 'juego', 'juego_vida', 'juego_medias', 'copia'].forEach(function(k){ localStorage.removeItem(k); });
+  ['estudio', 'palabras', 'juego', 'juego_vida', 'juego_medias', 'simulacro', 'copia'].forEach(function(k){ localStorage.removeItem(k); });
   alert('\u2705 Progreso reiniciado. La app se recarga.');
   location.reload();
 }
@@ -375,15 +375,15 @@ var _PILA = ['home'];
 function _volverAtras() {
   // dentro de una sesion de preguntas, atras NO debe perder el progreso
   var act = _PILA[_PILA.length-1];
-  if (act === 's-quiz') {
-    if (S && S.idx > 0 && !S.done) {
-      if (!confirm('¿Salir de la sesión?\n\nLlevas ' + S.idx + ' preguntas. El progreso de cada pregunta ya está guardado, pero la sesión se cierra.')) {
-        history.pushState({s:'s-quiz'}, '', '');   // reponer el estado consumido
+  if (act === 's-q') {
+    if (S && S.exam && !S.fin) {                     // en «Estudiar» no hace falta: nada se pierde
+      if (!confirm('¿Salir del simulacro?\n\nSe guarda: puedes seguirlo desde la portada, con el reloj parado. En el examen real no hay pausas.')) {
+        history.pushState({s:'s-q'}, '', '');   // reponer el estado consumido
         return;
       }
     }
     if (typeof TIMER !== 'undefined' && TIMER) { clearInterval(TIMER); TIMER = null; }
-    _PILA = ['home']; show('home', true); return;
+    guardarSimulacro(); _PILA = ['home']; show('home', true); return;
   }
   _PILA.pop();
   var prev = _PILA[_PILA.length-1] || 'home';
@@ -486,9 +486,9 @@ function mod(m) {
   } else if (m === 'realexam') {
     // Como el oficial: al azar, con su reparto por secciones, 40 minutos y sin
     // decir nada hasta el final. Es la única medida que cuenta para «listo».
+    if (continuarSimulacro()) { toast('Sigues el simulacro que dejaste a medias'); return; }
     qs = AGENTS.buildExamFrom(ALL, VIDS);
-    title = '📋 Simulacro'; sub = '45 preg • 40 min • como el oficial';
-    op = {explain:false, exam:true, timed:true, timeLimit:2400, dryRun:true};
+    op = SIMULACRO;
   } else if (m === 'ultimahora') {
     qs = AGENTS.buildUltimaHora(ALL, VIDS, 60);
     if (!qs.length) { toast('¡Todas dominadas! Haz un simulacro.'); return; }
@@ -513,6 +513,52 @@ window.mod = mod;
 // ── SESION ────────────────────────────────────
 var S=null, TIMER=null, EXAM_LOG=[], _qStart=0;
 
+// Reloj de estudio: no cuenta el rato con la app en segundo plano (una
+// llamada, la pantalla apagada). Todos los tiempos de respuesta salen de aquí.
+var _FUERA = 0, _OCULTA = 0;
+function _ahora() { return (_OCULTA || Date.now()) - _FUERA; }
+window._ahora = _ahora;
+document.addEventListener('visibilitychange', function() {
+  if (document.visibilityState === 'hidden') { if (!_OCULTA) _OCULTA = Date.now(); guardarSimulacro(); }
+  else if (_OCULTA) { _FUERA += Date.now() - _OCULTA; _OCULTA = 0; }
+});
+window.addEventListener('pagehide', function() { guardarSimulacro(); });
+
+// ── SIMULACRO A MEDIAS ────────────────────────
+// Se guarda en cada respuesta y al salir: preguntas, orden de las opciones,
+// lo respondido y el tiempo que queda. Se borra al terminar o descartarlo.
+function guardarSimulacro() {
+  if (!S || S.mode !== 'realexam' || S.fin) return;
+  var d = { f: Date.now(), i: S.idx + (S.done ? 1 : 0), left: S.left,
+    qs: S.qs.map(function(q) { return [q.id, q.a.map(function(a) {       // por su texto: los vídeos (VIDS) son otra copia
+      return ALL_MAP[q.id].a.findIndex(function(b) { return b.t === a.t && (b.i || '') === (a.i || ''); }); })]; }),
+    log: EXAM_LOG.map(function(e) { return [e.sel, e.cis, e.ok ? 1 : 0, e.time]; }) };
+  ['score', 'ok', 'ko', 'failedIds', 'sinES', 'sinESok'].forEach(function(k) { d[k] = S[k]; });
+  try { localStorage.setItem('simulacro', JSON.stringify(d)); } catch (e) {}
+}
+function simulacroPendiente() {
+  var d = null; try { d = JSON.parse(localStorage.getItem('simulacro') || 'null'); } catch (e) {}
+  var bien = d && d.left > 0 && Array.isArray(d.log) && Array.isArray(d.qs) && d.qs.length && d.qs.every(function(x) {
+    var q = ALL_MAP[x[0]]; return q && q.a.length === x[1].length && x[1].every(function(k) { return q.a[k]; }); });
+  return bien ? d : null;
+}
+function continuarSimulacro() {
+  var d = simulacroPendiente(); if (!d) return false;
+  var qs = d.qs.map(function(x) { var q = ALL_MAP[x[0]]; return Object.assign({}, q, { a: x[1].map(function(k) { return q.a[k]; }) }); });
+  var r = { idx: d.i, left: d.left };
+  ['score', 'ok', 'ko', 'failedIds', 'sinES', 'sinESok'].forEach(function(k) { r[k] = d[k]; });
+  r.log = d.log.map(function(e, i) { return { q: qs[i], sel: e[0], cis: e[1], ok: !!e[2], time: e[3] }; });
+  begin(Object.assign({ mode: 'realexam', qs: qs, retoma: r }, SIMULACRO));
+  return true;
+}
+function descartarSimulacro() {
+  if (!confirm('¿Descartar el simulacro a medias?\n\nNo tendrá nota. Las preguntas que ya respondiste siguen en tu progreso.')) return;
+  olvidarSimulacro(); EST.portada();
+}
+function olvidarSimulacro() { if (S && S.mode === 'realexam') S.fin = true; localStorage.removeItem('simulacro'); }
+var SIMULACRO = { title: '📋 Simulacro', sub: '45 preg • 40 min • como el oficial', explain: false, exam: true, timed: true, timeLimit: 2400, dryRun: true };
+window.continuarSimulacro = continuarSimulacro; window.descartarSimulacro = descartarSimulacro;
+
 
 function begin(opts) {
   if (TIMER) { clearInterval(TIMER); TIMER=null; }
@@ -522,7 +568,7 @@ function begin(opts) {
   // se olvida de barajar, se entrena el reflejo «la de arriba» y en el
   // examen real, que las reordena, ese reflejo vale cero. Se hace aquí,
   // en el único sitio por el que pasan todos los modos, y no en cada uno.
-  if (opts && opts.qs && opts.qs.length) {
+  if (opts && opts.qs && opts.qs.length && !opts.retoma) {
     try { opts.qs = BRAIN.shA(opts.qs); } catch (e) {}
     // el recorte por nivel no se aplica en los modos que imitan el examen
     try {
@@ -540,13 +586,16 @@ function begin(opts) {
     } catch (e) {}
   }
   S = Object.assign({}, opts, {
-    idx:0, score:0, ok:0, ko:0, t0:Date.now(),
+    idx:0, score:0, ok:0, ko:0, t0:_ahora(),
     sel:[], done:false, showES:false, confidence:null, pista:false, sinES:0, sinESok:0,
     maxS: opts.qs.reduce(function(s,q){return s+(q.p||1);},0),
     dryRun: opts.dryRun||false,  // Examen Seco: sin feedback inmediato
-    failedIds: []  // para corrective feedback
+    failedIds: [],  // para corrective feedback
+    left: opts.timeLimit || 0, fin: false, _vistas: {}, _reponer: [], retoma: null
   });
-  EXAM_LOG = []; _qStart = Date.now();
+  EXAM_LOG = [];
+  if (opts.retoma) { Object.assign(S, opts.retoma); EXAM_LOG = S.log; delete S.log; }
+  _qStart = _ahora();
   document.getElementById('qtit').textContent = opts.title;
   // Banner de examen seco
   var dryBanner = document.getElementById('dry-banner');
@@ -554,20 +603,21 @@ function begin(opts) {
   if (opts.timed && opts.timeLimit) {
     document.getElementById('qtimer').style.display = '';
     document.getElementById('timer-bar').style.display = '';
-    startTimer(opts.timeLimit);
+    startTimer(opts.timeLimit, S.left);
   } else {
     document.getElementById('qtimer').style.display = 'none';
     document.getElementById('timer-bar').style.display = 'none';
   }
-  renderQ(); show('s-q');
+  if (S.idx >= S.qs.length) { endS(); return; }      // se cerró tras la última respuesta
+  renderQ(); show('s-q'); guardarSimulacro();
 }
 
-function startTimer(sec) {
-  var left = sec;
+function startTimer(sec, left) {
   var bar = document.getElementById('timer-bar');
   var lbl = document.getElementById('qtimer');
   function tick() {
-    left--;
+    if (document.hidden) return;                      // en segundo plano, el reloj espera
+    left--; S.left = left;
     var mm = Math.floor(left/60), ss = left%60;
     lbl.textContent = mm + ':' + (ss<10?'0':'') + ss;
     var pct = left/sec*100;
@@ -707,15 +757,15 @@ window._diceCuantas = _diceCuantas; window._textoCuantas = _textoCuantas; window
 
 function renderQ() {
   var q = S.qs[S.idx]; if (!q) { endS(); return; }
-  S.sel=[]; S.done=false; S.confidence=null; _qStart=Date.now();
+  S.sel=[]; S.done=false; S.confidence=null; _qStart=_ahora();
 
   document.getElementById('qpf').style.width = (S.qs.length>1 ? S.idx/S.qs.length*100 : 0)+'%';
   document.getElementById('qn').textContent = (S.idx+1)+'/'+S.qs.length;
 
   // ── VELOCIDAD: puntuación + proyección de tiempo ──────────────────
-  var ptsStr = S.score+' pts';
+  var ptsStr = S.dryRun ? '' : S.score+' pts';      // en el simulacro, los puntos dirían si acertaste
   if (S.idx > 0 && !S.dryRun) {
-    var elapsed = Math.round((Date.now()-S.t0)/1000);
+    var elapsed = Math.round((_ahora()-S.t0)/1000);
     var secPerQ = elapsed / S.idx;
     var remaining = Math.round(secPerQ * (S.qs.length - S.idx));
     var totalMin = Math.round((elapsed + remaining) / 60);
@@ -894,7 +944,7 @@ function mostrarLex() {
   _LEX.dir = 'bg2es';
   var pregunta = _LEX.dir === 'bg2es' ? e.bg : e.es;
   var etiqueta = _LEX.dir === 'bg2es' ? 'Qué significa' : 'Cómo se dice en búlgaro';
-  _LEX.t0 = Date.now();
+  _LEX.t0 = _ahora();
   c.innerHTML =
     '<div style="text-align:center;padding:24px 8px">'+
       '<div style="font-size:.76rem;color:var(--fg3);margin-bottom:14px">'+etiqueta+
@@ -910,7 +960,7 @@ function mostrarLex() {
 window.mostrarLex = mostrarLex;
 
 function revelarLex() {
-  var ms = Date.now() - _LEX.t0;
+  var ms = _ahora() - _LEX.t0;
   var e = _LEX.actual;
   var c = document.getElementById('lex-body');
   var resp = _LEX.dir === 'bg2es' ? e.es : e.bg;
@@ -1019,7 +1069,7 @@ function mostrarAf() {
   if (_AF.i >= _AF.cola.length) return _finAf();
   var a = _AF.mapa[_AF.cola[_AF.i]];
   if (!a) { _AF.i++; return mostrarAf(); }
-  _AF.actual = a; _AF.t0 = Date.now();
+  _AF.actual = a; _AF.t0 = _ahora();
   c.innerHTML =
     '<div style="padding:20px 10px;text-align:center">'+
       '<div style="font-size:.74rem;color:var(--fg3);margin-bottom:14px">'+
@@ -1038,7 +1088,7 @@ window.mostrarAf = mostrarAf;
 
 function responderAf(v) {
   var a = _AF.actual;
-  var ms = Date.now() - _AF.t0;
+  var ms = _ahora() - _AF.t0;
   var bien = (!!v === !!a.v);
   if (bien) _AF.ok++;
   BRAIN.recordLex(a.k, bien, ms, 'af', 6000);
@@ -1277,7 +1327,7 @@ function mostrarCua() {
   if (!c) return;
   if (_CUA.i >= _CUA.cola.length) return _finCua();
   var q = _CUA.cola[_CUA.i];
-  _CUA.actual = q; _CUA.t0 = Date.now();
+  _CUA.actual = q; _CUA.t0 = _ahora();
   var ops = q.a.map(function(a){
     return '<div style="background:var(--bg2);border:1px solid var(--bg4);border-radius:8px;'+
       'padding:8px 10px;margin-bottom:6px;font-size:.77rem;color:var(--fg2);text-align:left">'+
@@ -1392,7 +1442,7 @@ function mostrarCif() {
   var e = _cifPorClave(_CIF.cola[_CIF.i]);
   if (!e) { _CIF.i++; return mostrarCif(); }
   _CIF.actual = e;
-  _CIF.t0 = Date.now();
+  _CIF.t0 = _ahora();
   c.innerHTML =
     '<div style="text-align:center;padding:24px 8px">'+
       '<div style="font-size:.76rem;color:var(--fg3);margin-bottom:14px">'+esc(e.t)+
@@ -1408,7 +1458,7 @@ function mostrarCif() {
 window.mostrarCif = mostrarCif;
 
 function revelarCif() {
-  var ms = Date.now() - _CIF.t0;
+  var ms = _ahora() - _CIF.t0;
   var e = _CIF.actual;
   _CIF.ms = ms;
   var col = ms <= CIF_MS ? '#22c55e' : '#eab308';
@@ -1575,7 +1625,7 @@ function _avisoSeguridad(ok, c) {
 function confA() {
   if (S.done||!S.sel.length) return; S.done=true;
   var q=S.qs[S.idx];
-  var timeSpent=Math.round((Date.now()-_qStart)/1000);
+  var timeSpent=Math.round((_ahora()-_qStart)/1000);
   var box=document.getElementById('ans-box');
   var btns=box?box.querySelectorAll('.ans'):[];
   var cis=(q.a||[]).reduce(function(acc,a,i){if(a.ok)acc.push(i);return acc;},[]);
@@ -1598,6 +1648,7 @@ function confA() {
     }
   }
 
+  var _vuelve = false;
   if(isOK){S.score+=(q.p||1);S.ok++;}
   else {
     S.ko++;
@@ -1606,7 +1657,7 @@ function confA() {
     S._vistas = S._vistas || {};
     if (!S.exam && (S._vistas[q.id] || 0) < 3) {
       S._vistas[q.id] = (S._vistas[q.id] || 0) + 1;
-      S._reponer = (S._reponer||[]).concat(q);
+      S._reponer = (S._reponer||[]).concat(q); _vuelve = true;
     }
   }
   // las primeras veces, mirar el español es parte de aprender ('es');
@@ -1614,7 +1665,7 @@ function confA() {
   var _modo = !S.pista ? 'bg' : (S.nivel === 0 ? 'es' : 'pista');
   if (!S.pista) { S.sinES = (S.sinES||0) + 1; if (isOK) S.sinESok = (S.sinESok||0) + 1; }
   BRAIN.recordAnswer(q.id,isOK,S.confidence,timeSpent,_modo);
-  EST.hecha(q.id);
+  EST.hecha(q.id, isOK, !isOK && !S.exam && !_vuelve);   // tres repeticiones hoy: basta
 
   // Guardar QUE opcion elegiste mal, no solo que fallaste
   var _avisoConf = '';
@@ -1683,7 +1734,8 @@ function confA() {
 
   if (!S.dryRun) { S.showES = true; _pintarIdioma(); }
   EXAM_LOG.push({q:q,sel:S.sel.slice(),cis:cis,ok:isOK,time:timeSpent});
-  document.getElementById('qsc2').textContent=S.dryRun?'?':S.score+' pts';
+  guardarSimulacro();
+  document.getElementById('qsc2').textContent=S.dryRun?'':S.score+' pts';
 
   // ── FEEDBACK DE VELOCIDAD individual ─────────────────────────────
   var speedEl = document.getElementById('q-speed');
@@ -1722,7 +1774,9 @@ function nextQ() {
 
 function endS() {
   if(TIMER){clearInterval(TIMER);TIMER=null;}
-  var el=Math.round((Date.now()-S.t0)/1000);
+  if (S.mode === 'realexam') olvidarSimulacro();
+  S.fin = true;
+  var el=S.timed ? S.timeLimit-S.left : Math.round((_ahora()-S.t0)/1000);
   var mm=Math.floor(el/60),ss=el%60;
   BRAIN.recordSession(S.mode,S.idx,el);
   try { BRAIN.fotoDelDia(ALL); } catch(e) {}
@@ -1836,7 +1890,7 @@ function startCorrectiveFeedback() {
 window.startCorrectiveFeedback=startCorrectiveFeedback;
 function retry(){
   if(TIMER){clearInterval(TIMER);TIMER=null;}
-  begin(Object.assign({},S,{idx:0,score:0,ok:0,ko:0,t0:Date.now(),qs:BRAIN.shA(BRAIN.shuffle([].concat(S.qs)))}));
+  begin(Object.assign({},S,{idx:0,score:0,ok:0,ko:0,t0:_ahora(),qs:BRAIN.shA(BRAIN.shuffle([].concat(S.qs)))}));
 }
 // Aplica el estado de idioma actual a la pantalla.
 function _pintarIdioma() {
@@ -2564,8 +2618,8 @@ function importarProgreso(inp) {
     if (!confirm('Esto reemplaza el progreso actual de este dispositivo por el del fichero (' +
         (datos.fecha || '').slice(0,10) + '). ¿Seguir?')) return;
     try {
-      BRAIN.saveNow(); JUEGO_UI.soltar();           // nada pendiente que pise lo restaurado al salir
-      ['estudio', 'palabras', 'juego', 'juego_vida', 'juego_medias'].forEach(function(k){ localStorage.removeItem(k); });
+      BRAIN.saveNow(); JUEGO_UI.soltar(); S = null; // nada pendiente que pise lo restaurado al salir
+      ['estudio', 'palabras', 'juego', 'juego_vida', 'juego_medias', 'simulacro'].forEach(function(k){ localStorage.removeItem(k); });
       Object.keys(datos.claves).forEach(function(k){ localStorage.setItem(k, datos.claves[k]); });
       location.reload();
     } catch (e) { toast('No se pudo restaurar: ' + e.message); }

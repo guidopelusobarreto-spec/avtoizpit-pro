@@ -70,7 +70,7 @@ var PAL = (function () {
     var e = estado(), v = BRAIN.voc();
     return {
       nuevas: e.ids.filter(function (k) { return e.h.indexOf(k) < 0 && !v[k]; }),
-      repaso: e.rep.filter(function (k) { return e.h.indexOf(k) < 0; }), total: e.ids.length + e.rep.length
+      repaso: e.rep.filter(function (k) { return e.h.indexOf(k) < 0; }), malas: (e.mal || []).filter(function (k) { return FAM[k]; }), total: e.ids.length + e.rep.length
     };
   }
 
@@ -78,6 +78,7 @@ var PAL = (function () {
   function abrir() {
     if (typeof PALABRAS === 'undefined' || !PALABRAS.length) { toast('Falta data-palabras.js'); return; }
     var p = pendientes(), pasos = [];
+    p.malas.forEach(function (k) { pasos.push({ t: 'q', k: k, rep: 1, otra: 1 }); });      // falladas hoy, sin acertar aún
     p.repaso.forEach(function (k) { pasos.push({ t: 'q', k: k, rep: 1 }); });
     for (var i = 0; i < p.nuevas.length; i += TANDA) {
       var g = p.nuevas.slice(i, i + TANDA);
@@ -161,6 +162,7 @@ var PAL = (function () {
       BRAIN.vocMarca(p.k, bien);
       var e = estado(); if (e.ids.concat(e.rep).indexOf(p.k) >= 0 && e.h.indexOf(p.k) < 0) { e.h.push(p.k); guarda(e); }
     }
+    var d = estado(); d.mal = (d.mal || []).filter(function (k) { return k !== p.k; }); if (!bien) d.mal.push(p.k); guarda(d);
     if (!bien) _s.pasos.splice(Math.min(_s.i + 4, _s.pasos.length), 0, { t: 'q', k: p.k, rep: x.rep, otra: 1 });
     document.getElementById('pal-res').innerHTML =
       '<div style="font-weight:800;margin:6px 0;color:' + (bien ? '#22c55e' : '#ef4444') + '">' + (bien ? '✅ Correcto' : '❌ Era: ' + esc(p.es)) + '</div>' +

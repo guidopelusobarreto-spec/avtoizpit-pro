@@ -115,7 +115,7 @@ var JUEGO_SUCESO = {
   // ── La pregunta real ──────────────────────────────────────────────
   function preguntar(G, id, otra) {
     var q = ALL_MAP[id], niv = 0; try { niv = BRAIN.nivelIdioma(id); } catch (e) {}
-    Q = {q:q, G:G, sel:[], otra:!!otra, t0:Date.now(), niv:niv, es:false, pista:false, orden:mezcla(q.a.map(function (a, i) { return i; }))};
+    Q = {q:q, G:G, sel:[], otra:!!otra, t0:_ahora(), niv:niv, es:false, pista:false, orden:mezcla(q.a.map(function (a, i) { return i; }))};
     Q.nc = q.a.filter(function (a) { return a.ok; }).length; Q.dice = Q.otra || _diceCuantas(id, true);   // al repetirla, siempre se dice
     panel(cabeza(G) + '<div id="jq-img"></div>' +
       '<div class="jg-chips"><span>' + (q.p || 1) + ' pt</span>' + '<button onclick="JUEGO_VIAJE.oir()">🔊</button>' + '<button id="jq-tr" onclick="JUEGO_VIAJE.traducir()">👁️ Español</button>' + '</div>' +
@@ -141,7 +141,7 @@ var JUEGO_SUCESO = {
     var q = Q.q, ok = Q.sel.length === Q.nc && Q.sel.every(function (i) { return q.a[i].ok; }), G = Q.G, tx = function (l) { return l.map(function (a) { return a.es || a.t || ''; }).filter(Boolean); };
     document.querySelectorAll('#jq-ops .ans').forEach(function (b) { var i = +b.dataset.k, s = Q.sel.indexOf(i) >= 0; b.disabled = true; b.classList.add(q.a[i].ok ? (s ? 'ok' : 'miss') : s ? 'bad' : 'nada'); if (q.a[i].i) b.querySelector('.at').insertAdjacentHTML('beforeend', numExp(q.a[i])); });
     if (!Q.otra) {                                    // solo cuenta el primer intento
-      BRAIN.recordAnswer(q.id, ok, null, Math.round((Date.now() - Q.t0) / 1000), !Q.pista ? 'bg' : Q.niv === 0 ? 'es' : 'pista');
+      BRAIN.recordAnswer(q.id, ok, null, Math.round((_ahora() - Q.t0) / 1000), !Q.pista ? 'bg' : Q.niv === 0 ? 'es' : 'pista');
       if (!ok) BRAIN.recordWrongChoice(q.id, tx(Q.sel.map(function (i) { return q.a[i]; })), tx(q.a.filter(function (a) { return a.ok; })));
       G.total = (G.total || 0) + 1; if (ok) G.buenas = (G.buenas || 0) + 1; else G.bien = false;
     }
