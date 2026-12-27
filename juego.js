@@ -204,8 +204,8 @@ var JUEGO_UI = (function () {
     var e = G.lista[i], m = JUEGO.montar(Object.assign({v:[], g:'R'}, e));
     G.i = i; G.e = e; G.K = JUEGO_K[e.k]; G.yo = m.yo; G.otros = m.otros; G.act = []; G.pea = [];
     G.yo.s = 5; G.yo.dx = 0; G.lin = []; G.meta = L + 7; G.sale = 45; G.vmax = VMAX; G.brazos = 'SENO'; G.orden = null;
-    G.fin = false; G.lento = 0; G.cedio = false; G.t = 0; G.hud = []; G.poste = null; G.verhasta = 0; G.campo = false; G.larga = false; G.flash = 0; G.tope = 0; G.luz = G.ag = null; G.zonas = null; G.botones = []; G.sube = false;
-    G.K.cargar(G); pintarCab(); pintarBotones();
+    G.fin = false; G.lento = 0; G.cedio = false; G.t = 0; G.hud = []; G.poste = null; G.verhasta = 0; G.campo = false; G.larga = false; G.flash = 0; G.tope = 0; G.luz = G.ag = null; G.zonas = null; G.botones = []; G.sube = false; G.quedan = null; G.otraId = 0;
+    G.K.cargar(G); pintarCab(); pintarBotones(); guardar();
   }
   function lejos() { var p = JUEGO.punto('S', G.yo.g, G.yo.s); return G.yo.s < L ? -1 : Math.max(Math.abs(p.x), Math.abs(p.y)); }
   // dónde está un vehículo: por su recorrido (otros) o suelto (act)
@@ -255,14 +255,14 @@ var JUEGO_UI = (function () {
 
   function acierto() {
     G.fin = true; pip([[660, 0, 0.12], [880, 0.1, 0.18]]);
-    if (G.res[G.i] === undefined) { G.res[G.i] = G.K.acierto ? G.K.acierto(G) : true; apuntar(G.e.id, true); }
+    if (G.res[G.i] === undefined) { G.res[G.i] = G.K.acierto ? G.K.acierto(G) : true; apuntar(G.e.id, true); } guardar();
     var r = G.K.bien(G), c = $('jg-ok');
     c.innerHTML = '<b>' + (G.res[G.i] || !G.K.acierto ? '✅ Bien.' : '➡️') + '</b> ' + esc(r.t) + (r.b ? '<div class="jg-bg">' + esc(r.b) + ' = ' + esc(r.e) + '</div>' : '');
     c.style.display = 'block'; clearTimeout(G.tOk); G.tOk = setTimeout(function () { c.style.display = 'none'; }, 5000);
     pintarCab(); pintarBotones();
   }
   function fallo(m) {
-    if (G.res[G.i] === undefined) { G.res[G.i] = false; apuntar(G.e.id, false); }
+    if (G.res[G.i] === undefined) { G.res[G.i] = false; apuntar(G.e.id, false); } guardar();
     if (G.vida && G.e.k === 'aparca' && m.t.indexOf('Aquí no') === 0) JUEGO_VIDA.multar('Mal aparcado', /[cxb]/.test(m.z || '') ? 51.13 : 25.56, 'agente', 'чл. 183');
     G.pausa = true; G.malo = m.malo || null; G.caido = true; G.gas = G.freno = false; G.yo.v = 0;
     pip([[220, 0, 0.18, 'square'], [165, 0.16, 0.3, 'square']]);
@@ -281,7 +281,7 @@ var JUEGO_UI = (function () {
     var v = G.yo.v; G.casa += 1 + (30 + G.sale) / 15; cargar(G.i + 1); G.yo.v = v;
   }
   function final() {
-    G.acabado = true; G.pausa = true; $('jg-ok').style.display = 'none'; pintarBotones(true);
+    olvidar(hueco()); G.acabado = true; G.pausa = true; $('jg-ok').style.display = 'none'; pintarBotones(true);
     var n = G.res.filter(Boolean).length, N = G.lista.length, q = _ids().length;
     if (G.recupera) { JUEGO_VIDA.recuperado(); return; }
     if (G.vida) { JUEGO_VIDA.fin(G); return; }
@@ -582,17 +582,67 @@ var JUEGO_UI = (function () {
     clearTimeout(G.tOk); $('jg-ok').style.display = 'none';
     cargar(0); G.yo.v = 6; cerrar(); pintarBotones(); sigue();
   }
-  function nivel(n) { ultimo = n; var l = elegir(n); if (n === 'ciudad') l[5] = JUEGO_TRES.una(); if (l.length) empezar(l); else menu(); }
+  function nivel(n) { ultimo = n; var l = elegir(n); if (n === 'ciudad') l[5] = JUEGO_TRES.una(); if (l.length) empezar(l, {niv:n}); else menu(); }
+
+  // ── Dejarlo a medias y seguir otro día ────────────────────────────
+  // Android cierra la app al rato de no usarla. Se guarda en cada parada, en
+  // cada respuesta y al salir. Tres huecos: viaje, vida real y solo conducir.
+  var CLAVE = 'juego_medias';
+  function medias() { try { return JSON.parse(localStorage.getItem(CLAVE) || '{}') || {}; } catch (e) { return {}; } }
+  function hueco() { return !G || G.acabado ? '' : G.viaje === 'vida' ? 'vida' : G.viaje !== undefined ? 'viaje' : G.niv !== undefined ? 'nivel' : ''; }
+  function olvidar(h) { if (!h) return; var m = medias(); delete m[h]; try { localStorage.setItem(CLAVE, JSON.stringify(m)); } catch (e) {} }
+  function guardar() {
+    var h = hueco(); if (!h) return;
+    var m = medias(), pasada = G.fin && G.i + 1 < G.lista.length;      // parada ya resuelta: se sigue en la próxima
+    m[h] = {f:Date.now(), lista:G.lista, i:G.i + (pasada ? 1 : 0), res:G.res, casa:G.casa, viaje:G.viaje, niv:G.niv, vida:G.vida, recupera:G.recupera, nMultas:G.nMultas, buenas:G.buenas, total:G.total};
+    if (!pasada) Object.assign(m[h], {quedan:G.quedan, otraId:G.otraId, bien:G.bien, limpio:G.limpio, s:G.yo.s});
+    try { localStorage.setItem(CLAVE, JSON.stringify(m)); } catch (e) {}
+  }
+  // Lo guardado que se puede seguir (si el banco cambió y falta algo, no).
+  function pendientes() {
+    var m = medias();
+    return Object.keys(m).filter(function (h) {
+      var d = m[h]; return d && Array.isArray(d.lista) && d.lista[d.i] && d.lista.every(function (e) { return e && JUEGO_K[e.k] && (e.qs || []).every(function (q) { return ALL_MAP[q]; }); });
+    }).sort(function (a, b) { return m[b].f - m[a].f; }).map(function (h) {
+      var d = m[h], n = d.niv;
+      return {h:h, i:d.i + 1, n:d.lista.length, t:h === 'viaje' ? (d.viaje === 'todo' ? 'Viaje completo' : JUEGO_RUTAS[d.viaje].t) : h === 'vida' ? (d.recupera ? 'Recuperar el permiso' : 'Vida real') : n === 'ciudad' ? 'Ciudad' : n === 'bucle' ? 'El bucle de tres' : n === 'fallos' ? 'Mis fallos' : JUEGO_NIVELES[n].t};
+    });
+  }
+  function continuar(h) {
+    var d = medias()[h]; if (!d) { menu(); return; }
+    d.lista = d.lista.map(function (e) { return (e.id && JUEGO_ESC.filter(function (x) { return x.id === e.id && x.k === e.k; })[0]) || e; });
+    if (d.vida && d.vida.ext) d.vida.ext = new Date(d.vida.ext);
+    G = {lista:d.lista, res:d.res.map(function (r) { return r === null ? undefined : r; }), gas:false, freno:false, casa:d.casa || 0};
+    ['viaje', 'niv', 'vida', 'recupera', 'nMultas', 'buenas', 'total'].forEach(function (k) { if (d[k] !== undefined && d[k] !== null) G[k] = d[k]; });
+    if (h === 'nivel') ultimo = d.niv; if (h === 'viaje') JUEGO_VIAJE.recordar(d.viaje);
+    clearTimeout(G.tOk); $('jg-ok').style.display = 'none';
+    cargar(d.i); G.yo.s = 25; G.yo.v = 8;
+    if (G.pasos && d.quedan != null) { G.pasos = d.quedan ? G.pasos.slice(-d.quedan) : []; G.quedan = d.quedan; G.otraId = d.otraId || 0; if (d.bien === false) G.bien = false; }
+    if (G.K.retomar && d.s > 25) { G.limpio = d.limpio !== false; G.K.retomar(G, d.s); }
+    guardar(); cerrar(); pintarBotones(); sigue();
+  }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') guardar(); });
+    window.addEventListener('pagehide', guardar);
+  }
+  function soltar() { parar(); G = null; }           // al borrar o restaurar: que no vuelva a guardarse al recargar
+  // El aviso en la tarjeta «Conducir» de la portada.
+  function portada() {
+    var c = $('jg-portada'), p = pendientes()[0]; if (!c) return;
+    c.textContent = p ? '▶️ Lo dejaste a medias: ' + p.t + ', parada ' + p.i + ' de ' + p.n : 'El juego: viaja y responde las 1440 preguntas del banco';
+  }
   function otra() { nivel(ultimo === 'fallos' && !falladas().length ? 0 : ultimo); }
   function menu() {
-    parar(); var d = datos(), mal = falladas().length, tot = JUEGO_ESC.filter(function (e) { return d[e.id] && d[e.id].ult; }).length;
+    guardar(); parar(); var pe = pendientes(), d = datos(), mal = falladas().length, tot = JUEGO_ESC.filter(function (e) { return d[e.id] && d[e.id].ult; }).length;
     G = {lista:[JUEGO_ESC[0]], res:[], pausa:true, casa:0}; cargar(0); G.yo.s = 48; pintarBotones(true); $('jg-ok').style.display = 'none'; dibujar();
     $('jg-num').textContent = tot + ' de ' + JUEGO_ESC.length + ' situaciones resueltas'; $('jg-orden').textContent = '🗺️ Elige nivel';
     function fila(n, i, t, s, v) { return '<button class="jg-n" onclick="JUEGO_UI.nivel(' + n + ')"><span class="jg-i">' + i + '</span><span style="flex:1"><b>' + t + '</b>' + (s ? '<br><small>' + s + '</small>' : '') + '</span><span>' + v + '</span></button>'; }
     var to = JUEGO_VIAJE.avance('todo');
-    panel('<div class="jg-t">🌍 Conduce por todo el examen</div>' +
+    panel(pe.map(function (p, i) { return '<button class="jg-b"' + (i ? ' style="background:#15803d"' : '') + ' onclick="JUEGO_UI.continuar(\'' + p.h + '\')">▶️ Continuar: ' + esc(p.t) + ' · parada ' + p.i + ' de ' + p.n + '</button>'; }).join('') +
+      '<div class="jg-t"' + (pe.length ? ' style="margin-top:14px"' : '') + '>🌍 Conduce por todo el examen</div>' +
       '<div class="jg-p">Mantén pulsado <b>GAS</b> o <b>FRENO</b>; el volante gira solo. En el viaje pasa de todo: controles, pinchazos, niebla, colegios… y tienes que acertar la pregunta real para seguir.</div>' +
-      '<button class="jg-b" onclick="JUEGO_VIAJE.salir(\'todo\')">▶️ Empezar viaje &nbsp;·&nbsp; ' + to.n + ' de ' + to.t + ' vistas</button>' +
+      '<div class="jg-p" style="color:var(--fg2)"><small>💾 Todo se guarda solo: puedes salir cuando quieras y seguir otro día.</small></div>' +
+      '<button class="jg-b' + (pe.some(function (p) { return p.h === 'viaje'; }) ? ' jg-b2' : '') + '" onclick="JUEGO_VIAJE.salir(\'todo\')">' + (pe.some(function (p) { return p.h === 'viaje'; }) ? '🔄 Empezar otro viaje' : '▶️ Empezar viaje') + ' &nbsp;·&nbsp; ' + to.n + ' de ' + to.t + ' vistas</button>' +
       '<button class="jg-b" style="background:#1d4ed8" onclick="JUEGO_VIDA.salida()">🧳 Vida real: autopista, pueblo, radares y multas</button>' +
       fila("'bucle'", '🔁', 'Entrenar el bucle de tres coches', 'Cada uno cede al otro… ¿quién sale?', JUEGO_TRES.marca()) +
       (mal ? fila("'fallos'", '🎯', 'Repasar mis fallos al volante', 'Lo último que hiciste mal', mal) : '') +
@@ -606,7 +656,7 @@ var JUEGO_UI = (function () {
   function abrir() { show('s-juego'); preparar(); menu(); }
 
   // Lo que usan los demás niveles (juego-niveles.js)
-  return {panel:panel, cerrar:cerrar, apuntar:apuntar, abrir:abrir, menu:menu, nivel:nivel, otra:otra, empezar:empezar, repetir:repetir, saltar:saltar, examen:examen, accion:accion, sonido:sonido,
+  return {panel:panel, cerrar:cerrar, apuntar:apuntar, abrir:abrir, menu:menu, soltar:soltar, guardar:guardar, pendientes:pendientes, continuar:continuar, portada:portada, nivel:nivel, otra:otra, empezar:empezar, repetir:repetir, saltar:saltar, examen:examen, accion:accion, sonido:sonido,
           elegir:elegir, falladas:falladas, estado:function () { return G; }, paso:paso, dibujar:dibujar, parar:parar, sitio:sitio, seguir:seguir, estorba:estorba, pip:pip, May:May,
           pintar:function () { pintarBotones(); pintarCab(); }, d:{rect:rect, redondo:redondo, bola:bola, cebra:cebra, cx:function () { return cx; }}};
 })();

@@ -35,7 +35,7 @@
   // tipo: camara (70 % en 14 días), agente (80 % en 7 días), fija (sin descuento)
   function multar(d, e, tipo, ley) {
     var v = V(), G = U.estado(); v.multas.push({d:d, e:Math.round(e * 100) / 100, tipo:tipo, ley:ley, dia:v.dia}); guarda(v);
-    if (G) { G.nMultas = (G.nMultas || 0) + 1; G.limpio = false; }
+    if (G) { G.nMultas = (G.nMultas || 0) + 1; G.limpio = false; U.guardar(); }
   }
   function retirar(G, por) { var w = V(); w.retirado = true; w.motivo = por; guarda(w); acabar(G); }
   function acabar(G) { G.lista = G.lista.slice(0, G.i + 1); }      // el viaje termina aquí
@@ -50,6 +50,11 @@
       if (G.auto) for (var i = 0; i < 5; i++) G.act.push({t:i % 2 ? 'furgo' : 'camion', c:azar(['azul', 'gris', 'blanco', 'naranja']), x:1.75, y:60 + i * 150 + Math.random() * 40, h:0, v:i % 2 ? 27 : 23, ruta:1});
       else for (i = 0; i < 7; i++) G.act.push({t:azar(['coche', 'furgo', 'camion']), c:azar(['azul', 'gris', 'rojo', 'amarillo']), x:-1.75, y:120 + i * 190, h:Math.PI, v:18, contra:1});
       botones(G);
+    },
+    retomar:function (G, s) {                         // volver a mitad del tramo: lo ya pasado, pasado está
+      var y = s - L; G.yo.s = s; G.yo.v = 14; if (y <= 0) return;
+      G.toll.concat(G.radar).forEach(function (r) { if (r.y <= y) r.ya = 1; }); G.act.forEach(function (o) { o.y += y; });
+      if (G.movil && G.e.movil <= y) G.movil = '';
     },
     mover:function (G, dt) {
       var y = G.yo.s - L, u = G.yo, e = G.e;
@@ -111,7 +116,7 @@
     caja(h + '<div id="jq-ops">' + ops.map(function (o, i) { return '<button class="ans" data-k="' + i + '"><div class="atxt">' + esc(o) + '</div></button>'; }).join('') + '</div><div id="jq-fin"></div>');
     var ya = false, sig = null;
     document.querySelectorAll('#jq-ops .ans').forEach(function (b) { b.onclick = function () {
-      if (ya) return; ya = true; b.classList.add('sel'); var r = f(+b.dataset.k);
+      if (ya) return; ya = true; b.classList.add('sel'); var r = f(+b.dataset.k), g = U.estado(); if (g.pasos) g.quedan = g.pasos.length; U.guardar();   // hecho: al volver no se multa dos veces
       $('jq-fin').innerHTML = '<div class="jq-exp" style="margin-top:8px">' + r + '</div><button class="jg-b" id="jq-ok">Seguir</button>'; $('jq-ok').onclick = function () { sig && sig(); }; $('jq-ok').scrollIntoView({block:'end'});
     }; });
     return function (s) { sig = s; };
@@ -205,10 +210,10 @@
   function situacion(ids) { return JUEGO_ESC.filter(function (e) { return ids.indexOf(e.id) >= 0; }); }
   function dia(R) {
     var ci = situacion([6553, 6524, 6592, 5900, 5884, 5848, 5615, 6277, 6335]), ap = situacion([7809, 5657, 5544, 5549, 5562]);
-    return [azar(ci), autopista(R), suceso(azar(['autopista', 'avisar', 'distancia', 'averia', 'cansancio', 'tunel']), {extra:[carta('autopista')]}), carretera(R),
-      suceso(azar(['docs', 'multas', 'permisos']), {s:['policia', '👮 Control de policía', 'Te mandan parar a la salida del pueblo.'], extra:[control]}),
-      suceso(azar(['ninos', 'peatones', 'dosruedas', 'tren', 'visib', 'luces']), {extra:[carta('pueblo')]}), JUEGO_TRES.una(), azar(ci), azar(ap),
-      suceso('parar', {s:['aparcar', '🅿️ Aparcar en Sofía', 'Has llegado. Toca dejar el coche.'], extra:[carta('ciudad'), zona]})];
+    return [azar(ci), autopista(R), suceso(azar(['autopista', 'avisar', 'distancia', 'averia', 'cansancio', 'tunel']), {extra:['carta:autopista']}), carretera(R),
+      suceso(azar(['docs', 'multas', 'permisos']), {s:['policia', '👮 Control de policía', 'Te mandan parar a la salida del pueblo.'], extra:['control']}),
+      suceso(azar(['ninos', 'peatones', 'dosruedas', 'tren', 'visib', 'luces']), {extra:['carta:pueblo']}), JUEGO_TRES.una(), azar(ci), azar(ap),
+      suceso('parar', {s:['aparcar', '🅿️ Aparcar en Sofía', 'Has llegado. Toca dejar el coche.'], extra:['carta:ciudad', 'zona']})];
   }
 
   // ── Antes de salir ────────────────────────────────────────────────
@@ -254,7 +259,7 @@
     salida:salida, salir:salir, multar:multar, fin:fin, estado:V, dia:function () { return dia(azar(RUTAS)); }, porVelocidad:porVelocidad, limite:limite, control:control, zona:zona,
     pon:function (k) { X[k] = !X[k]; salida(); }, extintor:function () { if (X.rev) return; cobra(-10); var d = new Date(); d.setFullYear(d.getFullYear() + 1); X.ext = d; X.rev = true; salida(); },
     vineta:function (n, p) { var v = V(); if (v.vin >= v.dia) { toast('Ya tienes viñeta en vigor'); return; } v.vin = v.dia + n - 1; v.dinero -= p; guarda(v); salida(); },
-    seguro:function () { var v = V(); v.go = v.dia + 29; v.parado = false; v.dinero -= 25; guarda(v); salida(); }, gtp:function () { var v = V(); v.gtp = v.dia + 59; v.dinero -= 20; guarda(v); salida(); }, cartas:CARTAS, carta:carta,
+    seguro:function () { var v = V(); v.go = v.dia + 29; v.parado = false; v.dinero -= 25; guarda(v); salida(); }, gtp:function () { var v = V(); v.gtp = v.dia + 59; v.dinero -= 20; guarda(v); salida(); }, cartas:CARTAS, carta:carta, pasos:{control:control, zona:zona, 'carta:autopista':carta('autopista'), 'carta:pueblo':carta('pueblo'), 'carta:ciudad':carta('ciudad')},
     paga:function (i) { var v = V(), m = v.multas.splice(i, 1)[0]; if (!m) return; v.dinero -= m.e * DESC[m.tipo]; guarda(v); buzon(buzon.cab); },
     otro:function () { if (cierra()) toast('Sin dinero: trabajas una semana', 4000); salida(); }, menu:function () { cierra(); U.menu(); },
     pregunta:function () { var G = {e:{tp:'multas'}, pasos:[], bien:true, alFin:function () { buzon(buzon.cab); }}, l = [8296, 8294, 8297, 11385, 5498, 5499, 11387, 11501].filter(function (i) { return ALL_MAP[i]; }); JUEGO_VIAJE.preguntar(G, azar(l)); },

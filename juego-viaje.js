@@ -102,11 +102,12 @@ var JUEGO_SUCESO = {
   function aviso(t) { var c = $('jg-ok'), G = U.estado(); c.textContent = '👉 ' + t; c.style.display = 'block'; clearTimeout(G.tOk); G.tOk = setTimeout(function () { c.style.display = 'none'; }, 1500); }
   function siguientePaso(G) {
     U.parar(); $('jg-ok').style.display = 'none';
-    var p = G.pasos.shift();
+    G.quedan = G.pasos.length; U.guardar();            // lo que falta en esta parada, contando este paso
+    var p = G.pasos.shift(); if (typeof p === 'string' && JUEGO_VIDA.pasos[p]) p = JUEGO_VIDA.pasos[p];
     if (p === undefined && G.alFin) { G.alFin(); return; }
     if (typeof p === 'function') { p(G, function () { siguientePaso(G); }); return; }
     if (p === undefined) { $('jg-panel').style.display = 'none'; $('jg-panel').innerHTML = ''; G.hecho = true; G.tope = 0; U.seguir(); return; }
-    if (p === 'soplar') soplar(G); else if (p === 'triangulo') triangulo(G, 0); else preguntar(G, p);
+    if (p === 'soplar') soplar(G); else if (p === 'triangulo') triangulo(G, 0); else preguntar(G, p, G.otraId === p);
   }
   function panel(h) { var p = $('jg-panel'); p.innerHTML = '<div class="jg-caja jg-alta">' + h + '</div>'; p.style.display = 'flex'; p.firstChild.scrollTop = 0; }
   function cabeza(G) { var s = G.e.s || JUEGO_SUCESO[G.e.tp]; return '<div class="jg-t">' + s[1] + '</div><div class="jg-p" style="color:var(--fg2)">' + s[2] + '</div>'; }
@@ -144,6 +145,8 @@ var JUEGO_SUCESO = {
       if (!ok) BRAIN.recordWrongChoice(q.id, tx(Q.sel.map(function (i) { return q.a[i]; })), tx(q.a.filter(function (a) { return a.ok; })));
       G.total = (G.total || 0) + 1; if (ok) G.buenas = (G.buenas || 0) + 1; else G.bien = false;
     }
+    if (ok) { G.quedan = G.pasos.length; G.otraId = 0; } else G.otraId = q.id;
+    U.guardar();
     U.pip(ok ? [[660, 0, 0.12], [880, 0.1, 0.18]] : [[220, 0, 0.18, 'square'], [165, 0.16, 0.3, 'square']]);
     Q.es = true; idioma(); var t = $('jq-tr'); if (t) t.remove();
     $('jq-fin').innerHTML = '<div class="jg-t" style="margin-top:8px;color:' + (ok ? '#22c55e' : '#f87171') + '">' + (ok ? '✅ Correcto' : '❌ No. Lee por qué y vuelve a responder para seguir') + '</div>' + _falloCuantas(Q.nc, Q.sel.length) + '<div class="jq-exp">' + esc(q.explain || '') + '</div>';
@@ -259,5 +262,5 @@ var JUEGO_SUCESO = {
   }
   var ultima = 'todo';
   function salir(ruta) { ultima = ruta; U.empezar(viaje(ruta), {viaje:ruta}); }
-  window.JUEGO_VIAJE = {salir:salir, otra:function () { salir(ultima); }, viaje:viaje, avance:avance, elegirPreguntas:elegirPreguntas, tocar:tocar, responder:responder, traducir:traducir, oir:oir, preguntar:preguntar, q:function () { return Q; }};
+  window.JUEGO_VIAJE = {salir:salir, recordar:function (r) { ultima = r; }, otra:function () { salir(ultima); }, viaje:viaje, avance:avance, elegirPreguntas:elegirPreguntas, tocar:tocar, responder:responder, traducir:traducir, oir:oir, preguntar:preguntar, q:function () { return Q; }};
 })();

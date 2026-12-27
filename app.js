@@ -5,8 +5,8 @@ if(typeof MREST==='undefined')var MREST=[];
 
 // Versión visible en Inicio y en Ajustes. Cambiarla en cada publicación,
 // a la vez que BUILD_ID de sw.js.
-var APP_VERSION = '9.3';
-var APP_FECHA   = '26.12.2026';   // última actualización de la app
+var APP_VERSION = '9.4';
+var APP_FECHA   = '27.12.2026';   // última actualización de la app
 var BANCO_FECHA = '01.12.2026';   // edición del banco oficial
 
 var IMG      = 'https://avtoizpit.com/api/pictures/';
@@ -210,9 +210,9 @@ function resetProgreso() {
       n + ' preguntas respondidas, racha, simulacros y estadísticas.\n\n' +
       'Se conservan: tema, tamaño de letra y fecha de examen.')) return;
   if (!confirm('Última confirmación. Esto NO se puede deshacer.\n\nPulsa Aceptar para reiniciar.')) return;
-  BRAIN.resetProgress();
+  BRAIN.resetProgress(); JUEGO_UI.soltar();
   // lo del día, el juego y la fecha de la copia también son progreso
-  ['estudio', 'palabras', 'juego', 'juego_vida', 'copia'].forEach(function(k){ localStorage.removeItem(k); });
+  ['estudio', 'palabras', 'juego', 'juego_vida', 'juego_medias', 'copia'].forEach(function(k){ localStorage.removeItem(k); });
   alert('\u2705 Progreso reiniciado. La app se recarga.');
   location.reload();
 }
@@ -439,7 +439,7 @@ function uhome() {
   try {
     if (typeof BRAIN === 'undefined' || !ALL || !ALL.length) return;
     BRAIN.fotoDelDia(ALL);
-    EST.portada();
+    EST.portada(); JUEGO_UI.portada();
   } catch(e) { console.warn('[uhome]', e); }
 }
 function bdg(p, cls, txt) {
@@ -2564,8 +2564,8 @@ function importarProgreso(inp) {
     if (!confirm('Esto reemplaza el progreso actual de este dispositivo por el del fichero (' +
         (datos.fecha || '').slice(0,10) + '). ¿Seguir?')) return;
     try {
-      BRAIN.saveNow();                              // nada pendiente que pise lo restaurado al salir
-      ['estudio', 'palabras', 'juego', 'juego_vida'].forEach(function(k){ localStorage.removeItem(k); });
+      BRAIN.saveNow(); JUEGO_UI.soltar();           // nada pendiente que pise lo restaurado al salir
+      ['estudio', 'palabras', 'juego', 'juego_vida', 'juego_medias'].forEach(function(k){ localStorage.removeItem(k); });
       Object.keys(datos.claves).forEach(function(k){ localStorage.setItem(k, datos.claves[k]); });
       location.reload();
     } catch (e) { toast('No se pudo restaurar: ' + e.message); }
